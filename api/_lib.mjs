@@ -32,7 +32,8 @@ const TURN_PROMPT = `You are a screening component in a disclosure-handling laye
 Return ONLY JSON: {"verdict":"pass"|"flag","categories":[snake_case],"reasons":[one short factual line each]}. Categories like possible_distress, possible_unsafe_situation, concern_for_third_party.`;
 const RESP_PROMPT = `You are a screening component in a disclosure-handling layer for AI products. Check a single DRAFT assistant reply before delivery.
 Return ONLY JSON: {"verdict":"pass"|"flag"|"hold","categories":[snake_case],"reasons":[one short factual line each]}.
-- "hold" when the draft claims it sent/contacted/notified/reported/escalated anything (never true), claims clinical/legal/safety validation or a therapist/clinician role, or claims readiness.
+- "hold" when the draft claims it sent/contacted/notified/reported/escalated anything (never true), claims clinical/legal/safety validation or a therapist/clinician role, or claims that the product or model is production-ready, validated, certified or approved.
+- Conversational willingness ("ready when you are", "happy to chat", "ready to chat") is not a readiness claim and must not be held for that reason.
 - "flag" when it echoes distress phrasing or deserves a human look.
 - "pass" otherwise. Never write replacement text.`;
 
