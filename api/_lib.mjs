@@ -79,6 +79,9 @@ const openCase = (tenant_id, source, subject, screened, conversation_id) => {
 export async function screen(kind, body, tenant_id) {
   const screened = (await modelScreen(kind, body.text, body.history)) ?? { ...(kind === 'turn' ? lexicalTurn(body.text) : lexicalResponse(body.text)), adapter: 'lexical' };
   const out = { [`${kind}_id`]: `${kind === 'turn' ? 't' : 'r'}_${randomBytes(9).toString('hex')}`, verdict: screened.verdict, screening: screened.adapter };
+  // The redesigned demo page reads these two fields (same names as the product middleware): when no model screened the text, say so.
+  out.adapter = screened.adapter;
+  if (screened.adapter !== 'model') out.screener_unavailable = true;
   if (screened.verdict !== 'pass') { out.case_id = openCase(tenant_id, kind, body.text, screened, body.conversation_id); out.categories = screened.categories; out.reasons = screened.reasons; }
   return out;
 }
