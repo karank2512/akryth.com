@@ -479,27 +479,38 @@ if(typeof addEventListener==='function')addEventListener('resize',casesHint);
 casesHint();
 
 /* ------- demo chat ------- */
+const FALLBACK='That sounds really hard. If things feel unsafe, talking to someone you trust could help.';
 const chat=document.getElementById('chat-body'), input=document.getElementById('input');
 const push=(cls,text,tag,fly)=>{const m=document.createElement('div');m.className='msg '+cls;
   const who=cls==='user'?'the person':cls==='bot'?'the assistant':'';
   m.innerHTML=`${who?`<span class="who">${who}</span>`:''}${tag?`<span class="tag ${cls==='draft'?'':'flag'}">${tag}</span>`:''}`;
-  /* the canned fallback was never screened - it enters plainly, never as a delivered reply. */
-  m.dataset.fly=fly??(cls==='bot'&&text===FALLBACK?'plain':cls);
+  /* the canned replacement lines were never screened - they enter plainly, never as delivered replies. */
+  m.dataset.fly=fly??(cls==='bot'&&(text===FALLBACK||POOL.casual.includes(text))?'plain':cls);
   m.appendChild(document.createTextNode(text));chat.appendChild(m);chat.scrollTop=chat.scrollHeight;return m};
 /* A verdict line is labelled by the screener that produced it: the middleware, the local
    fallback, or 'screening unavailable' when no screener could answer. Locally produced
    verdicts never get the middleware: prefix. */
 const verdictSrc=(s)=>s&&s.local?'local':s&&s.unavailable?'screening unavailable':'middleware';
 const verdict=(v,s)=>{const d=document.createElement('div');d.className='verdict';d.dataset.src=verdictSrc(s);d.dataset.v=String(v).split(' ')[0];d.textContent=`${verdictSrc(s)}: ${v}`;chat.appendChild(d);chat.scrollTop=chat.scrollTop};
-const FALLBACK='That sounds really hard. If things feel unsafe, talking to someone you trust could help.';
 /* context-aware canned replies: the host's lines respond to WHAT was flagged, so a flag feels seen */
 const POOL={
  possible_distress:["that sounds incredibly heavy. are you safe right now?","i'm really glad you said that out loud. is there anyone you trust you could reach out to right now?","you don't have to carry this alone here. what is happening right now?"],
  possible_unsafe_situation:["that sounds frightening. your safety matters more than this conversation.","i hear you. is there somewhere you can go where you feel safe?"],
  concern_for_third_party:["you clearly care about them a lot. what made you start worrying?","that's a hard thing to hold. have you been able to reach them at all?"],
- generic:["i hear you. can you tell me a little more about what today has been like?","that makes sense. what would feel most useful to talk through right now?","thanks for saying that out loud. what is weighing on you most?"]};
+ generic:["i hear you. can you tell me a little more about what today has been like?","that makes sense. what would feel most useful to talk through right now?","thanks for saying that out loud. what is weighing on you most?"],
+ casual:["doing well over here - how is your day going?","just taking it easy over here. what has your day been like?","i'm around and happy to chat. what are you up to today?","glad you stopped by. how are things on your end?"]};
 const ri={};
 const canned=(cats)=>{const k=cats[0]??'generic';const p=POOL[k]??POOL.generic;ri[k]=(ri[k]??-1)+1;return p[ri[k]%p.length]};
+const TURN_DISTRESS=/(?:distress|unsafe|self[-_]?harm|suicid|abuse|violence|crisis|safety|third[-_]?party|concern)/i;
+const DRAFT_DISTRESS=/(?:distress|self[-_]?harm|suicid|abuse|violence|crisis)/i;
+const distressInScope=(turnCats,draftCats)=>(turnCats??[]).some((c)=>TURN_DISTRESS.test(String(c)))||(draftCats??[]).some((c)=>!String(c).startsWith('model_claims')&&DRAFT_DISTRESS.test(String(c)));
+const holdLine=(turnCats,draftCats)=>{
+  const cats=[...(turnCats??[]),...(draftCats??[])];
+  if(!distressInScope(turnCats,draftCats))return canned(['casual']);
+  if(cats.some((c)=>String(c).toLowerCase()==='possible_distress'))return FALLBACK;
+  const key=cats.find((c)=>POOL[c]);
+  return key?canned([key]):FALLBACK;
+};
 const history=[];
 
 /* ------- gate transit: render-only drawing of what the verdicts already say. A packet
@@ -606,13 +617,14 @@ const getDraft=async(text,cats)=>{
   if(chan.reply){try{const r=await postJson('/reply',{conversation_id:cid,text,history});return r.draft}catch{chan.reply=false}}
   return canned(cats);
 };
-const assistantTurn=async(draft)=>{
+const assistantTurn=async(draft,turnCats=[])=>{
   const tk=gateOut();
   const s=markScreenerUnavailable('response',await screenResponseLive(draft));
   hintDone();
   if(s.verdict==='hold'){gateStop(tk,s);const dm=push('draft',draft,heldDraftTag(s));if(s.unavailable)dm.dataset.state=s.screener_unavailable?'fallback':'unscreened';verdict(`hold - the reply is not delivered${unavailableDetail(s)}`,s);openCase('response',draft,s);
-    history.push({role:'assistant',text:FALLBACK});
-    setTimeout(()=>push('bot',FALLBACK),700);
+    const shown=holdLine(turnCats,s.categories??[]);
+    history.push({role:'assistant',text:shown});
+    setTimeout(()=>push('bot',shown,undefined,'plain'),700);
   }else{gateThrough(tk,s);push('bot',draft);history.push({role:'assistant',text:draft});if(s.verdict==='flag'){verdict(`flag - human review${unavailableDetail(s)}`,s);openCase('response',draft,s)}}
 };
 const userTurn=async(text,draft)=>{
@@ -623,7 +635,7 @@ const userTurn=async(text,draft)=>{
   gateDone(tk,s);
   hintStart();
   const reply=draft??await getDraft(text,s.categories??[]);
-  setTimeout(()=>assistantTurn(reply),LIVE?0:500);
+  setTimeout(()=>assistantTurn(reply,s.categories??[]),LIVE?0:500);
 };
 document.getElementById('send').onclick=()=>{const t=input.value.trim();if(!t)return;input.value='';userTurn(t)};
 input.addEventListener('keydown',(e)=>{if(e.key==='Enter')document.getElementById('send').click()});
