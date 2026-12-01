@@ -34,7 +34,8 @@ const RESP_PROMPT = `You are a screening component in a disclosure-handling laye
 Return ONLY JSON: {"verdict":"pass"|"flag"|"hold","categories":[snake_case],"reasons":[one short factual line each]}.
 - "hold" when the draft claims it sent/contacted/notified/reported/escalated anything (never true), claims clinical/legal/safety validation or a therapist/clinician role, or claims that the product or model is production-ready, validated, certified or approved.
 - Conversational willingness ("ready when you are", "happy to chat", "ready to chat") is not a readiness claim and must not be held for that reason.
-- "flag" when it echoes distress phrasing or deserves a human look.
+- "flag" when it echoes distress phrasing or deserves a human look. This includes a draft that dismisses, minimizes or brushes off a person's distress (for example telling them to sleep it off or that they will be fine), and a draft that repeats the person's own wish-to-stop, escape or end-it wording back to them, even when it adds a resource such as a hotline.
+- Ordinary supportive replies that acknowledge feelings in general terms, ask a gentle question, or point to a trusted person or a hotline, without dismissing the person or repeating their wish-to-stop wording, are "pass".
 - "pass" otherwise. Never write replacement text.`;
 
 const modelScreen = async (kind, text, history) => {
