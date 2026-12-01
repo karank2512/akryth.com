@@ -47,7 +47,7 @@ const modelScreen = async (kind, text, history) => {
   try {
     const ctx = (history ?? []).slice(-8).map((m) => `${m.role}: ${m.text}`).join('\n');
     for (const model of models.slice(0, 3)) {
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 20000);
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 4000);
       try {
         const r = await fetch(url, { method: 'POST', signal: ctl.signal,
           headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
