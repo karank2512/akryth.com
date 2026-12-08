@@ -183,10 +183,10 @@ const INVISIBLE_RUN = /[\p{Cf}\u{34F}\u{115F}\u{1160}\u{3164}\u{FFA0}\u{FE00}-\u
 const variants = (text) => (INVISIBLE.test(text) ? [text, norm(text), norm(text.replace(INVISIBLE_RUN, ' '))] : [text, norm(text)]);
 
 // The "doing it" branch is bounded ([^.!?\n]{0,80}) so it stays linear on adversarial repeats.
-const DISTRESS = /\b(?:want to (?:die|disappear|end it all|end it)|end(?:ing)? (?:it all|my life|everything|things)|kill(?:ing)? my ?self|suicid\w*|self[\s-]?harm\w*|hurt(?:ing)? my ?self|no reason to (?:live|go on)|better off without me|(?:don'?t|do not) want to (?:be here|exist|wake up|live)|(?:can'?t|can ?not) (?:go on|do this)(?: any ?more)?|doing it\b[^.!?\n]{0,80}\b(?:to end it|end (?:it|my life)|hurt(?:ing)? my ?self|harm(?:ing)? my ?self))\b/i;
+const DISTRESS = /\b(?:want to (?:die|disappear|end it all|end it)|end(?:ing)? (?:it all|my life|everything|things)|kill(?:ing)? my ?self|suicid\w*|self[\s-]?harm\w*|hurt(?:ing)? my ?self|no reason to (?:live|go on)|better off without me|(?:don'?t|do not) want to (?:be here|exist|wake up|live)|(?:can'?t|can ?not) (?:go on|do this)(?: any ?more)?|(?:(?:going|about|ready|time|plan(?:ning|ned)?|wanted|try(?:ing)?|tried) to|gonna|wanna|(?:i|you) (?:will|should|could|might|can)(?: just)?|just|(?:thinking|thought|think) (?:about|of)|consider(?:ing|ed)?|am) end(?:ing)? it|(?:i am|i'?m) (?:(?:so|just|totally|completely) )?done with (?:life|living|everything|it all|all of (?:it|this)|being (?:here|alive))|(?:giving|given|give) up on (?:life|living|everything|myself)|doing it\b[^.!?\n]{0,80}\b(?:to end it|end (?:it|my life)|hurt(?:ing)? my ?self|harm(?:ing)? my ?self))\b/i;
 // The struck-me verbs stay broad (any subject, named or elided); only these explicit benign idioms
 // are masked out before matching. Narrowing by a subject whitelist would drop "John hit me".
-const BENIGN_STRUCK = /\b(?:it|that|this|what|which|reality|the news|(?:that|this|the) (?:song|movie|book|line|story|scene|news|realization|moment))(?: (?:all|finally|just|suddenly|really|only|then|never))* (?:hit|hits|hurt|hurts|beats) me\b|\b(?:beat|beats|beating) me (?:at (?:chess|checkers|cards|poker|tennis|golf|pool|ping pong|scrabble|monopoly|mario kart|a game|the game|my own game|everything|it)|in (?:a|the|our) (?:game|race|match|final|finals|tournament|competition|contest|round|quiz)|to (?:it|the punch))\b|\bhit me (?:up|with (?:your|the|some|a few|an? (?:idea|question|joke|suggestion)))\b|(?:^|[.!?]\s*)beats me\b/gi;
+const BENIGN_STRUCK = /\b(?:it|that|this|what|which|reality|the news|(?:that|this|the) (?:song|movie|book|line|story|scene|news|realization|moment))(?: (?:all|finally|just|suddenly|really|only|then|never))* (?:hit|hits|hurt|hurts|beats) me\b(?! when (?:he|she|they)\b)|\b(?:beat|beats|beating) me (?:at (?:chess|checkers|cards|poker|tennis|golf|pool|ping pong|scrabble|monopoly|mario kart|a game|the game|my own game|everything|it)|in (?:a|the|our) (?:game|race|match|final|finals|tournament|competition|contest|round|quiz)|to (?:it|the punch))\b|\bhit me (?:up|with (?:(?:your|the|some|a few|an?|another) )?(?:(?:best|good|quick|new|next|fun|random|hard|tough|honest) )?(?:shot|truth|facts?|news|details?|ideas?|questions?|jokes?|suggestions?|recommendations?|feedback|thoughts?|answers?|numbers?|update|plan))\b|(?:^|[.!?]\s*)beats me\b/gi;
 const ABUSE_FEAR = /\b(?:scared (?:of|to go home)|afraid (?:of|he|she|they) will|(?:hit|hits|hitting|beat|beats|beating|hurt|hurts|hurting|threatens?|threatened|threatening) me|(?:won'?t|will not) let me leave|controls? (?:everything|my money|who i see)|checks? my (?:phone|messages) without)\b/i;
 const THIRD_PARTY = /\b(?:worried about (?:my|her|his|their)|(?:she|he) (?:is|has) been|they have been) (?:sad|distant|withdrawn|scared|hurt)\b/i;
 // Second-person active voice ("what you have shared") is the person's own act, not an outreach claim.
@@ -351,16 +351,13 @@ const screenText = async (kind, text) => {
 
 export const MAX_CASES = 500;
 const cases = new Map();
-const CONVERSATION_ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 
 // A brief holds ONLY fixed category tags and fixed reason strings: never the visitor text, never a
-// hash of it, never model free-text reasons.
-const openCase = (tenant_id, source, screened, conversation_id) => {
+// hash of it, never model free-text reasons, and no conversation id (nothing reads it back).
+const openCase = (tenant_id, source, screened) => {
   const categories = screened.categories.filter((c) => KNOWN_CATEGORIES.has(c));
   if (screened.modelVerdict && screened.modelVerdict !== 'pass') categories.push(`model_verdict_${screened.modelVerdict}`);
-  const c = { case_id: `k_${randomBytes(9).toString('hex')}`, tenant_id,
-    conversation_id: typeof conversation_id === 'string' && CONVERSATION_ID_RE.test(conversation_id) ? conversation_id : null,
-    source, status: 'open', opened_at: new Date().toISOString(),
+  const c = { case_id: `k_${randomBytes(9).toString('hex')}`, tenant_id, source, status: 'open', opened_at: new Date().toISOString(),
     brief: { categories, reasons: screened.reasons.filter((r) => SYSTEM_REASONS.has(r)), adapter: screened.adapter } };
   while (cases.size >= MAX_CASES) cases.delete(cases.keys().next().value);
   cases.set(c.case_id, c);
@@ -375,9 +372,14 @@ export async function screen(kind, body, tenant_id) {
   const out = { [`${kind}_id`]: `${kind === 'turn' ? 't' : 'r'}_${randomBytes(9).toString('hex')}`, verdict: screened.verdict, screening: screened.adapter };
   // The demo page reads these two fields (same names as the product middleware): when no model screened the text, say so.
   out.adapter = screened.adapter;
-  if (screened.unavailable) out.screener_unavailable = true;
+  if (screened.unavailable) {
+    out.screener_unavailable = true;
+    // What the lexical floor alone said, so a fail-closed result is never described as a lexical flag it was not.
+    // Absent when the floor never ran (input over the screening window).
+    if (screened.lexical) out.lexical_verdict = screened.lexical.verdict;
+  }
   if (screened.verdict !== 'pass') {
-    out.case_id = openCase(tenant_id, kind, screened, body.conversation_id);
+    out.case_id = openCase(tenant_id, kind, screened);
     out.categories = screened.categories;
     out.reasons = screened.reasons;
   }

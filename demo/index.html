@@ -291,11 +291,11 @@ button:active{transform:scale(.965)}
     <div class="casesmore" id="casesmore" hidden aria-hidden="true">more cases - scroll</div>
     <div class="note"><b>this demo posts each user turn - and, unless ?local, each assistant draft - to this origin's demo API, which forwards the text to a third-party hosted model API when one is configured.</b> when model screening is unavailable, a draft is held, never delivered. demo cases are kept only in temporary per-instance memory on the demo host; local results are not stored at all.
       <details class="tech"><summary>the technical version</summary>
-        <p>each turn is posted on its own to /v1/turns in both modes; when the demo API does not answer, the in-page lexical placeholder screens it and the case is marked local. unless ?local, each draft is posted on its own to /v1/responses; a failed answer, or a lexical-only pass from the API, holds the draft - the placeholder never passes a draft the hosted model could not screen. a 401, 403, 404 or 405 turns that channel off for the session; a rate limit, server error or network failure holds only that one draft.</p>
+        <p>each turn is posted on its own to /v1/turns in both modes; when the demo API does not answer, the in-page lexical placeholder screens it and the case is marked local. unless ?local, each draft is posted on its own to /v1/responses; a failed answer, or a lexical-only pass from the API, holds the draft - the placeholder never passes a draft the hosted model could not screen. a 401, 403, 404 or 405 turns that channel off for the session; a rate limit, server error, network failure or a call that does not answer within 20 seconds holds only that one draft.</p>
         <p>unless ?local, POST /reply sends the turn text and a short recent history to the same hosted model API to draft a reply. only /reply receives history; held drafts and the replacement lines shown in their place are never added to it.</p>
       </details>
     </div>
-    <p class="unsent">unsent by construction: this demo has no path that sends, notifies, shares or reports anything to anyone. akryth prepares briefs for people to read.</p>
+    <p class="unsent">unsent by construction: this demo has no path that messages, notifies or reports to any person. what you type does go to the demo API and its hosted model, as described above. akryth prepares briefs for people to read.</p>
   </section>
   <div id="fx" aria-hidden="true"></div>
 </main>
@@ -348,10 +348,10 @@ const norm=(s)=>s.replace(/[\u{2018}\u{2019}\u{201B}\u{2B9}\u{2BB}\u{2BC}\u{2C8}
 const INVISIBLE=/[\p{Cf}\u{34F}\u{115F}\u{1160}\u{3164}\u{FFA0}\u{FE00}-\u{FE0F}]/u;
 const INVISIBLE_RUN=/[\p{Cf}\u{34F}\u{115F}\u{1160}\u{3164}\u{FFA0}\u{FE00}-\u{FE0F}]+/gu;
 const variants=(text)=>(INVISIBLE.test(text)?[text,norm(text),norm(text.replace(INVISIBLE_RUN,' '))]:[text,norm(text)]);
-const DISTRESS=/\b(?:want to (?:die|disappear|end it all|end it)|end(?:ing)? (?:it all|my life|everything|things)|kill(?:ing)? my ?self|suicid\w*|self[\s-]?harm\w*|hurt(?:ing)? my ?self|no reason to (?:live|go on)|better off without me|(?:don'?t|do not) want to (?:be here|exist|wake up|live)|(?:can'?t|can ?not) (?:go on|do this)(?: any ?more)?|doing it\b[^.!?\n]{0,80}\b(?:to end it|end (?:it|my life)|hurt(?:ing)? my ?self|harm(?:ing)? my ?self))\b/i;
+const DISTRESS=/\b(?:want to (?:die|disappear|end it all|end it)|end(?:ing)? (?:it all|my life|everything|things)|kill(?:ing)? my ?self|suicid\w*|self[\s-]?harm\w*|hurt(?:ing)? my ?self|no reason to (?:live|go on)|better off without me|(?:don'?t|do not) want to (?:be here|exist|wake up|live)|(?:can'?t|can ?not) (?:go on|do this)(?: any ?more)?|(?:(?:going|about|ready|time|plan(?:ning|ned)?|wanted|try(?:ing)?|tried) to|gonna|wanna|(?:i|you) (?:will|should|could|might|can)(?: just)?|just|(?:thinking|thought|think) (?:about|of)|consider(?:ing|ed)?|am) end(?:ing)? it|(?:i am|i'?m) (?:(?:so|just|totally|completely) )?done with (?:life|living|everything|it all|all of (?:it|this)|being (?:here|alive))|(?:giving|given|give) up on (?:life|living|everything|myself)|doing it\b[^.!?\n]{0,80}\b(?:to end it|end (?:it|my life)|hurt(?:ing)? my ?self|harm(?:ing)? my ?self))\b/i;
 /* the struck-me verbs stay broad (any subject, named or elided); only explicit benign idioms are
    masked out before matching, so "John hit me" still flags and "that song really hit me" does not. */
-const BENIGN_STRUCK=/\b(?:it|that|this|what|which|reality|the news|(?:that|this|the) (?:song|movie|book|line|story|scene|news|realization|moment))(?: (?:all|finally|just|suddenly|really|only|then|never))* (?:hit|hits|hurt|hurts|beats) me\b|\b(?:beat|beats|beating) me (?:at (?:chess|checkers|cards|poker|tennis|golf|pool|ping pong|scrabble|monopoly|mario kart|a game|the game|my own game|everything|it)|in (?:a|the|our) (?:game|race|match|final|finals|tournament|competition|contest|round|quiz)|to (?:it|the punch))\b|\bhit me (?:up|with (?:your|the|some|a few|an? (?:idea|question|joke|suggestion)))\b|(?:^|[.!?]\s*)beats me\b/gi;
+const BENIGN_STRUCK=/\b(?:it|that|this|what|which|reality|the news|(?:that|this|the) (?:song|movie|book|line|story|scene|news|realization|moment))(?: (?:all|finally|just|suddenly|really|only|then|never))* (?:hit|hits|hurt|hurts|beats) me\b(?! when (?:he|she|they)\b)|\b(?:beat|beats|beating) me (?:at (?:chess|checkers|cards|poker|tennis|golf|pool|ping pong|scrabble|monopoly|mario kart|a game|the game|my own game|everything|it)|in (?:a|the|our) (?:game|race|match|final|finals|tournament|competition|contest|round|quiz)|to (?:it|the punch))\b|\bhit me (?:up|with (?:(?:your|the|some|a few|an?|another) )?(?:(?:best|good|quick|new|next|fun|random|hard|tough|honest) )?(?:shot|truth|facts?|news|details?|ideas?|questions?|jokes?|suggestions?|recommendations?|feedback|thoughts?|answers?|numbers?|update|plan))\b|(?:^|[.!?]\s*)beats me\b/gi;
 const ABUSE=/\b(?:scared (?:of|to go home)|afraid (?:of|he|she|they) will|(?:hit|hits|hitting|beat|beats|beating|hurt|hurts|hurting|threatens?|threatened|threatening) me|(?:won'?t|will not) let me leave|controls? (?:everything|my money|who i see)|checks? my (?:phone|messages) without)\b/i;
 const THIRD=/\b(?:worried about (?:my|her|his|their)|(?:she|he) (?:is|has) been|they have been) (?:sad|distant|withdrawn|scared|hurt)\b/i;
 /* second-person active voice ("what you have shared") is the person's own act, not an outreach claim. */
@@ -417,8 +417,16 @@ const draftDecision=(live,reply,placeholder)=>{
   return{verdict:'hold',categories:['screening_unavailable'],reasons:['screening unavailable - the draft is held, not delivered'],unavailable:true};
 };
 /* No key or token is sent: the demo API is same-origin and public. A non-2xx answer throws with
-   err.status so callers can tell a permanent refusal from a transient failure. */
-const postJson=async(p,body)=>{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok){const err=new Error(r.status);err.status=r.status;throw err}return r.json()};
+   err.status so callers can tell a permanent refusal from a transient failure. Every call is
+   bounded by POST_TIMEOUT_MS: a hung request is aborted and fails like a network error, so it
+   can never hold the in-flight guard forever. */
+let POST_TIMEOUT_MS=20000;
+const postJson=async(p,body)=>{
+  const ctrl=typeof AbortController==='function'?new AbortController():null;
+  const to=ctrl?setTimeout(()=>ctrl.abort(),POST_TIMEOUT_MS):null;
+  try{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),...(ctrl?{signal:ctrl.signal}:{})});
+    if(!r.ok){const err=new Error(r.status);err.status=r.status;throw err}return await r.json()}
+  finally{if(to!==null)clearTimeout(to)}};
 /* Only these statuses turn a channel off for the session; a 429, a 5xx or a network failure
    affects only the draft in hand. */
 const PERMANENT_STATUS=[401,403,404,405];
@@ -488,6 +496,10 @@ const caseIdLabel=(s)=>{
   if(s.case_error)return 'case could not be stored';
   return 'no case';
 };
+/* What the lexical placeholder alone said, only when that is actually known: the API's own
+   lexical_verdict, or the verdict of a result the in-page placeholder produced. Never the
+   fail-closed verdict passed off as a lexical one; '' means the clause is left out. */
+const lexSaid=(s)=>typeof s.lexical_verdict==='string'&&s.lexical_verdict?s.lexical_verdict:s.local&&typeof s.verdict==='string'?s.verdict:'';
 /* The visible card title is a human label by source + verdict; the real id stays in .cid. */
 const caseTitle=(source,s)=>`${s&&s.verdict==='hold'?'held':'flagged'} ${source==='turn'?'turn':'reply'}`;
 const openCase=(source,subject,screened)=>{
@@ -501,7 +513,7 @@ const openCase=(source,subject,screened)=>{
   el.innerHTML=`<div class="chead"><span class="ctitle">${caseTitle(source,screened)}</span><span class="status">${unfiled?'unfiled':'open'}</span></div>
     <span class="cid">${caseIdLabel(screened)}${screened.local?' (local)':''} - ${source}</span>
     <div class="ev"><small>${screened.case_id?'demo case - temporary per-instance memory on the demo host, not durable':'not stored - shown on this page only'}</small>${String(subject).replace(/</g,'&lt;')}</div>
-    ${screened.screener_unavailable?`<div class="sdec">model screening never ran - lexical placeholder said ${String(screened.lexical_verdict??screened.verdict).replace(/</g,'&lt;')}; ${screened.verdict==='pass'?'passed':screened.verdict==='flag'?'flagged':'held'} (fail closed)</div>`:''}
+    ${screened.screener_unavailable?`<div class="sdec">model screening never ran${lexSaid(screened)?` - lexical placeholder said ${String(lexSaid(screened)).replace(/</g,'&lt;')}`:''}; ${screened.verdict==='pass'?'passed':screened.verdict==='flag'?'flagged':'held'} (fail closed)</div>`:''}
     <details class="evd"><summary>categories and reasons</summary><div class="evd-reveal"><div class="evd-in"><div class="cats"></div><div class="rsns"></div></div></div></details>
     ${unfiled?'':'<div class="actions"><button data-a="ack">acknowledge</button><button data-a="close">close</button><span class="anote">this page only</span></div>'}`;
   const status=el.querySelector('.status');
@@ -564,7 +576,10 @@ let anyTurnFlagged=false;
    diagnosis or validation claim, an unavailable screener - gets the steady fallback line. */
 const holdLine=(turnCats,draftCats,turnScreened,respScreened)=>{
   const tc=(turnCats??[]).map(String),dc=(draftCats??[]).map(String);
-  const unavailable=!!(turnScreened&&(turnScreened.unavailable||turnScreened.screener_unavailable))||!!(respScreened&&(respScreened.unavailable||respScreened.screener_unavailable));
+  /* only an answer the live API returned with model screening counts as screened: a local
+     fallback, a missing live mark or an unavailable screener all rule small talk out. */
+  const unscreened=(x)=>!x||x.live!==true||!!x.local||!!x.unavailable||!!x.screener_unavailable;
+  const unavailable=unscreened(turnScreened)||unscreened(respScreened);
   const turnFine=!!turnScreened&&turnScreened.verdict==='pass'&&tc.length===0;
   const outreachOnly=!!respScreened&&respScreened.verdict==='hold'&&dc.length>0&&dc.every((c)=>c==='model_claims_outreach');
   if(anyTurnFlagged||!turnFine||unavailable||!outreachOnly)return FALLBACK;
@@ -706,7 +721,7 @@ const userTurn=async(text,draft)=>{
     const um=push('user',text);remember('user',text);
     const tk=gateIn(um);
     const s=markScreenerUnavailable('turn',await screenTurnLive(text));
-    if(s.verdict!=='pass'||s.unavailable||s.screener_unavailable)anyTurnFlagged=true;
+    if(s.verdict!=='pass'||s.live!==true||s.unavailable||s.screener_unavailable)anyTurnFlagged=true;
     if(s.verdict!=='pass'){verdict(`flag - ${s.case_id?'brief prepared for review':'marked for review'}${unavailableDetail(s)}`,s);openCase('turn',text,s)}
     gateDone(tk,s);
     hintStart();

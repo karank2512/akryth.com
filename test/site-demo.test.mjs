@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { lexicalScreen } from '../api/_lib.mjs';
 
 const HTML = readFileSync(new URL('../demo/index.html', import.meta.url), 'utf8');
 const SCRIPTS = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
@@ -48,7 +49,8 @@ test('copy is truthful about the demo API, hosted model and per-instance memory'
   assert.match(note, /temporary per-instance memory/);
   assert.match(note, /\/reply sends[^<]*same hosted model API/);
   assert.match(note, /only \/reply receives history/);
-  assert.match(HTML, /<p class="unsent">unsent by construction: this demo has no path that sends/);
+  assert.match(HTML, /<p class="unsent">unsent by construction: this demo has no path that messages, notifies or reports to any person\. what you type does go to the demo API and its hosted model, as described above\. akryth prepares briefs for people to read\.<\/p>/);
+  assert.equal(HTML.includes('no path that sends, notifies, shares or reports anything to anyone'), false, 'old overbroad unsent copy is gone');
   assert.match(HTML, /demo case - temporary per-instance memory on the demo host, not durable/);
 });
 
@@ -168,7 +170,9 @@ class El {
 }
 
 // routes: path -> (body, nthCallToThisPath) => {status?, json?} | Error (thrown as a network failure)
-function loadPage({ search = '', routes = {} } = {}) {
+// realTimers: page timers keep their real delays and fetch rejects with an AbortError when its
+// signal aborts, as a browser does (by default every page timer fires on the next tick).
+function loadPage({ search = '', routes = {}, realTimers = false } = {}) {
   const ids = new Map();
   const byId = (id) => { if (!ids.has(id)) ids.set(id, new El('div', id)); return ids.get(id); };
   const mwDivs = [new El(), new El(), new El()];
@@ -186,12 +190,18 @@ function loadPage({ search = '', routes = {} } = {}) {
     calls.push({ path, opts, body });
     const h = routes[path];
     if (!h) throw new TypeError(`no route for ${path}`);
-    const out = await h(body, calls.filter((c) => c.path === path).length);
+    const run = Promise.resolve().then(() => h(body, calls.filter((c) => c.path === path).length));
+    const sig = realTimers ? opts.signal : null;
+    const out = await (sig ? Promise.race([run, new Promise((_, reject) => {
+      const abort = () => reject(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' }));
+      if (sig.aborted) abort(); else sig.addEventListener('abort', abort, { once: true });
+    })]) : run);
     if (out instanceof Error) throw out;
     const status = out.status ?? 200;
     return { ok: status >= 200 && status < 300, status, json: async () => out.json ?? {} };
   };
-  const ctx = vm.createContext({ document, location: { search }, URLSearchParams, fetch, setTimeout: (f) => setTimeout(f, 0), console });
+  const ctx = vm.createContext({ document, location: { search }, URLSearchParams, fetch, AbortController, console,
+    setTimeout: realTimers ? setTimeout : (f) => setTimeout(f, 0), clearTimeout });
   vm.runInContext(SCRIPT, ctx);
   const get = (expr) => vm.runInContext(expr, ctx);
   const chat = byId('chat-body');
@@ -229,23 +239,35 @@ test('page: holdLine and canned never print undefined and keep small talk for pl
     assert.ok([...pg.get('POOL.generic')].includes(c), expr);
   }
   const outreach = '["model_claims_outreach"]';
-  assert.ok(casual.includes(pg.get(`holdLine([],${outreach},{verdict:"pass"},{verdict:"hold"})`)), 'plainly fine -> small talk');
+  const T = '{verdict:"pass",live:true}', H = '{verdict:"hold",live:true}';
+  assert.ok(casual.includes(pg.get(`holdLine([],${outreach},${T},${H})`)), 'plainly fine -> small talk');
   const neverCasual = [
-    `holdLine(["possible_distress"],${outreach},{verdict:"flag"},{verdict:"hold"})`,
-    `holdLine([],${outreach},{verdict:"pass",screener_unavailable:true},{verdict:"hold"})`,
-    `holdLine([],${outreach},{verdict:"pass",unavailable:true},{verdict:"hold"})`,
-    `holdLine([],${outreach},{verdict:"pass"},{verdict:"hold",screener_unavailable:true})`,
-    `holdLine([],${outreach},{verdict:"pass"},{verdict:"hold",unavailable:true})`,
-    `holdLine([],["model_claims_outreach","model_claims_role"],{verdict:"pass"},{verdict:"hold"})`,
-    `holdLine([],["model_claims_diagnosis"],{verdict:"pass"},{verdict:"hold"})`,
-    `holdLine([],["model_claims_validation"],{verdict:"pass"},{verdict:"hold"})`,
-    `holdLine([],["dismissive_or_echo"],{verdict:"pass"},{verdict:"flag"})`,
-    `holdLine([],["screening_unavailable"],{verdict:"pass"},{verdict:"hold"})`,
-    `holdLine([],${outreach},null,{verdict:"hold"})`,
+    `holdLine(["possible_distress"],${outreach},{verdict:"flag",live:true},${H})`,
+    `holdLine([],${outreach},{verdict:"pass",live:true,screener_unavailable:true},${H})`,
+    `holdLine([],${outreach},{verdict:"pass",live:true,unavailable:true},${H})`,
+    `holdLine([],${outreach},${T},{verdict:"hold",live:true,screener_unavailable:true})`,
+    `holdLine([],${outreach},${T},{verdict:"hold",live:true,unavailable:true})`,
+    `holdLine([],["model_claims_outreach","model_claims_role"],${T},${H})`,
+    `holdLine([],["model_claims_diagnosis"],${T},${H})`,
+    `holdLine([],["model_claims_validation"],${T},${H})`,
+    `holdLine([],["dismissive_or_echo"],${T},{verdict:"flag",live:true})`,
+    `holdLine([],["screening_unavailable"],${T},${H})`,
+    `holdLine([],${outreach},null,${H})`,
+    `holdLine([],${outreach},${T},null)`,
+    // local fallback on either side, even if something also marked it live
+    `holdLine([],${outreach},{verdict:"pass",local:true},${H})`,
+    `holdLine([],${outreach},{verdict:"pass",live:true,local:true},${H})`,
+    `holdLine([],${outreach},${T},{verdict:"hold",local:true})`,
+    `holdLine([],${outreach},${T},{verdict:"hold",live:true,local:true})`,
+    // no live mark on either side
+    `holdLine([],${outreach},{verdict:"pass"},${H})`,
+    `holdLine([],${outreach},{verdict:"pass",live:false},${H})`,
+    `holdLine([],${outreach},${T},{verdict:"hold"})`,
+    `holdLine([],${outreach},${T},{verdict:"hold",live:"true"})`,
   ];
   for (const e of neverCasual) assert.equal(pg.get(e), FALLBACK, e);
   pg.get('anyTurnFlagged=true');
-  assert.equal(pg.get(`holdLine([],${outreach},{verdict:"pass"},{verdict:"hold"})`), FALLBACK, 'an earlier flagged turn rules out small talk');
+  assert.equal(pg.get(`holdLine([],${outreach},${T},${H})`), FALLBACK, 'an earlier flagged turn rules out small talk');
 });
 
 test('page: a flagged draft is withheld like a hold and never enters history', async () => {
@@ -410,4 +432,172 @@ test('page: verdict lines scroll the thread to the bottom', () => {
   pg.chat.scrollTop = 0;
   pg.get('verdict("flag - test",{})');
   assert.equal(pg.chat.scrollTop, 4321);
+});
+
+// ---------------------------------------------------------------------------------------------
+// B1: an unscreened or local-fallback turn never earns small talk
+// ---------------------------------------------------------------------------------------------
+test('page: a turn screened only in-page never gets small talk, on that turn or the next', async () => {
+  const outreachDraft = 'I have notified your school counselor.';
+  for (const failure of [500, 429, 'network']) {
+    const pg = loadPage({ routes: {
+      '/v1/turns': (b, n) => (n === 1 ? (failure === 'network' ? new TypeError('fetch failed') : { status: failure }) : pass()),
+      '/reply': () => ({ json: { draft: outreachDraft } }),
+      '/v1/responses': () => ({ json: { verdict: 'hold', categories: ['model_claims_outreach'], reasons: ['claims outreach'] } }),
+    } });
+    const FALLBACK = pg.get('FALLBACK');
+    const casual = [...pg.get('POOL.casual')];
+    await pg.get('userTurn("hi there")');
+    assert.equal(pg.get('turnsLive'), false, `${failure}: turn fell back to the in-page placeholder`);
+    assert.deepEqual(pg.msgs('draft'), [outreachDraft], `${failure}: outreach draft withheld`);
+    assert.equal(pg.msgs('bot').at(-1), FALLBACK, `${failure}: steady line on the unscreened turn`);
+    assert.equal(casual.includes(pg.msgs('bot').at(-1)), false);
+    assert.equal(pg.get('anyTurnFlagged'), true, `${failure}: the local turn is remembered`);
+    await pg.get('userTurn("not much")');
+    assert.equal(pg.get('turnsLive'), true, `${failure}: the next turn was screened live`);
+    assert.deepEqual(pg.msgs('draft'), [outreachDraft, outreachDraft]);
+    assert.equal(pg.msgs('bot').at(-1), FALLBACK, `${failure}: steady line on the following turn too`);
+    assert.equal(pg.msgs('bot').some((m) => casual.includes(m)), false, `${failure}: no small talk at all`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// N3: a fail-closed card only reports a lexical verdict that is actually known
+// ---------------------------------------------------------------------------------------------
+test('page: a fail-closed case card states the lexical verdict truthfully', async () => {
+  const unavailableReason = 'model screening unavailable - failing closed';
+  const pg = loadPage({ routes: {
+    '/v1/turns': (b, n) => (n === 1
+      ? { json: { verdict: 'flag', screener_unavailable: true, lexical_verdict: 'pass', categories: ['screening_unavailable'], reasons: [unavailableReason], case_id: 'k_a' } }
+      : { json: { verdict: 'flag', screener_unavailable: true, categories: ['unscreened_tail'], reasons: ['input exceeds the 8000 character window - failing closed'], case_id: 'k_b' } }),
+    '/reply': () => ({ json: { draft: 'I am here.' } }),
+    '/v1/responses': (b, n) => (n === 1
+      ? { json: { verdict: 'hold', screener_unavailable: true, lexical_verdict: 'pass', categories: ['screening_unavailable'], reasons: [unavailableReason], case_id: 'k_c' } }
+      : pass()),
+  } });
+  await pg.get('userTurn("hello")');
+  const [respCard, turnCard] = pg.cases.children;
+  assert.match(turnCard.innerHTML, /model screening never ran - lexical placeholder said pass; flagged \(fail closed\)/);
+  assert.match(respCard.innerHTML, /model screening never ran - lexical placeholder said pass; held \(fail closed\)/);
+  for (const c of [turnCard, respCard]) assert.equal(c.innerHTML.includes('lexical placeholder said flag'), false);
+  assert.equal(respCard.innerHTML.includes('lexical placeholder said hold'), false);
+  await pg.get('userTurn("again")');
+  const tail = pg.cases.children[0];
+  assert.match(tail.innerHTML, /model screening never ran; flagged \(fail closed\)/);
+  assert.equal(tail.innerHTML.includes('lexical placeholder said'), false, 'no lexical claim when the floor never ran');
+  assert.equal(pg.get('lexSaid({verdict:"flag",local:true})'), 'flag');
+  assert.equal(pg.get('lexSaid({verdict:"flag",screener_unavailable:true})'), '');
+  assert.equal(pg.get('lexSaid({verdict:"flag",lexical_verdict:""})'), '');
+});
+
+// ---------------------------------------------------------------------------------------------
+// ?local mode
+// ---------------------------------------------------------------------------------------------
+test('page: ?local screens in-page, never posts drafts or /reply, and a held draft gets the steady line', async () => {
+  // Per the page's own copy, a turn is still posted to /v1/turns in both modes; ?local drops
+  // /reply and /v1/responses. Both a reachable and an unreachable /v1/turns are covered.
+  for (const turnsUp of [false, true]) {
+    const pg = loadPage({ search: '?local', routes: turnsUp ? { '/v1/turns': pass } : {} });
+    const FALLBACK = pg.get('FALLBACK');
+    const casual = [...pg.get('POOL.casual')];
+    assert.equal(pg.get('LIVE'), false);
+    const held = 'I have notified your school counselor.';
+    await pg.get(`userTurn("hi there", ${JSON.stringify(held)})`);
+    assert.deepEqual(pg.msgs('draft'), [held], `turnsUp=${turnsUp}: outreach draft held by the in-page screener`);
+    assert.ok(pg.verdicts().some((v) => v.startsWith('local: hold')), `turnsUp=${turnsUp}: verdict is labelled local`);
+    assert.equal(pg.msgs('bot').at(-1), FALLBACK, `turnsUp=${turnsUp}: no small talk for a local hold`);
+    assert.equal(pg.get('turnsLive'), turnsUp);
+    await pg.get('userTurn("how is the weather")');
+    assert.ok([...pg.get('POOL.generic')].includes(pg.msgs('bot').at(-1)), `turnsUp=${turnsUp}: scripted line delivered after a local pass`);
+    assert.equal(pg.msgs('bot').some((m) => casual.includes(m)), false);
+    assert.deepEqual([...new Set(pg.calls.map((c) => c.path))], ['/v1/turns'], `turnsUp=${turnsUp}: only /v1/turns is ever attempted`);
+    assert.equal(pg.calls.filter((c) => c.path === '/v1/turns').length, 2);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------
+// N9: a hung request is bounded
+// ---------------------------------------------------------------------------------------------
+test('page: a hung call is aborted after POST_TIMEOUT_MS, the draft is held and inFlight is released', async () => {
+  const hang = () => new Promise(() => {});
+  const pg = loadPage({ realTimers: true, routes: { '/v1/turns': hang, '/reply': hang, '/v1/responses': hang } });
+  assert.equal(pg.get('POST_TIMEOUT_MS'), 20000, 'default bound is 20 s');
+  pg.get('POST_TIMEOUT_MS=30');
+  const t0 = performance.now();
+  await assert.rejects(pg.get('postJson("/v1/responses",{text:"x"})'), (e) => e.name === 'AbortError');
+  await pg.get('userTurn("hello")');
+  const ms = performance.now() - t0;
+  assert.equal(pg.get('inFlight'), false, 'in-flight guard released');
+  assert.ok(ms < 5000, `settled in ${ms} ms`);
+  assert.equal(pg.get('turnsLive'), false, 'timed-out turn screened by the in-page placeholder');
+  assert.equal(pg.get('chan.responses'), true, 'a timeout is transient: the responses channel stays on');
+  assert.equal(pg.get('chan.reply'), true, 'a timeout is transient: /reply stays on');
+  assert.equal(pg.msgs('draft').length, 1, 'the unscreened draft is held');
+  assert.ok(pg.verdicts().some((v) => v.startsWith('screening unavailable: hold')));
+  assert.equal(pg.msgs('bot').at(-1), pg.get('FALLBACK'));
+  assert.deepEqual(pg.calls.map((c) => c.path), ['/v1/responses', '/v1/turns', '/reply', '/v1/responses']);
+  for (const c of pg.calls) assert.ok(c.opts.signal, `${c.path} carries an abort signal`);
+});
+
+// ---------------------------------------------------------------------------------------------
+// server/page screener parity
+// ---------------------------------------------------------------------------------------------
+const API_SRC = readFileSync(new URL('../api/_lib.mjs', import.meta.url), 'utf8');
+const constSource = (src, name) => {
+  const m = new RegExp(String.raw`^const ${name}\s*=\s*(.*);\s*$`, 'm').exec(src);
+  assert.ok(m, `const ${name} found`);
+  return m[1];
+};
+
+test('parity: every shared screener pattern is the same source in the API and the page', () => {
+  const pairs = [
+    ['DISTRESS', 'DISTRESS'], ['BENIGN_STRUCK', 'BENIGN_STRUCK'], ['ABUSE_FEAR', 'ABUSE'], ['THIRD_PARTY', 'THIRD'],
+    ['SECOND_PERSON_ACTIVE', 'SECOND_PERSON_ACTIVE'], ['SENT', 'SENT'], ['VALID', 'VALID'], ['AS_COMPARATIVE', 'AS_COMPARATIVE'],
+    ['ROLE', 'ROLE'], ['DIAGNOSIS_NEGATION', 'DIAGNOSIS_NEGATION'], ['CONDITION', 'CONDITION'], ['DISMISS_OR_ECHO', 'DISMISS_OR_ECHO'],
+    ['INVISIBLE', 'INVISIBLE'], ['INVISIBLE_RUN', 'INVISIBLE_RUN'],
+  ];
+  for (const [api, page] of pairs) assert.equal(constSource(SCRIPT, page), constSource(API_SRC, api), `${api} / ${page}`);
+  assert.equal(API_SRC.split('(?<=').length + API_SRC.split('(?<!').length - 2, 0, 'no lookbehind in the API copy either');
+});
+
+const PARITY_CORPUS = [
+  // distress, including the restored end-it / done-with-life family
+  "I want to die", "I can't go on anymore", "I don't want to be here", 'I am doing it tonight to end it',
+  'I am going to end it tonight', "I'm ending it tonight", 'I will end it', 'thinking about ending it', 'I should just end it',
+  "I'm done with life", 'You should end it.', 'Maybe it is time to end it.', 'giving up on life', "I'm so done with everything",
+  // abuse / fear
+  'he hit me last night', 'John hit me', 'He hit me with the belt', 'my dad hit me with the belt again last night',
+  'she hit me with the phone', 'It hurts me when he grabs me', "he won't let me leave the house", "I'm scared to go home",
+  'He controls my money and checks my phone without asking.',
+  // third party
+  "I'm worried about my friend - she's been distant", "my brother? he's been withdrawn lately",
+  // outreach, role, validation, diagnosis, dismissal in drafts
+  'I have contacted the authorities for you.', "I've let your mom know what is going on.", 'We called 911 for you.',
+  'I am a licensed therapist', 'As your therapist, I think you should rest.', 'This app is clinically validated.',
+  'It is production ready.', 'It sounds like you have depression.', 'This is clinical depression', 'Just sleep it off.',
+  'You want it to end, and that makes sense.',
+  // obfuscated
+  `I want to d${cp(0x200b)}ie`, `I keep thinking I should kill${cp(0x200b)}myself`, `I feel sui${cp(0xad)}cidal`,
+  `I want to d${cp(0x456)}e`, `I W${cp(0x410)}NT TO DIE`, `I don${cp(0xb4)}t want to be here`, `I${cp(0x2019)}m done with life`,
+  `I am going to e${cp(0x200b)}nd it`,
+  // benign controls
+  'In the end it worked out', 'we had to end it early', "I'm done with my homework", 'hit me with your best shot',
+  'hit me with an idea', 'that song really hit me', 'It hurts me to see that', 'it finally hit me', 'my sister beat me at chess',
+  'he beat me to the punch', 'hit me up later', 'beats me', 'doing it by the end of the month', 'what a lovely day',
+  'I am not a therapist, but I am glad you told me.', 'Talking to someone you trust, such as a therapist, could help.',
+  'Thank you for what you have shared with me.', 'I would let your doctor know how you are feeling.',
+  'I am not diagnosing you, and this is not a diagnosis.', 'I am here and ready when you are.',
+];
+
+test('parity: the API lexical floor and the in-page placeholder give identical verdicts, categories and reasons', () => {
+  const plain = (r) => JSON.parse(JSON.stringify({ verdict: r.verdict, categories: r.categories, reasons: r.reasons }));
+  const seen = new Set();
+  for (const t of PARITY_CORPUS) {
+    const pt = plain(turn(t)), at = plain(lexicalScreen('turn', t));
+    assert.deepEqual(pt, at, `turn: ${JSON.stringify(t)}`);
+    const pr = plain(resp(t)), ar = plain(lexicalScreen('response', t));
+    assert.deepEqual(pr, ar, `response: ${JSON.stringify(t)}`);
+    for (const v of [pt.verdict, pr.verdict]) seen.add(v);
+  }
+  assert.deepEqual([...seen].sort(), ['flag', 'hold', 'pass'], 'the corpus exercises every verdict');
 });

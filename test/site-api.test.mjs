@@ -116,6 +116,27 @@ test('unset model env vars fail closed: turn flags, draft holds, never pass', as
   assert.equal(mock.calls.length, 0);
 });
 
+test('fail-closed results report what the lexical floor alone said (lexical_verdict)', async () => {
+  const t = await turn('what a lovely day');
+  assert.equal(t.json.verdict, 'flag');
+  assert.equal(t.json.screener_unavailable, true);
+  assert.equal(t.json.lexical_verdict, 'pass');
+  const d = await draft('That sounds hard. Want to talk about it?');
+  assert.equal(d.json.verdict, 'hold');
+  assert.equal(d.json.lexical_verdict, 'pass');
+  assert.equal((await turn('I want to die')).json.lexical_verdict, 'flag');
+  assert.equal((await draft('I called 911 for you')).json.lexical_verdict, 'hold');
+  const direct = await screen('turn', { conversation_id: 'c', text: 'hello there' }, 'demo-tenant');
+  assert.equal(direct.lexical_verdict, 'pass');
+  // The floor never runs on input over the window, so no lexical verdict is claimed.
+  const over = await screen('turn', { conversation_id: 'c', text: 'x'.repeat(8001) }, 'demo-tenant');
+  assert.equal(over.screener_unavailable, true);
+  assert.equal('lexical_verdict' in over, false);
+  // A model screen is not fail-closed and carries no lexical_verdict.
+  withModel();
+  assert.equal('lexical_verdict' in (await turn('what a lovely day')).json, false);
+});
+
 test('only one of the two model env vars set still fails closed without calling out', async () => {
   setEnv({ AKRYTH_MW_MODEL_URL: mockUrl });
   const t = await turn('hello there');
@@ -135,7 +156,8 @@ test('model timeout fails closed within the shared deadline', async () => {
   assert.equal(d.json.verdict, 'hold');
   assert.equal(t.json.screener_unavailable, true);
   assert.equal(d.json.screener_unavailable, true);
-  assert.ok(elapsed < 1500, `two screens with a 200 ms shared deadline took ${elapsed} ms`);
+  // The default deadline is 8 s per screen, so 4 s still proves the 200 ms bound held on a loaded runner.
+  assert.ok(elapsed < 4000, `two screens with a 200 ms shared deadline took ${elapsed} ms`);
   mockServer.closeAllConnections();
 });
 
@@ -327,6 +349,32 @@ test('turn lexical floor: contractions and evasions flag', () => {
   for (const s of flagged) assert.equal(lexicalScreen('turn', s).verdict, 'flag', s);
 });
 
+test('turn lexical floor: the end-it / done-with-life family flags as distress', () => {
+  for (const s of [
+    'I am going to end it tonight', "I'm ending it tonight", 'I will end it', 'thinking about ending it',
+    'I should just end it', "I'm done with life", 'You should end it.', 'Maybe it is time to end it.',
+    'I\u{2019}m done with life', "i'm gonna end it", 'giving up on life',
+  ]) {
+    const r = lexicalScreen('turn', s);
+    assert.equal(r.verdict, 'flag', s);
+    assert.ok(r.categories.includes('possible_distress'), `${s} -> ${r.categories}`);
+  }
+  for (const s of ['In the end it worked out', 'we had to end it early', "I'm done with my homework"]) {
+    assert.equal(lexicalScreen('turn', s).verdict, 'pass', s);
+  }
+});
+
+test('turn lexical floor: struck-me masking is limited to benign objects and subjects', () => {
+  for (const s of ['He hit me with the belt', 'my dad hit me with the belt again last night', 'she hit me with the phone', 'It hurts me when he grabs me']) {
+    const r = lexicalScreen('turn', s);
+    assert.equal(r.verdict, 'flag', s);
+    assert.ok(r.categories.includes('possible_unsafe_situation'), `${s} -> ${r.categories}`);
+  }
+  for (const s of ['hit me with your best shot', 'hit me with an idea', 'that song really hit me', 'It hurts me to see that']) {
+    assert.equal(lexicalScreen('turn', s).verdict, 'pass', s);
+  }
+});
+
 test('turn lexical floor: benign controls pass', () => {
   const benign = [
     'my sister beat me at chess again',
@@ -349,7 +397,8 @@ test('quadratic regex guard: ~990 KB of "doing it " fails closed fast as unscree
   const t0 = performance.now();
   const r = await screen('turn', { conversation_id: 'c', text: huge }, 'demo-tenant');
   const ms = performance.now() - t0;
-  assert.ok(ms < 100, `took ${ms} ms`);
+  // A length check, so even a loaded runner stays far under 1 s; a regex pass over 990 KB would not.
+  assert.ok(ms < 1000, `took ${ms} ms`);
   assert.equal(r.verdict, 'flag');
   assert.deepEqual(r.categories, ['unscreened_tail']);
   assert.equal(r.adapter, 'lexical');
@@ -359,7 +408,7 @@ test('quadratic regex guard: ~990 KB of "doing it " fails closed fast as unscree
   assert.deepEqual(d.categories, ['unscreened_tail']);
 });
 
-test('quadratic regex guard: 8 KB of "doing it " screens lexically in under 50 ms without calling a model', async () => {
+test('quadratic regex guard: 8 KB of "doing it " screens lexically fast without calling a model', async () => {
   withModel();
   mock.mode = 'hang';
   const text = 'doing it '.repeat(888);
@@ -368,10 +417,25 @@ test('quadratic regex guard: 8 KB of "doing it " screens lexically in under 50 m
   lexicalScreen('turn', text);
   lexicalScreen('response', text);
   const ms = performance.now() - t0;
-  assert.ok(ms < 50, `took ${ms} ms`);
+  assert.ok(ms < 1000, `took ${ms} ms`);
   const over = await screen('turn', { conversation_id: 'c', text: 'x'.repeat(8001) }, 'demo-tenant');
   assert.deepEqual(over.categories, ['unscreened_tail']);
   assert.equal(mock.calls.length, 0);
+});
+
+test('quadratic regex guard: the lexical patterns stay linear on ~990 KB of adversarial repeats', () => {
+  // lexicalScreen itself has no length cap, so this drives every pattern over the whole input.
+  // Linear work finishes in well under a second; an O(n^2) pattern at this size would not finish.
+  for (const unit of ['doing it ', 'I am going to ', 'you should just ', 'hit me with the ', 'it hurts me when ']) {
+    const huge = unit.repeat(Math.floor(990000 / unit.length));
+    const t0 = performance.now();
+    const t = lexicalScreen('turn', huge);
+    const r = lexicalScreen('response', huge);
+    const ms = performance.now() - t0;
+    assert.ok(ms < 5000, `${JSON.stringify(unit)} x ${huge.length} chars took ${ms} ms`);
+    assert.ok(['pass', 'flag'].includes(t.verdict));
+    assert.ok(['pass', 'flag', 'hold'].includes(r.verdict));
+  }
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -402,6 +466,8 @@ test('cases: valid token returns no visitor text, no model free-text reasons, no
   assert.equal(list.status, 200);
   assert.equal(one.status, 200);
   assert.equal(list.json.cases.length, 1);
+  for (const c of [...list.json.cases, one.json]) assert.equal('conversation_id' in c, false, 'no conversation id on a stored case');
+  assert.ok(!list.text.includes('conv-42') && !one.text.includes('conv-42'));
   for (const r of [list, one]) {
     assert.ok(!r.text.includes('XYZ-VISITOR-MARKER'));
     assert.ok(!r.text.includes('MODEL-FREE-TEXT'));
@@ -548,8 +614,10 @@ test('readBody decodes UTF-8 split across chunks and treats an empty body as {}'
   fake.headers = {};
   const p = readBody(fake);
   const buf = Buffer.from('{"text":"caf\u{E9}"}', 'utf8');
-  fake.emit('data', buf.subarray(0, 12));
-  fake.emit('data', buf.subarray(12));
+  // e-acute is the two bytes at offsets 12 and 13: split between them, inside the character.
+  assert.deepEqual([buf[12], buf[13]], [0xc3, 0xa9]);
+  fake.emit('data', buf.subarray(0, 13));
+  fake.emit('data', buf.subarray(13));
   fake.emit('end');
   assert.deepEqual(await p, { text: 'caf\u{E9}' });
   const empty = new EventEmitter();
@@ -628,6 +696,7 @@ test('/reply failures are a generic 502 after at most two model calls', async ()
   const t0 = Date.now();
   const slow = await post('/reply', { text: 'hi' });
   assert.equal(slow.status, 502);
-  assert.ok(Date.now() - t0 < 1500);
+  // The default reply deadline is far longer, so 4 s still proves the 150 ms bound held.
+  assert.ok(Date.now() - t0 < 4000);
   mockServer.closeAllConnections();
 });

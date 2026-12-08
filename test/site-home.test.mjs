@@ -130,6 +130,13 @@ test('hero has a visible demo call to action outside the lead paragraph', () => 
   assert.ok(!/--sky-cta|--sky-ember/.test(light[1]), 'cta colors are not flipped dark in light mode');
 });
 
+test('both demo calls to action use the same arrow, and the crisis line names the US and Canada', () => {
+  assert.equal(html.includes('-&gt;</a>'), false, 'no ASCII arrow left on a call to action');
+  const ctas = [...html.matchAll(/<a class="demo-cta" href="\/demo\/">([^<]*)<\/a>/g)].map((m) => m[1]);
+  assert.deepEqual(ctas, ['try the live demo &rarr;', 'try the live demo &rarr;']);
+  assert.match(html, /if you need help now in the us or canada,<br>call or text <a class="u" href="tel:988">988<\/a>/);
+});
+
 test('index.html is pure ASCII outside the pre-existing <title>', () => {
   const bad = html.split('\n')
     .map((line, i) => ({ n: i + 1, line }))
