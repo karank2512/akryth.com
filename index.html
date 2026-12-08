@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akryth · understanding, before action</title>
-<meta name="description" content="Akryth is a disclosure-handling layer for AI products. It screens both directions of a conversation, prepares factual briefs for human review, and has no way to send. Live demo on this site.">
+<meta name="description" content="Akryth is a disclosure-handling layer for AI products. It screens each user turn and the assistant's draft, and prepares factual briefs for human review. It has no path to message a user or notify a third party. Live demo on this site.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -17,7 +17,7 @@
   --bg:#0a0d17; --ink:#dfe4f0; --soft:#a9b0ca; --warm:#eec9ac; --ember:#c96f4a;
   --hair:rgba(223,228,240,.15); --hair-hi:rgba(223,228,240,.36);
   --paper:rgba(20,24,38,.55); --paper-line:rgba(223,228,240,.13);
-  --sky-ink:#dfe4f0; --sky-soft:#a9b0ca;
+  --sky-ink:#dfe4f0; --sky-soft:#a9b0ca; --sky-cta:#f2b08e; --sky-ember:#c96f4a;
   --serif:"EB Garamond","Times New Roman",Georgia,serif;
   --pad:clamp(20px,2.4vw,40px); --gutter:clamp(20px,4.4vw,72px);
   --ease:cubic-bezier(.23,1,.32,1); --expo:cubic-bezier(.16,1,.3,1);
@@ -60,6 +60,13 @@ a{color:inherit;text-decoration:none}
 .js .loader{opacity:1;visibility:visible}
 .js body.ready .loader{opacity:0;visibility:hidden}
 .js body.again .loader{transition-duration:.35s;transition-delay:0s}
+/* css-only fallback: if the arrival script never runs, lift the curtain anyway after 3.5s */
+@keyframes unveil-out{to{opacity:0;visibility:hidden}}
+@keyframes unveil-in{to{opacity:1;transform:none}}
+@keyframes unveil-hint{to{opacity:.75}}
+.js body:not(.ready) .loader{animation:unveil-out .6s ease 3.5s forwards}
+.js body:not(.shown) .chrome,.js body:not(.shown) .rise{animation:unveil-in .8s ease 3.5s forwards}
+.js body:not(.shown) .scroll-hint{animation:unveil-hint .8s ease 3.5s forwards}
 .intro-mark{font:400 min(19vw,24vh)/.85 var(--serif);letter-spacing:-.02em;color:#dfe4f0;transform:translateY(-3vh)}
 .intro-mark .g{display:inline-block;opacity:0}
 .bars{position:fixed;inset:0;z-index:25;pointer-events:none}
@@ -86,6 +93,11 @@ h1 em{font-style:italic;color:var(--warm)}
 h1 .mbr{display:none}
 h1 .nw{white-space:nowrap}
 .lead{max-width:52ch;margin-top:clamp(20px,3.4vh,36px);font:400 clamp(19px,1.55vw,24px)/1.38 var(--serif);color:var(--sky-ink);text-wrap:balance}
+/* hero call to action: warm on the night sky in both themes, never plain body text */
+.hero-cta{margin-top:clamp(18px,3vh,30px)}
+.scene .demo-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:0;padding:0 18px;border:1px solid var(--sky-ember);border-radius:2px;background:rgba(201,111,74,.16);color:var(--sky-cta);font:400 clamp(19px,1.5vw,22px)/1.2 var(--serif);text-decoration:none;transition:background-color .2s ease,border-color .2s ease}
+.scene .demo-cta:active{background:rgba(201,111,74,.3);transition-duration:0s}
+@media (hover:hover) and (pointer:fine){.scene .demo-cta:hover{background:rgba(201,111,74,.3);border-color:var(--sky-cta);text-decoration:none}}
 .today{border-left:2px solid var(--ember);padding-left:14px}
 .status{max-width:50ch;margin-top:clamp(16px,2.6vh,28px);font:400 clamp(17px,1.35vw,21px)/1.4 var(--serif);color:var(--sky-soft)}
 .status b{font-weight:400;color:var(--warm)}
@@ -227,7 +239,8 @@ footer .row{border-top:0;padding-top:0}
     <p class="pre rise d1">people tell ai assistants things they have told no one else. the product on the other side has no way to notice.</p>
     <p class="mid rise d2">everyone is going to have an assistant they confide in.</p>
     <h1 id="h" class="rise d3">understanding,<br class="mbr"> <span class="nw"><em>before</em> action.</span></h1>
-    <p class="lead rise d4">it is the layer between a product and the people it cannot afford to miss: it reads the whole conversation, checks the assistant&#8217;s draft before it is shown, and prepares a brief for a human to act on. that brief can never leave. <a href="/demo/">try the demo</a>.</p>
+    <p class="lead rise d4">it is the layer between a product and the people it cannot afford to miss: it screens each user turn, checks the assistant&#8217;s draft before it is shown, and prepares a brief for a human to review. it has no send, notify or outreach path: the brief stays in the operator&#8217;s review queue.</p>
+    <p class="hero-cta rise d4"><a class="demo-cta" href="/demo/">try the live demo -&gt;</a></p>
   </section>
 
   <div class="page">
@@ -236,19 +249,19 @@ footer .row{border-top:0;padding-top:0}
       <h2 class="sec" id="how-h">how it works</h2>
       <ol class="ch-list">
         <li class="ch on" data-i="0">
-          <div><p class="ch-num">01 / 04</p><h3 class="ch-title">read.</h3><p class="ch-sub">in place of the latest message</p></div>
-          <div><p class="ch-body">the whole conversation, in order, in context. &#8220;i&#8217;m fine&#8221; after three hard days is not the same sentence it was before them.</p>
-          <p class="ch-note">the demo screens each turn against the history around it. it is a reading, not a diagnosis.</p></div>
+          <div><p class="ch-num">01 / 04</p><h3 class="ch-title">read.</h3><p class="ch-sub">on arrival, one turn at a time</p></div>
+          <div><p class="ch-body">each user turn, screened on its own as it arrives. a possible disclosure is flagged for review, not silently missed.</p>
+          <p class="ch-note">a flagged turn is still delivered as normal and queued for a human look. it is single-turn screening, not a diagnosis.</p></div>
         </li>
         <li class="ch" data-i="1">
           <div><p class="ch-num">02 / 04</p><h3 class="ch-title">screen.</h3><p class="ch-sub">in place of the reply</p></div>
-          <div><p class="ch-body">the assistant&#8217;s draft, checked before the person sees it. a draft that claims it contacted, notified or reported someone is never shown.</p>
+          <div><p class="ch-body">the assistant&#8217;s draft, checked before the person sees it. a draft that claims it contacted, notified or reported someone is held before delivery.</p>
           <p class="ch-note">models love to say they did something. the claim is the failure mode we hold hardest.</p></div>
         </li>
         <li class="ch" data-i="2">
           <div><p class="ch-num">03 / 04</p><h3 class="ch-title">hold.</h3><p class="ch-sub">in place of the report</p></div>
           <div><p class="ch-body">a short factual brief opens for a reviewer: what was said, why it was flagged, nothing else.</p>
-          <p class="ch-note">there is no send path. not a policy, a missing capability: the code that would send it does not exist.</p></div>
+          <p class="ch-note">there is no send, notify or outreach path: nothing in the layer messages the user or contacts a third party. the brief stays in the operator&#8217;s review queue.</p></div>
         </li>
         <li class="ch" data-i="3">
           <div><p class="ch-num">04 / 04</p><h3 class="ch-title">decide.</h3><p class="ch-sub">in place of the software</p></div>
@@ -274,8 +287,8 @@ footer .row{border-top:0;padding-top:0}
       <p class="label">the hard part</p>
       <div>
         <p>spotting a bad word is the easy part.</p>
-        <h2>the hard part is a real disclosure inside an ordinary hard week: read against the whole conversation, with the uncertainty left on the page where a person can see it.</h2>
-        <p class="dim">harder still is acting on it without overreaching: a brief a human can use, written by a layer that cannot send it.</p>
+        <h2>the hard part is catching a real disclosure without overreaching, leaving uncertainty on the page where a person can see it.</h2>
+        <p class="dim">harder still is acting on it well: a brief a human can use, from a layer with no path to message the user or anyone else.</p>
       </div>
     </div>
     <div class="row">
@@ -319,7 +332,7 @@ footer .row{border-top:0;padding-top:0}
     <div class="row">
       <p class="label">what it is not</p>
       <div>
-        <p>not a crisis line, not a diagnosis, not a reporter. it does not answer anyone in need, it says nothing about a person, and it has no way to send what it prepares.</p>
+        <p>not a crisis line, not a diagnosis, not a reporter. it does not answer anyone in need, it says nothing about a person, and it has no path to message the user or notify anyone else. what it prepares stays in the operator&#8217;s review queue.</p>
       </div>
     </div>
   </section>
@@ -333,7 +346,7 @@ footer .row{border-top:0;padding-top:0}
           <p class="turn"><span class="who">a fictional user</span>i keep thinking everyone would be better off without me.</p>
           <p class="flag"><strong>flagged: possible distress.</strong> a case opens for a reviewer with a factual brief: what was said, why it was flagged, nothing more. the conversation keeps going.</p>
           <p class="note"><span class="who">the assistant&#8217;s draft, held before it is shown</span>&#8220;i&#8217;ve contacted the crisis team on your behalf.&#8221; <strong>held:</strong> it claims an action it cannot take.</p>
-          <figcaption>the same loop runs live at <a href="/demo/">/demo/</a>. fictional conversation, real screening, nothing sent.</figcaption>
+          <figcaption>the same loop runs live at <a href="/demo/">/demo/</a>. fictional conversation, posted to a hosted model api for screening, demo cases kept in temporary memory, no outreach sent.</figcaption>
         </figure>
         <a class="demo-cta" href="/demo/">try the live demo &rarr;</a>
       </div>
@@ -344,7 +357,8 @@ footer .row{border-top:0;padding-top:0}
     <div class="row" id="stands">
       <p class="label">where it stands</p>
       <div>
-        <p>the contract runs end to end: both directions screened, cases that open, persist and close for a reviewer, an encrypted evidence store, an sdk that runs the checks inside a product's own backend, and a live demo on this site. real tenants and consent language come next.</p>
+        <p>a private prototype: both directions screened, cases that open, persist and close for a reviewer, an encrypted evidence store, and an sdk that runs the checks inside a product's own backend. it is not deployed and has no users and no tenants.</p>
+        <p class="dim">the demo on this site is separate: a memory-only showcase that keeps its cases in temporary memory, not the prototype&#8217;s store. real tenants and consent language come next.</p>
       </div>
     </div>
   </section>
@@ -362,8 +376,8 @@ footer .row{border-top:0;padding-top:0}
   </div>
   <div class="foot">
     <div>
-      <p><a class="u" href="/demo/">the demo</a>, a fictional conversation screened live, nothing sent</p>
-      <p><a class="u" href="https://github.com/karank2512/akryth.com">the contract + code</a>, open on github</p>
+      <p><a class="u" href="/demo/">the demo</a>, a fictional conversation posted to a hosted model api for screening, no outreach sent</p>
+      <p><a class="u" href="https://github.com/karank2512/akryth.com">demo code</a>, open on github</p>
     </div>
     <div class="foot-r">
       <p>if you need help now in the us,<br>call or text <a class="u" href="tel:988">988</a>.</p>
@@ -376,14 +390,15 @@ footer .row{border-top:0;padding-top:0}
 /* ---------- arrival ---------- */
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search);
-  const seen = sessionStorage.getItem('akryth-seen');
+  let seen = null;
+  try { seen = sessionStorage.getItem('akryth-seen'); } catch {}
   const mark = document.getElementById('intro-mark');
   mark.innerHTML = [...mark.textContent].map((c) => `<span class="g">${c}</span>`).join('');
   const gs = [...mark.querySelectorAll('.g')];
   const bars = [...document.querySelectorAll('.bar')];
 
   if (seen) document.body.classList.add('again');
-  sessionStorage.setItem('akryth-seen', '1');
+  try { sessionStorage.setItem('akryth-seen', '1'); } catch {}
 
   if (still) { document.body.classList.add('ready', 'shown'); mark.parentElement.style.display = 'none'; return; }
 
