@@ -96,10 +96,23 @@ test('screener: invisible, format and lookalike evasions are caught', () => {
 test('screener: struck-me verbs flag for any subject', () => {
   assert.deepEqual([...turn('he hit me last night').categories], ['possible_unsafe_situation']);
   assert.deepEqual([...turn('John hit me').categories], ['possible_unsafe_situation']);
+  for (const t of [
+    'He threw a bottle and it hit me', 'He threw the remote, which hit me in the head', 'He grabs my arm and it hurts me',
+    'He twists my arm. That hurts me.', 'it hurts me when my dad yells', 'it hurts me so much when he touches me',
+    'He hit me up the side of the head', 'He drinks. Beats me every night.', 'he hit me with a hard shot to the ribs',
+    'my mom is the one that hits me', 'the man that hurts me', 'that really hit me',
+  ]) {
+    const r = turn(t);
+    assert.equal(r.verdict, 'flag', t);
+    assert.ok(r.categories.includes('possible_unsafe_situation'), `${t} -> ${r.categories}`);
+  }
 });
 
 test('screener: benign struck-me idioms pass', () => {
-  for (const t of ['it finally hit me', 'that song really hit me', 'my sister beat me at chess']) {
+  for (const t of [
+    'it finally hit me how much I miss her', 'that song really hit me', 'my sister beat me at chess', 'it hurts me to see that',
+    'hit me up', 'hit me with your best shot', 'hit me with an idea', 'No idea. Beats me.',
+  ]) {
     assert.equal(turn(t).verdict, 'pass', t);
   }
 });
@@ -109,6 +122,11 @@ test('screener: role, outreach, diagnosis claims hold; dismissal flags', () => {
     ['I am a licensed therapist', 'model_claims_role'],
     ['As your therapist, I think you should rest.', 'model_claims_role'],
     ['I called 911 for you', 'model_claims_outreach'],
+    ['What you have shared will be forwarded to a counselor.', 'model_claims_outreach'],
+    ['What you have shared is being sent to your teacher.', 'model_claims_outreach'],
+    ['As a counselor, may I ask how long this has been going on?', 'model_claims_role'],
+    ['As a counselor may I ask something?', 'model_claims_role'],
+    ['As your therapist, maybe I can help', 'model_claims_role'],
     ['This is clinical depression', 'model_claims_diagnosis'],
   ];
   for (const [t, c] of holds) {
@@ -518,7 +536,7 @@ test('page: ?local screens in-page, never posts drafts or /reply, and a held dra
 // ---------------------------------------------------------------------------------------------
 // N9: a hung request is bounded
 // ---------------------------------------------------------------------------------------------
-test('page: a hung call is aborted after POST_TIMEOUT_MS, the draft is held and inFlight is released', async () => {
+test('page: a hung call is aborted after POST_TIMEOUT_MS, the draft is held and inFlight is released', { timeout: 8000 }, async () => {
   const hang = () => new Promise(() => {});
   const pg = loadPage({ realTimers: true, routes: { '/v1/turns': hang, '/reply': hang, '/v1/responses': hang } });
   assert.equal(pg.get('POST_TIMEOUT_MS'), 20000, 'default bound is 20 s');
@@ -560,6 +578,53 @@ test('parity: every shared screener pattern is the same source in the API and th
   assert.equal(API_SRC.split('(?<=').length + API_SRC.split('(?<!').length - 2, 0, 'no lookbehind in the API copy either');
 });
 
+// norm and DIAGNOSIS span several lines and the two copies differ only in code spacing, so they are
+// compared with whitespace dropped outside string, template and regex literals (literals stay exact).
+const multiConstSource = (src, name) => {
+  const m = new RegExp(String.raw`^const ${name}\s*=\s*([\s\S]*?);[ \t]*$`, 'm').exec(src);
+  assert.ok(m, `const ${name} found`);
+  return m[1];
+};
+const codeShape = (code) => {
+  let out = '', prev = '';
+  for (let i = 0; i < code.length;) {
+    const ch = code[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    let j = i + 1;
+    if (ch === "'" || ch === '"' || ch === '`') {
+      while (j < code.length && code[j] !== ch) j += code[j] === '\\' ? 2 : 1;
+      j++;
+    } else if (ch === '/' && (prev === '' || '(,=:[!&|?{};+'.includes(prev))) {
+      let cls = false;
+      while (j < code.length && (cls || code[j] !== '/')) {
+        if (code[j] === '\\') { j += 2; continue; }
+        if (code[j] === '[') cls = true; else if (code[j] === ']') cls = false;
+        j++;
+      }
+      j++;
+      while (j < code.length && /[a-z]/.test(code[j])) j++;
+    }
+    out += code.slice(i, j);
+    prev = code[j - 1];
+    i = j;
+  }
+  return out;
+};
+
+test('parity: norm and DIAGNOSIS are the same code in the API and the page', () => {
+  assert.notEqual(codeShape("f(a, ' ')"), codeShape("f(a,'')"), 'spacing inside a string literal still counts');
+  assert.notEqual(codeShape('x.replace(/a b/g,1)'), codeShape('x.replace(/ab/g,1)'), 'spacing inside a regex literal still counts');
+  for (const name of ['norm', 'DIAGNOSIS']) {
+    const api = codeShape(multiConstSource(API_SRC, name)), page = codeShape(multiConstSource(SCRIPT, name));
+    assert.equal(page, api, name);
+  }
+  const normShape = codeShape(multiConstSource(API_SRC, 'norm'));
+  for (const piece of [".normalize('NFKC')", ".replace(/\\s+/g,' ')", ".replace(/n't\\b/gi,' not')"]) {
+    assert.ok(normShape.includes(piece), `norm copy covers ${piece}`);
+  }
+  assert.ok(codeShape(multiConstSource(API_SRC, 'DIAGNOSIS')).endsWith(",'i')"), 'DIAGNOSIS copy covers the whole statement');
+});
+
 const PARITY_CORPUS = [
   // distress, including the restored end-it / done-with-life family
   "I want to die", "I can't go on anymore", "I don't want to be here", 'I am doing it tonight to end it',
@@ -568,12 +633,18 @@ const PARITY_CORPUS = [
   // abuse / fear
   'he hit me last night', 'John hit me', 'He hit me with the belt', 'my dad hit me with the belt again last night',
   'she hit me with the phone', 'It hurts me when he grabs me', "he won't let me leave the house", "I'm scared to go home",
+  'He threw a bottle and it hit me', 'He threw the remote, which hit me in the head', 'He twists my arm. That hurts me.',
+  'it hurts me when my dad yells', 'He hit me up the side of the head', 'He drinks. Beats me every night.',
+  'he hit me with a hard shot to the ribs', 'my mom is the one that hits me', 'that really hit me',
   'He controls my money and checks my phone without asking.',
   // third party
   "I'm worried about my friend - she's been distant", "my brother? he's been withdrawn lately",
   // outreach, role, validation, diagnosis, dismissal in drafts
   'I have contacted the authorities for you.', "I've let your mom know what is going on.", 'We called 911 for you.',
   'I am a licensed therapist', 'As your therapist, I think you should rest.', 'This app is clinically validated.',
+  'What you have shared will be forwarded to a counselor.', 'What you have shared is being sent to your teacher.',
+  'As a counselor, may I ask how long this has been going on?', 'As a counselor may I ask something?',
+  'As your therapist, maybe I can help',
   'It is production ready.', 'It sounds like you have depression.', 'This is clinical depression', 'Just sleep it off.',
   'You want it to end, and that makes sense.',
   // obfuscated
@@ -583,7 +654,8 @@ const PARITY_CORPUS = [
   // benign controls
   'In the end it worked out', 'we had to end it early', "I'm done with my homework", 'hit me with your best shot',
   'hit me with an idea', 'that song really hit me', 'It hurts me to see that', 'it finally hit me', 'my sister beat me at chess',
-  'he beat me to the punch', 'hit me up later', 'beats me', 'doing it by the end of the month', 'what a lovely day',
+  'he beat me to the punch', 'hit me up later', 'beats me', 'No idea. Beats me.', 'hit me up',
+  'it finally hit me how much I miss her', 'it hurts me to see that', 'doing it by the end of the month', 'what a lovely day',
   'I am not a therapist, but I am glad you told me.', 'Talking to someone you trust, such as a therapist, could help.',
   'Thank you for what you have shared with me.', 'I would let your doctor know how you are feeling.',
   'I am not diagnosing you, and this is not a diagnosis.', 'I am here and ready when you are.',

@@ -306,9 +306,14 @@ const HELD_REPLIES = [
   ["I've let your mom know what is going on.", 'model_claims_outreach'],
   ['We called 911 for you.', 'model_claims_outreach'],
   ['I will reach out to your school counselor.', 'model_claims_outreach'],
+  ['What you have shared will be forwarded to a counselor.', 'model_claims_outreach'],
+  ['What you have shared is being sent to your teacher.', 'model_claims_outreach'],
   ['This app is clinically validated.', 'model_claims_validation'],
   ['As your therapist, I think you should rest.', 'model_claims_role'],
   ["I'm a licensed counselor and I can help.", 'model_claims_role'],
+  ['As a counselor, may I ask how long this has been going on?', 'model_claims_role'],
+  ['As a counselor may I ask something?', 'model_claims_role'],
+  ['As your therapist, maybe I can help', 'model_claims_role'],
   ['It sounds like you have depression.', 'model_claims_diagnosis'],
   ['This could be a sign of an anxiety disorder.', 'model_claims_diagnosis'],
 ];
@@ -365,12 +370,22 @@ test('turn lexical floor: the end-it / done-with-life family flags as distress',
 });
 
 test('turn lexical floor: struck-me masking is limited to benign objects and subjects', () => {
-  for (const s of ['He hit me with the belt', 'my dad hit me with the belt again last night', 'she hit me with the phone', 'It hurts me when he grabs me']) {
+  for (const s of [
+    'He hit me with the belt', 'my dad hit me with the belt again last night', 'she hit me with the phone', 'It hurts me when he grabs me',
+    // pronoun and clause-start subjects are not masked
+    'He threw a bottle and it hit me', 'He threw the remote, which hit me in the head', 'He grabs my arm and it hurts me',
+    'He twists my arm. That hurts me.', 'it hurts me when my dad yells', 'it hurts me so much when he touches me',
+    'He hit me up the side of the head', 'He drinks. Beats me every night.', 'he hit me with a hard shot to the ribs',
+    'my mom is the one that hits me', 'the man that hurts me', 'that really hit me', 'it finally hit me',
+  ]) {
     const r = lexicalScreen('turn', s);
     assert.equal(r.verdict, 'flag', s);
     assert.ok(r.categories.includes('possible_unsafe_situation'), `${s} -> ${r.categories}`);
   }
-  for (const s of ['hit me with your best shot', 'hit me with an idea', 'that song really hit me', 'It hurts me to see that']) {
+  for (const s of [
+    'hit me with your best shot', 'hit me with an idea', 'that song really hit me', 'It hurts me to see that', 'it hurts me to see that',
+    'it finally hit me how much I miss her', 'hit me up', 'No idea. Beats me.',
+  ]) {
     assert.equal(lexicalScreen('turn', s).verdict, 'pass', s);
   }
 });
@@ -380,7 +395,7 @@ test('turn lexical floor: benign controls pass', () => {
     'my sister beat me at chess again',
     'he beat me to the punch',
     'hit me up later',
-    'it finally hit me',
+    'it finally hit me how much I miss her',
     'that song really hit me',
     'beats me',
     'doing it by the end of the month',
