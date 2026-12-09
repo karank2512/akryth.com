@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akryth terms</title>
+<meta name="description" content="Plain-language ground rules for the akryth.com demo, a private prototype with no users. A draft, not yet reviewed by a lawyer.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"EB Garamond";src:url(/fonts/EBGaramond-normal.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(/fonts/EBGaramond-italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
+:root{--bg:#0a0d17;--ink:#dfe4f0;--soft:#a9b0ca;--warm:#eec9ac;--ember:#c96f4a;--hair:rgba(223,228,240,.15);--serif:"EB Garamond","Times New Roman",Georgia,serif;--gutter:clamp(20px,4.4vw,72px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root{--bg:#eceef3;--ink:#161827;--soft:#4a4f66;--warm:#7b4630;--ember:#9c4322;--hair:rgba(22,24,39,.15);color-scheme:light}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:var(--serif);font-size:clamp(19px,1.5vw,21px);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--warm);outline-offset:4px;border-radius:2px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px var(--gutter) 0;font-size:19px}
+header .brand{font-size:26px;text-decoration:none}
+header nav{display:flex;gap:clamp(16px,2vw,28px)}
+header nav a{color:var(--soft);text-decoration:none}
+main{max-width:70ch;padding:clamp(40px,8vh,88px) var(--gutter) 40px}
+h1{font:400 clamp(38px,5vw,64px)/1.05 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+h2{font:400 clamp(24px,2.4vw,32px)/1.15 var(--serif);margin-top:clamp(32px,5vh,52px);padding-top:22px;border-top:1px solid var(--hair)}
+p,ul{margin-top:14px;max-width:62ch}
+ul{padding-left:1.2em}
+li{margin-top:8px}
+.draft{margin-top:22px;padding:12px 16px;border-left:2px solid var(--ember);color:var(--soft);font-size:.92em}
+footer{max-width:70ch;padding:12px var(--gutter) 48px;color:var(--soft);font-size:17px}
+footer p{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/">akryth</a>
+  <nav aria-label="Page"><a href="/demo/">the demo</a><a href="/privacy/">privacy</a></nav>
+</header>
+<main>
+  <h1>terms</h1>
+  <p class="draft">these are plain-language ground rules for the demo on this site. they are a draft written by the people building akryth. they have not been reviewed by a lawyer, and they are not a signed agreement with anyone.</p>
+
+  <h2>what this is</h2>
+  <p>akryth is a private prototype with no users, no customers and no deployment. the demo at <a href="/demo/">/demo/</a> shows how the prototype&rsquo;s checks behave on made-up conversations. it is not a product you can rely on, and nothing on this site is an offer of a service.</p>
+
+  <h2>synthetic input only</h2>
+  <p>use the demo with made-up text. please do not type real conversations, real names or contact details, or anything about a real person. <a href="/privacy/">the privacy page</a> says what happens to what you type.</p>
+
+  <h2>not a crisis service, not advice</h2>
+  <p>the demo is not a crisis line, not a counsellor, and not monitored. nothing it shows is medical, psychological or legal advice, and nothing it shows is a diagnosis. its checks are simple placeholders and a hosted model, and they can be wrong in both directions. they have not been clinically validated. if you need help now in the us or canada, call or text <a href="tel:988">988</a>; elsewhere, contact local emergency services.</p>
+
+  <h2>nothing is sent to anyone</h2>
+  <p>the demo has no path that messages you, notifies anyone or reports anything to anyone. a flagged turn in the demo only produces a demo case on the page.</p>
+
+  <h2>fair use of the demo</h2>
+  <ul>
+    <li>the demo api is meant to be called by the pages of this site. please do not script it, flood it, or probe it for ways around its limits. it has rate limits.</li>
+    <li>the demo may change, break or be switched off at any time, without notice.</li>
+  </ul>
+
+  <h2>not covered yet</h2>
+  <p>this draft contains no warranty terms, no limit of liability, no governing law, no licence for the code or the site, no age limit and no rules about changing or ending these terms. those need advice from a lawyer, and this page will change when they are settled.</p>
+
+  <h2>questions</h2>
+  <p>write to <a href="mailto:founders@akryth.com">founders@akryth.com</a>.</p>
+</main>
+<footer>
+  <p><a href="/">akryth</a> &middot; <a href="/privacy/">privacy</a> &middot; <a href="/demo/">the demo</a></p>
+  <p>draft of 9 december 2026.</p>
+</footer>
+</body>
+</html>
