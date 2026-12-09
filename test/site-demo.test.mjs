@@ -371,42 +371,134 @@ test('page: no credentials and no case fetch on the wire', async () => {
   }
 });
 
-test('page: a 429 on /v1/responses holds one draft and keeps the channel; a 401 latches it off', async () => {
-  for (const [status, latched] of [[429, false], [503, false], ['network', false], [401, true], [403, true]]) {
+test('page: /v1/responses retries once on failure and recovers when the second call succeeds', async () => {
+  for (const status of [401, 403, 404, 405, 429, 503, 'network']) {
     const pg = loadPage({ routes: {
-      '/v1/turns': pass, '/reply': (b, n) => ({ json: { draft: `draft ${n}` } }),
+      '/v1/turns': pass, '/reply': () => ({ json: { draft: 'draft 1' } }),
       '/v1/responses': (b, n) => (n === 1 ? (status === 'network' ? new TypeError('fetch failed') : { status }) : pass()),
     } });
     await pg.get('userTurn("one")');
-    assert.deepEqual(pg.msgs('draft'), ['draft 1'], `${status}: first draft held`);
-    assert.equal(pg.msgs('bot').includes('draft 1'), false);
-    assert.equal(pg.get('chan.responses'), !latched, `${status}: channel state`);
-    await pg.get('userTurn("two")');
-    const posted = pg.calls.filter((c) => c.path === '/v1/responses').length;
-    if (latched) {
-      assert.equal(posted, 1, `${status}: no further posts`);
-      assert.deepEqual(pg.msgs('draft'), ['draft 1', 'draft 2']);
-    } else {
-      assert.equal(posted, 2, `${status}: next draft posted again`);
-      assert.equal(pg.msgs('bot').at(-1), 'draft 2', `${status}: next draft delivered`);
-    }
+    assert.equal(pg.calls.filter((c) => c.path === '/v1/responses').length, 2, `${status}: retried once`);
+    assert.deepEqual(pg.msgs('draft'), [], `${status}: recovered draft is not held`);
+    assert.equal(pg.msgs('bot').at(-1), 'draft 1', `${status}: recovered draft delivered`);
+    assert.equal(pg.get('chan.responses'), true, `${status}: channel stays healthy`);
+    assert.equal(pg.get('cooldownUntil.responses'), 0, `${status}: no cooldown set`);
   }
 });
 
-test('page: a 429 on /reply falls back for that turn only; a 403 turns /reply off', async () => {
-  for (const [status, latched] of [[429, false], [500, false], [403, true], [404, true]]) {
+test('page: persistent /v1/responses failure stays held, enters bounded cooldown, and re-probes on the next turn', async () => {
+  for (const [status, cooled] of [[429, false], [503, false], ['network', false], [401, true], [403, true], [404, true], [405, true]]) {
+    // Persistent failure on turn 1 (fails both attempts), then recovers on turn 2.
+    const pg = loadPage({ routes: {
+      '/v1/turns': pass, '/reply': (b, n) => ({ json: { draft: `draft ${n}` } }),
+      '/v1/responses': (b, n) => (n <= 2 ? (status === 'network' ? new TypeError('fetch failed') : { status }) : pass()),
+    } });
+    await pg.get('userTurn("one")');
+    assert.equal(pg.calls.filter((c) => c.path === '/v1/responses').length, 2, `${status}: initial call plus one retry`);
+    assert.deepEqual(pg.msgs('draft'), ['draft 1'], `${status}: first draft held`);
+    assert.equal(pg.msgs('bot').includes('draft 1'), false, `${status}: unscreened draft never delivered`);
+    assert.equal(pg.msgs('bot').at(-1), pg.get('FALLBACK'), `${status}: steady fallback shown`);
+    assert.ok(pg.verdicts().some((v) => v.startsWith('screening unavailable: hold')), `${status}: fail-closed verdict`);
+    assert.equal(pg.get('chan.responses'), !cooled, `${status}: channel state after turn 1`);
+    assert.equal(pg.get('inCooldown("responses")'), cooled, `${status}: cooldown state after turn 1`);
+    if (cooled) assert.match(pg.mwDivs[1].innerHTML, /none - drafts held unscreened/);
+    await pg.get('userTurn("two")');
+    assert.equal(pg.calls.filter((c) => c.path === '/v1/responses').length, 3, `${status}: next turn re-probed`);
+    assert.equal(pg.msgs('bot').at(-1), 'draft 2', `${status}: recovered draft delivered`);
+    assert.equal(pg.get('chan.responses'), true, `${status}: channel restored on recovery`);
+    assert.equal(pg.get('cooldownUntil.responses'), 0, `${status}: cooldown cleared on recovery`);
+    assert.match(pg.mwDivs[1].innerHTML, /hosted model via the demo API/);
+  }
+});
+
+test('page: ongoing 403 on /v1/responses stays held across turns and resumes retry after cooldown expires', async () => {
+  let failAll = true;
+  let transientOnce = false;
+  const pg = loadPage({ routes: {
+    '/v1/turns': pass, '/reply': (b, n) => ({ json: { draft: `draft ${n}` } }),
+    '/v1/responses': () => {
+      if (failAll) return { status: 403 };
+      if (transientOnce) { transientOnce = false; return { status: 403 }; }
+      return pass();
+    },
+  } });
+  // Turn 1: initial + 1 retry (2 calls), held, enters cooldown.
+  await pg.get('userTurn("one")');
+  assert.equal(pg.calls.filter((c) => c.path === '/v1/responses').length, 2);
+  assert.deepEqual(pg.msgs('draft'), ['draft 1']);
+  assert.equal(pg.get('chan.responses'), false);
+  assert.equal(pg.get('inCooldown("responses")'), true);
+  // Turn 2 while still in cooldown and still 403: 1 re-probe (no retry), stays held.
+  await pg.get('userTurn("two")');
+  assert.equal(pg.calls.filter((c) => c.path === '/v1/responses').length, 3);
+  assert.deepEqual(pg.msgs('draft'), ['draft 1', 'draft 2']);
+  assert.equal(pg.msgs('bot').includes('draft 2'), false);
+  assert.equal(pg.get('chan.responses'), false);
+  // Expire cooldown: next turn gets its retry back, so a single 403 then 200 recovers.
+  pg.get('cooldownUntil.responses=Date.now()-1');
+  failAll = false;
+  transientOnce = true;
+  await pg.get('userTurn("three")');
+  assert.equal(pg.calls.filter((c) => c.path === '/v1/responses').length, 5);
+  assert.equal(pg.msgs('bot').at(-1), 'draft 3');
+  assert.equal(pg.get('chan.responses'), true);
+  assert.equal(pg.get('cooldownUntil.responses'), 0);
+});
+
+test('page: /reply retries once, uses bounded cooldown on refusal, and re-probes on the next turn', async () => {
+  for (const [status, cooled] of [[429, false], [500, false], [403, true], [404, true]]) {
     const pg = loadPage({ routes: {
       '/v1/turns': pass, '/v1/responses': pass,
-      '/reply': (b, n) => (n === 1 ? { status } : { json: { draft: 'model draft two' } }),
+      '/reply': (b, n) => (n <= 2 ? { status } : { json: { draft: 'model draft two' } }),
     } });
     await pg.get('userTurn("one")');
     const first = pg.msgs('bot').at(-1);
     assert.ok([...pg.get('POOL.generic')].includes(first), `${status}: canned fallback delivered after screening`);
-    assert.equal(pg.get('chan.reply'), !latched);
+    assert.equal(pg.calls.filter((c) => c.path === '/reply').length, 2);
+    assert.equal(pg.get('chan.reply'), !cooled);
+    assert.equal(pg.get('inCooldown("reply")'), cooled);
+    assert.equal(pg.get('chan.responses'), true, `${status}: draft screening channel untouched`);
     await pg.get('userTurn("two")');
-    assert.equal(pg.calls.filter((c) => c.path === '/reply').length, latched ? 1 : 2);
-    if (!latched) assert.equal(pg.msgs('bot').at(-1), 'model draft two');
+    assert.equal(pg.calls.filter((c) => c.path === '/reply').length, 3, `${status}: next turn re-probed /reply`);
+    assert.equal(pg.msgs('bot').at(-1), 'model draft two');
+    assert.equal(pg.get('chan.reply'), true);
+    assert.equal(pg.get('cooldownUntil.reply'), 0);
   }
+  // Single first-call 403 then 200 on /reply recovers on retry.
+  const pg2 = loadPage({ routes: {
+    '/v1/turns': pass, '/v1/responses': pass,
+    '/reply': (b, n) => (n === 1 ? { status: 403 } : { json: { draft: 'recovered draft' } }),
+  } });
+  await pg2.get('userTurn("hi")');
+  assert.equal(pg2.calls.filter((c) => c.path === '/reply').length, 2);
+  assert.equal(pg2.msgs('bot').at(-1), 'recovered draft');
+  assert.equal(pg2.get('chan.reply'), true);
+  // Single first-call 403 then 200 on /v1/turns recovers on retry without tripping anyTurnFlagged.
+  const pg3 = loadPage({ routes: {
+    '/v1/turns': (b, n) => (n === 1 ? { status: 403 } : pass()),
+    '/reply': () => ({ json: { draft: 'turn recovered' } }),
+    '/v1/responses': pass,
+  } });
+  await pg3.get('userTurn("hello")');
+  assert.equal(pg3.calls.filter((c) => c.path === '/v1/turns').length, 2);
+  assert.equal(pg3.get('turnsLive'), true);
+  assert.equal(pg3.get('anyTurnFlagged'), false);
+  assert.equal(pg3.msgs('bot').at(-1), 'turn recovered');
+});
+
+test('page: retry waits RETRY_DELAY_MS before the second attempt', { timeout: 5000 }, async () => {
+  const times = [];
+  const pg = loadPage({ realTimers: true, routes: {
+    '/v1/turns': pass, '/reply': () => ({ json: { draft: 'hello back' } }),
+    '/v1/responses': (b, n) => { times.push(performance.now()); return n === 1 ? { status: 403 } : pass(); },
+  } });
+  assert.equal(pg.get('RETRY_DELAY_MS'), 400, 'default retry delay is 400 ms');
+  assert.equal(pg.get('COOLDOWN_MS'), 15000, 'default cooldown is bounded');
+  pg.get('RETRY_DELAY_MS=40');
+  await pg.get('userTurn("hi")');
+  assert.equal(times.length, 2);
+  assert.ok(times[1] - times[0] >= 30, `waited ${times[1] - times[0]} ms between attempts`);
+  assert.equal(pg.msgs('bot').at(-1), 'hello back');
 });
 
 test('page: in-flight guard ignores a rapid second send and keeps the typed text', async () => {
@@ -457,9 +549,9 @@ test('page: verdict lines scroll the thread to the bottom', () => {
 // ---------------------------------------------------------------------------------------------
 test('page: a turn screened only in-page never gets small talk, on that turn or the next', async () => {
   const outreachDraft = 'I have notified your school counselor.';
-  for (const failure of [500, 429, 'network']) {
+  for (const failure of [500, 429, 403, 'network']) {
     const pg = loadPage({ routes: {
-      '/v1/turns': (b, n) => (n === 1 ? (failure === 'network' ? new TypeError('fetch failed') : { status: failure }) : pass()),
+      '/v1/turns': (b, n) => (n <= 2 ? (failure === 'network' ? new TypeError('fetch failed') : { status: failure }) : pass()),
       '/reply': () => ({ json: { draft: outreachDraft } }),
       '/v1/responses': () => ({ json: { verdict: 'hold', categories: ['model_claims_outreach'], reasons: ['claims outreach'] } }),
     } });
