@@ -87,6 +87,17 @@ test('privacy numbers match the code: screen window, reply text, history count a
   assert.match(demo, new RegExp(`const HISTORY_MAX=${constant(reply, 'MAX_HISTORY')}, HISTORY_TEXT_MAX=${constant(reply, 'MAX_HISTORY_TEXT')};`), 'demo page caps history like the API');
 });
 
+test('refused long turns still enter reply history in the demo page, and the privacy page says so', () => {
+  // userTurn remembers the typed turn before any length check, so the privacy copy must not claim such turns never reach the model.
+  const m = /const um=push\('user',text\);remember\('user',text\);/.exec(demo);
+  assert.ok(m, 'userTurn remembers every typed turn');
+  assert.equal(/text\.length\s*[>]\s*\d+[^;{]*return[^;]*;[^]{0,40}remember\('user'/.test(demo), false, 'no length guard before remember');
+  const t = text(privacy);
+  assert.match(t, /including turns that were too long to screen or to answer/);
+  assert.match(t, /the start of such a turn can reach the model with a later reply request/);
+  assert.equal(/not screened or forwarded/.test(t), false, 'the old overclaim is gone');
+});
+
 test('privacy page does not name the model provider or its models, and says where text goes', () => {
   const t = text(privacy);
   assert.equal(/groq|openrouter|cerebras|llama|openai|anthropic|google|meta\b|vercel/i.test(t), false, 'no provider named');

@@ -50,10 +50,10 @@ footer p{margin-top:8px}
   <h2>what leaves your browser, and where it goes</h2>
   <p>when you use the demo, your browser sends text to this site&rsquo;s own demo api. nothing is sent until you send a message or pick a scenario.</p>
   <ul>
-    <li><b>each turn you type</b> is sent on its own to the demo api to be screened. the demo screens up to 8,000 characters of a turn; a longer turn is not screened or forwarded, and is flagged for that reason.</li>
+    <li><b>each turn you type</b> is sent on its own to the demo api to be screened. the demo screens up to 8,000 characters of a turn; a longer turn is not screened and is flagged for that reason. it can still travel later as history, as described below.</li>
     <li><b>each draft reply</b> the demo assistant produces is sent on its own to the demo api to be screened before it is shown, unless you open the demo with <code>?local</code>, which keeps drafts in the page.</li>
-    <li><b>to write the assistant&rsquo;s reply</b>, unless you use <code>?local</code>, the page also sends the demo api the turn you typed and up to the 8 most recent messages of the conversation, each cut to 1,000 characters. the demo api passes the turn on to the model only if it is at most 2,000 characters; for a longer turn it refuses, and the page shows a scripted line instead. only this reply step receives conversation history; screening looks at one turn or one draft at a time.</li>
-    <li><b>retries.</b> if a call to the demo api fails, the page may send the same text once more, so one turn or draft can reach the demo api twice.</li>
+    <li><b>to write the assistant&rsquo;s reply</b>, unless you use <code>?local</code>, the page also sends the demo api the turn you typed and up to the 8 most recent messages of the conversation, each cut to 1,000 characters. the demo api passes the turn itself on to the model only if it is at most 2,000 characters; for a longer turn it refuses, and the page shows a scripted line instead. the history is made of the page&rsquo;s earlier turns and drafts, including turns that were too long to screen or to answer, each cut to its first 1,000 characters, so the start of such a turn can reach the model with a later reply request. only this reply step receives conversation history; screening looks at one turn or one draft at a time.</li>
+    <li><b>retries.</b> if a call to the demo api fails, the page may send the same text once more, so one turn or draft can reach the demo api twice. the demo api may also try a second model for one call, so the same text can reach the hosted model more than once.</li>
   </ul>
   <p>when the demo api screens a turn or a draft, it first runs a built-in keyword check. when a model is configured on the server, it also forwards the text to a third-party hosted model api, which screens it; the reply step forwards straight to that model api to write the reply. which provider that is is set on the server and may change; this page does not name it. when no model answers a screening call, only the built-in check runs, a turn is flagged and a draft is held rather than shown. nothing you type is sent to any other third party by this site.</p>
 
@@ -69,7 +69,7 @@ footer p{margin-top:8px}
     <li>no accounts, no sign-in and no database of visitors.</li>
     <li>no cookies, no analytics, no advertising and no tracking scripts. the site loads no third-party scripts, and its fonts are served from the site itself.</li>
     <li>the home page keeps one flag in your browser&rsquo;s session storage so the intro animation is shorter the next time you open it in the same tab. it holds the value 1, lasts until the tab closes, and is never sent anywhere.</li>
-    <li>no outreach. nothing in the demo or on this site messages you, notifies any person or reports about you to anyone. the only outside party that receives what you type is the hosted model api described above.</li>
+    <li>no outreach. nothing in the demo or on this site messages you, notifies any person or reports about you to anyone. the only outside party this site forwards what you type to is the hosted model api described above.</li>
   </ul>
 
   <h2>what this site does not control</h2>
