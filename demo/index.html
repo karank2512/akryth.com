@@ -182,6 +182,8 @@ button:active{transform:scale(.965)}
 .case .actions .anote{align-self:center;font-size:13.5px;font-style:italic;color:var(--meta)}
 .note{border-top:1px solid var(--hair);padding:13px var(--gutter) 12px var(--pad);font-size:15.5px;line-height:1.5;color:var(--meta)}
 .note b{color:var(--ink);font-weight:400}
+.note a.legal{color:var(--warm);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.note .legal-links{margin-top:8px}
 .note .tech summary{font-size:14.5px;font-style:italic;color:var(--warm);cursor:pointer;list-style:none;margin-top:9px}
 .note .tech summary::-webkit-details-marker{display:none}
 .note .tech summary::after{content:' +';color:var(--ember2)}
@@ -290,6 +292,7 @@ button:active{transform:scale(.965)}
     <div class="caseswrap"><div id="cases"><div id="empty">nothing flagged yet. when a turn or a draft needs a human look, a case opens here - the conversation keeps going.</div></div><div class="rail" aria-hidden="true"><i class="rthumb" id="rthumb"></i></div></div>
     <div class="casesmore" id="casesmore" hidden aria-hidden="true">more cases - scroll</div>
     <div class="note"><b>this demo posts each user turn - and, unless ?local, each assistant draft - to this origin's demo API, which forwards the text to a third-party hosted model API when one is configured.</b> when model screening is unavailable, a draft is held, never delivered. demo cases are kept only in temporary per-instance memory on the demo host; local results are not stored at all.
+      <p class="legal-links"><a class="legal" href="/privacy/">privacy</a> and <a class="legal" href="/terms/">terms</a> for this demo.</p>
       <details class="tech"><summary>the technical version</summary>
         <p>each turn is posted on its own to /v1/turns in both modes; when the demo API does not answer, the in-page lexical placeholder screens it and the case is marked local. unless ?local, each draft is posted on its own to /v1/responses; a failed answer, or a lexical-only pass from the API, holds the draft - the placeholder never passes a draft the hosted model could not screen. a 401, 403, 404 or 405 turns that channel off for the session; a rate limit, server error, network failure or a call that does not answer within 20 seconds holds only that one draft.</p>
         <p>unless ?local, POST /reply sends the turn text and a short recent history to the same hosted model API to draft a reply. only /reply receives history; held drafts and the replacement lines shown in their place are never added to it.</p>
