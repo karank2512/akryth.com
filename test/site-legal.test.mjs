@@ -55,7 +55,7 @@ test('both pages say they are drafts, not reviewed by a lawyer, and not a contra
 });
 
 test('the pages make no traction, customer, pilot, certification or finished-legal claims', () => {
-  const banned = /trusted by|our customers|customers (?:love|use)|\bpartners?\b|case stud|traction|waitlist|beta users|in production|production[- ]ready|\bhipaa\b|soc ?2|iso ?27001|gdpr[- ]compliant|ccpa[- ]compliant|compliant with|clinically validated\b(?! )|certified|governed by|indemnif|hereby|shall not be liable|arbitration|all rights reserved/i;
+  const banned = /trusted by|our customers|customers (?:love|use)|\bpartners?\b|case stud|traction|waitlist|beta users|in production|production[- ]ready|\bhipaa\b|soc ?2|iso ?27001|gdpr[- ]compliant|ccpa[- ]compliant|compliant with|clinically validated|certified|governed by|indemnif|hereby|shall not be liable|arbitration|all rights reserved/i;
   for (const [name, html] of [['privacy', privacy], ['terms', terms]]) {
     const t = text(html);
     // "have not been clinically validated" is the honest form and is allowed.
@@ -77,7 +77,8 @@ test('the terms draft lists what it does not cover instead of inventing it', () 
 test('privacy numbers match the code: screen window, reply text, history count and size, case cap', () => {
   const t = text(privacy);
   assert.ok(t.includes(`up to ${num(MAX_SCREEN_CHARS)} characters of a turn`), 'screen window');
-  assert.ok(t.includes(`up to ${num(constant(reply, 'MAX_TEXT'))} characters`), 'reply text cap');
+  assert.ok(t.includes(`only if it is at most ${num(constant(reply, 'MAX_TEXT'))} characters`), 'reply text cap is a model-forwarding limit, not a limit on what the page sends');
+  assert.match(reply, /body\.text\.length > MAX_TEXT/, 'the API refuses longer reply turns');
   assert.ok(t.includes(`up to the ${constant(reply, 'MAX_HISTORY')} most recent messages`), 'history count');
   assert.ok(t.includes(`each cut to ${num(constant(reply, 'MAX_HISTORY_TEXT'))} characters`), 'history size');
   assert.ok(t.includes(`up to ${num(MAX_CASES)} at a time`), 'case cap');
@@ -100,6 +101,14 @@ test('the case record described on the page is what the code stores', () => {
   assert.ok(start > 0 && rec.includes('brief:'), 'openCase record found');
   for (const k of ['case_id', 'source', 'opened_at', 'categories', 'reasons', 'adapter']) assert.ok(rec.includes(k), `stores ${k}`);
   for (const k of ['text', 'hash', 'sha', 'conversation_id', 'evidence']) assert.equal(rec.includes(k), false, `does not store ${k}`);
+});
+
+test('case briefs keep only fixed tags and fixed reason strings, and the demo page posts only to same-origin paths', () => {
+  assert.match(lib, /categories = screened\.categories\.filter\(\(c\) => KNOWN_CATEGORIES\.has\(c\)\)/, 'categories are filtered to the fixed set');
+  assert.match(lib, /reasons: screened\.reasons\.filter\(\(r\) => SYSTEM_REASONS\.has\(r\)\)/, 'reasons are filtered to the fixed set');
+  const paths = [...demo.matchAll(/postWithRetry\('[a-z]+','([^']+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(paths, ['/reply', '/v1/responses', '/v1/turns']);
+  assert.equal(/https?:\/\/[^"'\s]*\/(?:v1|reply)/.test(demo), false, 'no absolute api url in the demo page');
 });
 
 test('what the pages say the site does not do is true of the shipped files', () => {
