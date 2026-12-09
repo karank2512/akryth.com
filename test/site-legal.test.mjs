@@ -34,6 +34,7 @@ test('privacy and terms pages exist as static directories, so vercel.json needs 
   assert.ok(existsSync(new URL('../terms/index.html', import.meta.url)));
   const sources = vercel.rewrites.map((r) => r.source);
   assert.ok(!sources.some((s) => /^\/(privacy|terms)/.test(s)), 'no rewrite shadows the pages');
+  assert.ok(!sources.some((s) => /^\/\(\.\*\)|^\/:/.test(s)), 'no catch-all rewrite');
   assert.ok(vercel.headers.some((h) => h.source === '/(.*)'), 'the site-wide security headers still match them');
 });
 
@@ -70,7 +71,7 @@ test('the pages make no traction, customer, pilot, certification or finished-leg
 
 test('the terms draft lists what it does not cover instead of inventing it', () => {
   const t = text(terms);
-  assert.match(t, /contains no warranty terms, no limit of liability, no governing law, no licence/);
+  assert.match(t, /contains no warranty terms, no limit of liability, no governing law, no license/);
   assert.match(t, /need advice from a lawyer/);
 });
 
@@ -124,6 +125,15 @@ test('what the pages say the site does not do is true of the shipped files', () 
   assert.equal(/sessionStorage/.test(demo), false, 'demo page uses no session storage');
   assert.deepEqual([...new Set([...home.matchAll(/sessionStorage\.(?:get|set)Item\('([^']+)'/g)].map((m) => m[1]))], ['akryth-seen']);
   assert.match(home, /sessionStorage\.setItem\('akryth-seen', '1'\)/);
+});
+
+test('the rate-limit window and cookie claims match the code', () => {
+  assert.equal(constant(lib, 'WINDOW_MS'), 60000);
+  assert.match(text(privacy), /rolling one-minute window/);
+  assert.equal(/set-cookie/i.test(lib + read('vercel.json') + ['cases', 'reply', 'responses', 'turns'].map((n) => read(`api/${n}.js`)).join('')), false, 'no Set-Cookie anywhere');
+  for (const [name, html] of [['privacy', privacy], ['terms', terms]]) {
+    assert.equal(/<script|sessionStorage/.test(html), false, `${name} has no script or storage`);
+  }
 });
 
 test('the API sends text to exactly one outside endpoint, the configured model url, and nothing else', () => {
