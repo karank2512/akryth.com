@@ -765,3 +765,39 @@ test('parity: the API lexical floor and the in-page placeholder give identical v
   }
   assert.deepEqual([...seen].sort(), ['flag', 'hold', 'pass'], 'the corpus exercises every verdict');
 });
+
+test('the type-anything invitation is gone and the deck says each message is screened on its own', () => {
+  assert.equal(/type anything/i.test(HTML), false);
+  const mast = HTML.slice(HTML.indexOf('<div class="mast">'), HTML.indexOf('<main'));
+  assert.match(mast, /<p class="deck" id="deck">try a fictional example\. this demo screens each user message on its own and checks draft replies before showing them\. when a draft is held, the demo shows what needs a human look\. it does not contact anyone, and no one monitors it\.<\/p>/);
+});
+
+test('disclosure, legal links and crisis guidance come before the composer and scenario controls', () => {
+  const notice = HTML.indexOf('<p class="synthetic-note">');
+  const crisis = HTML.indexOf('<p class="crisis-note">');
+  const composer = HTML.indexOf('<div id="composer">');
+  const scenarios = HTML.indexOf('<div id="scenarios">');
+  for (const [name, i] of [['notice', notice], ['crisis', crisis], ['composer', composer], ['scenarios', scenarios]]) assert.ok(i > 0, name + ' found');
+  assert.ok(notice < composer && notice < scenarios, 'notice precedes the controls');
+  assert.ok(crisis < composer && crisis < scenarios, 'crisis guidance precedes the controls');
+  const p = HTML.slice(notice, HTML.indexOf('</p>', notice));
+  assert.match(p, /fictional input only\. don't enter real conversations or personal details\./);
+  assert.match(p, /sending a message or choosing a scenario sends that text to the demo service, which may forward it to a third-party model\./);
+  assert.match(p, /in the standard demo, recent messages may also be sent to draft a reply\./);
+  assert.match(p, /<a href="\/privacy\/">privacy notice<\/a> and <a href="\/terms\/">demo terms<\/a> before trying it\./);
+  assert.equal(/browser-only|stays in (?:the|your) browser/i.test(HTML), false, '?local is not described as browser-only');
+  assert.match(HTML, /\.synthetic-note a\{[^}]*text-decoration:underline/);
+});
+
+test('desktop layout keeps the notices in the masthead above the stage and reserves room for cases', () => {
+  const m = HTML.match(/@media \(min-width:841px\)\{([\s\S]*?)\n\}/);
+  assert.ok(m, 'desktop layout block found');
+  const b = m[1];
+  assert.match(b, /\.mast\{display:grid/);
+  assert.match(b, /\.synthetic-note\{grid-column:2;grid-row:1/);
+  assert.match(b, /\.crisis-note\{grid-column:2;grid-row:2/);
+  assert.match(b, /\.side \.caseswrap\{min-height:clamp\(170px/);
+  assert.match(b, /\.side\{overflow-y:auto\}/);
+  assert.equal(/\border\s*:|position\s*:\s*(?:absolute|fixed)|display\s*:\s*none/.test(b), false, 'no reordering, absolute positioning or hiding of the notices');
+  assert.ok(HTML.indexOf('<p class="synthetic-note">') < HTML.indexOf('<main'), 'notice stays in the masthead, before the stage');
+});

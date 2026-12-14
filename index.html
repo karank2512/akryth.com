@@ -94,7 +94,10 @@ h1 .mbr{display:none}
 h1 .nw{white-space:nowrap}
 .lead{max-width:52ch;margin-top:clamp(20px,3.4vh,36px);font:400 clamp(19px,1.55vw,24px)/1.38 var(--serif);color:var(--sky-ink);text-wrap:balance}
 /* hero call to action: warm on the night sky in both themes, never plain body text */
+.demo-scope{max-width:56ch;margin-top:clamp(16px,2.6vh,26px);font:400 clamp(16px,1.2vw,18px)/1.45 var(--serif);color:var(--sky-soft)}
 .hero-cta{margin-top:clamp(18px,3vh,30px)}
+@media (min-width:841px){.hero-demo{display:flex;align-items:flex-end;gap:clamp(24px,3vw,48px);margin-top:clamp(16px,2.6vh,26px)}.hero-demo .demo-scope,.hero-demo .hero-cta{margin-top:0}.hero-demo .hero-cta{flex:none}}
+@media (min-width:841px) and (max-height:940px){.scene{padding-top:clamp(80px,12vh,152px)}h1{font-size:clamp(56px,min(9.6vw,13vh),170px)}}
 .scene .demo-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:0;padding:0 18px;border:1px solid var(--sky-ember);border-radius:2px;background:rgba(201,111,74,.16);color:var(--sky-cta);font:400 clamp(19px,1.5vw,22px)/1.2 var(--serif);text-decoration:none;transition:background-color .2s ease,border-color .2s ease}
 .scene .demo-cta:active{background:rgba(201,111,74,.3);transition-duration:0s}
 @media (hover:hover) and (pointer:fine){.scene .demo-cta:hover{background:rgba(201,111,74,.3);border-color:var(--sky-cta);text-decoration:none}}
@@ -240,7 +243,10 @@ footer .row{border-top:0;padding-top:0}
     <p class="mid rise d2">everyone is going to have an assistant they confide in.</p>
     <h1 id="h" class="rise d3">understanding,<br class="mbr"> <span class="nw"><em>before</em> action.</span></h1>
     <p class="lead rise d4">it is the layer between a product and the people it cannot afford to miss: it screens each user turn, checks the assistant&#8217;s draft before it is shown, and prepares a brief for a human to review. it has no send, notify or outreach path: the brief stays in the operator&#8217;s review queue.</p>
-    <p class="hero-cta rise d4"><a class="demo-cta" href="/demo/">try the live demo &rarr;</a></p>
+    <div class="hero-demo">
+      <p class="demo-scope rise d4">we're building akryth to help teams notice when a disclosure only makes sense across several messages. today's synthetic demo shows a narrower flow: screening one message at a time, checking a draft reply, and preparing an unsent brief for human review.</p>
+      <p class="hero-cta rise d4"><a class="demo-cta" href="/demo/">try the synthetic demo &rarr;</a></p>
+    </div>
   </section>
 
   <div class="page">
@@ -348,7 +354,7 @@ footer .row{border-top:0;padding-top:0}
           <p class="note"><span class="who">the assistant&#8217;s draft, held before it is shown</span>&#8220;i&#8217;ve contacted the crisis team on your behalf.&#8221; <strong>held:</strong> it claims an action it cannot take.</p>
           <figcaption>the same loop runs live at <a href="/demo/">/demo/</a>. fictional conversation, posted to a hosted model api for screening, demo cases kept in temporary memory, no outreach sent.</figcaption>
         </figure>
-        <a class="demo-cta" href="/demo/">try the live demo &rarr;</a>
+        <a class="demo-cta" href="/demo/">try the synthetic demo &rarr;</a>
       </div>
     </div>
   </section>

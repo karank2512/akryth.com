@@ -133,7 +133,7 @@ test('hero has a visible demo call to action outside the lead paragraph', () => 
 test('both demo calls to action use the same arrow, and the crisis line names the US and Canada', () => {
   assert.equal(html.includes('-&gt;</a>'), false, 'no ASCII arrow left on a call to action');
   const ctas = [...html.matchAll(/<a class="demo-cta" href="\/demo\/">([^<]*)<\/a>/g)].map((m) => m[1]);
-  assert.deepEqual(ctas, ['try the live demo &rarr;', 'try the live demo &rarr;']);
+  assert.deepEqual(ctas, ['try the synthetic demo &rarr;', 'try the synthetic demo &rarr;']);
   assert.match(html, /if you need help now in the us or canada,<br>call or text <a class="u" href="tel:988">988<\/a>/);
 });
 
@@ -142,4 +142,24 @@ test('index.html is pure ASCII outside the pre-existing <title>', () => {
     .map((line, i) => ({ n: i + 1, line }))
     .filter(({ line }) => !line.startsWith('<title>') && /[^\x00-\x7F]/.test(line));
   assert.deepEqual(bad.map(({ n, line }) => `${n}: ${line.slice(0, 80)}`), []);
+});
+
+test('hero states the demo scope before the primary call to action, without claiming multi-turn detection', () => {
+  const s = html.match(/<section class="scene"[\s\S]*?<\/section>/)[0];
+  const scope = s.match(/<p class="demo-scope[^"]*">([^<]*)<\/p>/);
+  assert.ok(scope, 'demo scope paragraph is in the hero');
+  assert.ok(s.indexOf('class="demo-scope') < s.indexOf('class="hero-cta'), 'scope paragraph sits before the cta');
+  assert.match(scope[1], /we're building akryth to help teams notice when a disclosure only makes sense across several messages\./);
+  assert.match(scope[1], /today's synthetic demo shows a narrower flow: screening one message at a time, checking a draft reply, and preparing an unsent brief for human review\./);
+  assert.equal(/try the live demo/.test(html), false, 'old live-demo label is gone');
+  assert.match(html, /<a href="mailto:founders@akryth\.com">founders@akryth\.com<\/a>/, 'contact link kept');
+});
+
+test('desktop hero keeps the scope paragraph and the cta on one row, and tightens only short desktop viewports', () => {
+  const s = html.match(/<section class="scene"[\s\S]*?<\/section>/)[0];
+  const row = s.match(/<div class="hero-demo">([\s\S]*?)<\/div>/);
+  assert.ok(row, 'hero-demo row wraps the scope paragraph and the cta');
+  assert.ok(row[1].indexOf('class="demo-scope') < row[1].indexOf('class="hero-cta'), 'scope comes before the cta inside the row');
+  assert.match(html, /@media \(min-width:841px\)\{\.hero-demo\{display:flex;align-items:flex-end/);
+  assert.match(html, /@media \(min-width:841px\) and \(max-height:940px\)\{\.scene\{padding-top:[^}]*\}h1\{font-size:[^}]*\}\}/);
 });
