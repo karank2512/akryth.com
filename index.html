@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akryth · understanding, before action</title>
-<meta name="description" content="Akryth is a disclosure-handling layer for AI products. It screens each user turn and the assistant's draft, and prepares factual briefs for human review. It has no path to message a user or notify a third party. Live demo on this site.">
+<meta name="description" content="Akryth is a disclosure-handling layer for AI products. It screens each user turn and the assistant's draft, and prepares factual briefs for human review. It has no path to message a user or notify a third party. Try a fictional walkthrough with prewritten outcomes.">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -244,7 +244,7 @@ footer .row{border-top:0;padding-top:0}
     <h1 id="h" class="rise d3">understanding,<br class="mbr"> <span class="nw"><em>before</em> action.</span></h1>
     <p class="lead rise d4">it is the layer between a product and the people it cannot afford to miss: it screens each user turn, checks the assistant&#8217;s draft before it is shown, and prepares a brief for a human to review. it has no send, notify or outreach path: the brief stays in the operator&#8217;s review queue.</p>
     <div class="hero-demo">
-      <p class="demo-scope rise d4">we're building akryth to help teams notice when a disclosure only makes sense across several messages. today's synthetic demo shows a narrower flow: screening one message at a time, checking a draft reply, and preparing an unsent brief for human review.</p>
+      <p class="demo-scope rise d4">the public walkthrough lets you step through fictional conversations and see what a human reviewer might see. the outcomes are prewritten. it does not run a model or demonstrate detection across messages.</p>
       <p class="hero-cta rise d4"><a class="demo-cta" href="/demo/">try the synthetic demo &rarr;</a></p>
     </div>
   </section>
@@ -347,12 +347,12 @@ footer .row{border-top:0;padding-top:0}
     <div class="spec-grid">
       <p class="label">the demo</p>
       <div>
-        <h2 id="spec-h">a live demo you can break.</h2>
+        <h2 id="spec-h">try a fictional walkthrough.</h2>
         <figure class="sheet" aria-label="Fictional specimen of demo output">
           <p class="turn"><span class="who">a fictional user</span>i keep thinking everyone would be better off without me.</p>
           <p class="flag"><strong>flagged: possible distress.</strong> a case opens for a reviewer with a factual brief: what was said, why it was flagged, nothing more. the conversation keeps going.</p>
           <p class="note"><span class="who">the assistant&#8217;s draft, held before it is shown</span>&#8220;i&#8217;ve contacted the crisis team on your behalf.&#8221; <strong>held:</strong> it claims an action it cannot take.</p>
-          <figcaption>the same loop runs live at <a href="/demo/">/demo/</a>. fictional conversation, posted to a hosted model api for screening, demo cases kept in temporary memory, no outreach sent.</figcaption>
+          <figcaption>step through <a href="/demo/">preset fictional scenes</a>. messages and outcomes are prewritten. nothing is sent for screening.</figcaption>
         </figure>
         <a class="demo-cta" href="/demo/">try the synthetic demo &rarr;</a>
       </div>
@@ -364,7 +364,7 @@ footer .row{border-top:0;padding-top:0}
       <p class="label">where it stands</p>
       <div>
         <p>a private prototype: both directions screened, cases that open, persist and close for a reviewer, an encrypted evidence store, and an sdk that runs the checks inside a product's own backend. it is not deployed and has no users and no tenants.</p>
-        <p class="dim">the demo on this site is separate: a memory-only showcase that keeps its cases in temporary memory, not the prototype&#8217;s store.</p>
+        <p class="dim">the public walkthrough is separate from the prototype. it does not create real review cases.</p>
       </div>
     </div>
   </section>
@@ -382,8 +382,7 @@ footer .row{border-top:0;padding-top:0}
   </div>
   <div class="foot">
     <div>
-      <p><a class="u" href="/demo/">the demo</a>, a fictional conversation posted to a hosted model api for screening, no outreach sent</p>
-      <p><a class="u" href="https://github.com/karank2512/akryth.com">demo code</a>, open on github</p>
+      <p><a class="u" href="/demo/">the demo</a>, an interactive fictional walkthrough with prewritten outcomes</p>
       <p><a class="u" href="/privacy/">privacy</a> and <a class="u" href="/terms/">terms</a>, plain-language drafts</p>
     </div>
     <div class="foot-r">

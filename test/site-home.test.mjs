@@ -92,17 +92,17 @@ test('copy no longer overclaims and states what is true', () => {
   ]) {
     assert.ok(!html.includes(gone), `removed: ${gone}`);
   }
-  assert.ok(html.includes('>demo code</a>'), 'github link is labelled demo code');
+  assert.ok(!html.includes('>demo code</a>'), 'obsolete demo code link is gone');
   assert.ok(html.includes('screens each user turn'), 'hero says single-turn screening');
   assert.ok(html.includes('single-turn screening, not a diagnosis'), 'chapter 01 is honest about single-turn');
   assert.ok(html.includes('still delivered as normal and queued for a human look'), 'flagged turns are not blocked');
-  assert.match(html, /posted to a hosted model api for screening/i, 'demo discloses the hosted model call');
-  assert.ok(html.includes('no outreach sent'), 'demo states no outreach');
+  assert.doesNotMatch(html, /posted to a hosted model api for screening/i, 'public walkthrough does not call a model');
+  assert.ok(html.includes('nothing is sent for screening'), 'prewritten scenes do not send messages');
   assert.ok(html.includes('no send, notify or outreach path'), 'states the missing outreach path');
   assert.ok(html.includes('review queue'), 'briefs stay in the review queue');
   assert.ok(html.includes('is held before delivery'), 'held draft wording');
   assert.match(html, /not deployed and has no users and no tenants/, 'prototype status is plain');
-  assert.match(html, /memory-only showcase/, 'site demo is distinguished from the prototype');
+  assert.match(html, /public walkthrough is separate from the prototype/, 'site demo is distinguished from the prototype');
 });
 
 test('hero has a visible demo call to action outside the lead paragraph', () => {
@@ -149,8 +149,9 @@ test('hero states the demo scope before the primary call to action, without clai
   const scope = s.match(/<p class="demo-scope[^"]*">([^<]*)<\/p>/);
   assert.ok(scope, 'demo scope paragraph is in the hero');
   assert.ok(s.indexOf('class="demo-scope') < s.indexOf('class="hero-cta'), 'scope paragraph sits before the cta');
-  assert.match(scope[1], /we're building akryth to help teams notice when a disclosure only makes sense across several messages\./);
-  assert.match(scope[1], /today's synthetic demo shows a narrower flow: screening one message at a time, checking a draft reply, and preparing an unsent brief for human review\./);
+  assert.match(scope[1], /the outcomes are prewritten[.] it does not run a model or demonstrate detection across messages[.]/);
+  assert.match(html, /<meta name="description" content="[^"]*fictional walkthrough with prewritten outcomes/);
+  assert.doesNotMatch(html, /live demo on this site/i);
   assert.equal(/try the live demo/.test(html), false, 'old live-demo label is gone');
   assert.match(html, /<a href="mailto:founders@akryth\.com">founders@akryth\.com<\/a>/, 'contact link kept');
 });
