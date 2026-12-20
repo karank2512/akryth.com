@@ -39,3 +39,20 @@ test('reader-facing copy never spells out a retired route (the redirects live on
   const route = /(?<![\w-])\/(demo|docs)(?![\w-])/;
   for (const f of ['terms/index.html', 'privacy/index.html', 'README.md']) assert.doesNotMatch(read(f), route, f);
 });
+
+test('privacy and terms metadata refer to request access by email, not a form', () => {
+  const tags = [
+    /<meta name="description" content="([^"]+)">/,
+    /<meta property="og:description" content="([^"]+)">/,
+    /<meta name="twitter:description" content="([^"]+)">/,
+  ];
+  for (const f of ['privacy/index.html', 'terms/index.html']) {
+    const html = read(f);
+    for (const rx of tags) {
+      const m = html.match(rx);
+      assert.ok(m, `${f} missing meta tag ${rx}`);
+      assert.match(m[1], /request access by email/i, `${f} meta must describe request access by email`);
+      assert.doesNotMatch(m[1], /request access form/i, `${f} meta must not refer to a form`);
+    }
+  }
+});
