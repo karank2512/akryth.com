@@ -6,11 +6,11 @@ Akryth is independent verification infrastructure for AI systems that handle
 sensitive information, involve human reviewers or act on behalf of users. It
 starts with consent, sensitive disclosures and human handoffs.
 
-This repository is the public website, [www.akryth.com](https://www.akryth.com/).
-The product itself is private.
+Akryth is an independent research prototype. This repository is the public
+website, [www.akryth.com](https://www.akryth.com/), which documents the model
+and publishes verified research. The prototype itself is private.
 
-**[Request access](https://www.akryth.com/request-access/)** - or email
-founders@akryth.com.
+**[Research enquiries & prototype feedback](https://www.akryth.com/request-access/)** - or email founders@akryth.com.
 
 - [Synthetic sample report](https://www.akryth.com/eval/): what an Akryth Eval
   report looks like, on an illustrative fictional workflow.
@@ -64,17 +64,17 @@ alongside its SDK, tested a controlled recognition-to-routing path, and
 separately evaluated synthetic product workflows. A single verified end-to-end
 run across Recogniser, SDK and Eval has not been made, and is not claimed.
 
-## Products
+## Prototype components
 
-- **[Akryth Eval](https://www.akryth.com/eval/)** - independent behavioral
-  verification of your own AI implementation: scope, fictional cases, run,
-  verify, report, retest. Paid evaluation first, then recurring release
-  verification and multi-workflow coverage. Continuous verification is an
-  ambition, not an offering today. Pilot pricing is shared privately.
+- **[Akryth Eval](https://www.akryth.com/eval/)** - a research prototype for
+  independent behavioral verification of AI implementations: scope, fictional
+  cases, run, verify, report, retest.
 - **[Akryth SDK](https://www.akryth.com/sdk/)** - `@akryth/disclosure-sdk`,
-  private early access, not published publicly.
+  part of the private research prototype, not published publicly.
 - **[Akryth Recogniser](https://www.akryth.com/recogniser/)** - advisory
   signals; never autonomous enforcement without explicit host rules.
+
+Nothing in this repository or on the site is an offer of a service.
 
 ## Walkthrough
 
@@ -121,7 +121,8 @@ for example `python3 -m http.server 8080`, and open http://localhost:8080/.
 
 - Static pages only. No forms, no server-side form collection, no submission
   tracking, no cookies, no analytics, no third-party requests.
-- Request access is a plain `mailto:founders@akryth.com` link.
+- Research enquiries and prototype feedback use a plain
+  `mailto:founders@akryth.com` link.
 - `vercel.json` sets security headers, long-lived font caching and permanent
   (308) redirects from retired routes to `/request-access/` and
   `/developers/`. The retired interactive walkthrough remains in Git history.
@@ -131,8 +132,8 @@ for example `python3 -m http.server 8080`, and open http://localhost:8080/.
 
 ```
 index.html                  home
-request-access/             request access (mailto only)
-eval/ sdk/ recogniser/      product pages
+request-access/             research enquiries and feedback (mailto only)
+eval/ sdk/ recogniser/      prototype component pages
 developers/                 developer documentation
 research/                   research index and six articles
 privacy/ terms/             plain-language drafts
@@ -144,13 +145,14 @@ favicon.svg robots.txt sitemap.xml vercel.json
 test/                       node --test suites, no dependencies
 ```
 
-## Roadmap
+## Current research focus
 
-- Eval: paid evaluations, then recurring release verification. We are looking
-  for initial design partners.
-- SDK and Recogniser: private early access.
-- Future opportunities being explored, not current offerings: financial
-  assistants, document collaboration and agent permissions.
+- Behavioral verification on synthetic workflows: checking what a system said
+  against what its system of record shows, and reporting aggregate outcomes.
+- Retestable verification checks across changes.
+- Disclosure boundaries, withdrawal and revocation receipts.
+- Exploratory questions not yet studied in detail: financial assistants,
+  document collaboration and agent permissions.
 
 ## License and contact
 

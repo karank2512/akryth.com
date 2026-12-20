@@ -17,7 +17,7 @@ test('hero: the question, with actually in ember italic, and both calls to actio
   const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
   assert.match(hero, /independent verification infrastructure for ai systems that handle sensitive information, involve human reviewers or act on behalf of users/);
   assert.match(hero, /consent, sensitive disclosures and human handoffs/);
-  assert.ok(hero.includes('<a class="cta" href="/request-access/">request access &rarr;</a>'));
+  assert.ok(hero.includes('<a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>'));
   assert.ok(hero.includes('<a class="cta-quiet" href="/research/">explore the research &rarr;</a>'));
   assert.doesNotMatch(hero, /reveal/, 'hero is never hidden behind a reveal');
 });
@@ -56,7 +56,7 @@ test('small screens: charts scale to the column, tables tighten, the wordmark is
 });
 
 test('sections run in the agreed order, in normal document flow', () => {
-  const order = ['h01-h', 'walk-h', 'sao-h', 'arch-h', 'ev-h', 'offer-h', 'close-h'].map((id) => html.indexOf(`id="${id}"`));
+  const order = ['h01-h', 'walk-h', 'sao-h', 'arch-h', 'ev-h', 'themes-h', 'close-h'].map((id) => html.indexOf(`id="${id}"`));
   assert.ok(order.every((i) => i > 0), 'all sections present');
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });
@@ -93,6 +93,9 @@ test('integration status is stated honestly, with no end-to-end claim', () => {
   assert.match(text, /we have not run a single verified end-to-end pass across all three, and we do not claim one/);
   assert.doesNotMatch(text, /verified end-to-end (run|pass) (shows|showed|proves|confirmed)/i);
   assert.ok(html.indexOf('href="/eval/"><span class="t">akryth eval') < html.indexOf('href="/sdk/"><span class="t">akryth sdk'), 'eval first');
+  assert.ok(text.includes('a research prototype exploring independent behavioral verification of ai implementations, without requiring our sdk or recogniser.'));
+  assert.ok(text.includes('failing closed when it cannot be sure. private research prototype.'));
+  assert.doesNotMatch(text, /we test what your system actually does|private early access/);
 });
 
 test('every headline number links to its study with its denominator', () => {
@@ -125,13 +128,27 @@ test('H-01 summary labels the external timing as an upper bound and states the f
   assert.ok(text.includes('the in-flight request race remains unverified'));
 });
 
-test('commercial section: staged offering, private pricing, future targets labelled as such', () => {
-  const offer = html.match(/<section class="sect reveal" aria-labelledby="offer-h">[\s\S]*?<\/section>/)[0];
-  assert.ok(offer.includes('looking for initial design partners'));
-  for (const s of ['a paid evaluation', 'recurring release verification', 'enterprise multi-workflow coverage', 'continuous verification', 'an ambition, not something we offer today', 'pilot pricing is shared privately', 'financial assistants, document collaboration and agent permissions']) {
-    assert.ok(offer.includes(s), s);
-  }
-  assert.doesNotMatch(offer, /\$\d|customers|limited spots|only \d+/i);
+test('research themes: four factual prototype themes, no offer of a service', () => {
+  const sect = html.match(/<section class="sect reveal" aria-labelledby="themes-h">[\s\S]*?<\/section>/)[0];
+  assert.ok(sect.includes('<p class="sect-label"><span class="n">06</span>research themes</p>'));
+  assert.ok(sect.includes('<h2 id="themes-h">what the prototype explores.</h2>'));
+  assert.ok(sect.includes('<p>akryth is an independent research prototype. our current work focuses on four areas:</p>'));
+  const themes = [...sect.matchAll(/<li><span class="t">([^<]+)<\/span>/g)].map((m) => m[1]);
+  assert.deepEqual(themes, ['behavioral verification on synthetic workflows', 'retestable verification checks across changes', 'disclosure boundaries, withdrawal and revocation receipts', 'exploratory questions']);
+  assert.ok(sect.includes('not yet studied in detail: financial assistants, document collaboration and agent permissions.'));
+  assert.ok(sect.includes('<p class="dim">nothing on this site is an offer of a service. the prototype remains private while we study these problems.</p>'));
+  assert.ok(sect.includes('<a href="/eval/">how the eval prototype works</a>'));
+  assert.doesNotMatch(sect, /paid|pric|pilot|design partner|enterprise|recurring|engagement|roadmap|free|fee|customers|limited spots/i);
+});
+
+test('closing section invites prototype feedback and research enquiries by email', () => {
+  const sect = html.match(/<section class="sect reveal" aria-labelledby="close-h">[\s\S]*?<\/section>/)[0];
+  assert.ok(sect.includes('<p class="sect-label"><span class="n">07</span>feedback &amp; enquiries</p>'));
+  assert.ok(sect.includes('<h2 id="close-h">studying a similar workflow or testing these ideas?</h2>'));
+  assert.ok(sect.includes('<p>tell us about a workflow you would like us to study, or share feedback on the prototype.</p>'));
+  assert.ok(sect.includes('<a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>'));
+  assert.ok(sect.includes('<a class="cta-quiet" href="mailto:founders@akryth.com">founders@akryth.com</a>'));
+  assert.doesNotMatch(sect, /early access|request access &rarr;/);
 });
 
 // ---------- walkthrough behavior (site.js in a small fake DOM) ----------

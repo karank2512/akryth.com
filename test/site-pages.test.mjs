@@ -108,8 +108,44 @@ test('every request access call to action points at /request-access/', () => {
   for (const { path, html } of pages) {
     for (const href of attrValues(html, 'href').filter((h) => h.includes('request-access') && !html.includes(`<link rel="canonical" href="${h}">`))) assert.equal(href, '/request-access/', path);
   }
-  const labels = { 'eval/index.html': 'request an evaluation &rarr;', 'sdk/index.html': 'request developer access &rarr;', 'developers/index.html': 'request developer access &rarr;', 'recogniser/index.html': 'request access &rarr;', 'index.html': 'request access &rarr;' };
+  const labels = { 'eval/index.html': 'suggest a workflow to study &rarr;', 'sdk/index.html': 'enquire about the prototype &rarr;', 'developers/index.html': 'share feedback on the prototype &rarr;', 'recogniser/index.html': 'enquire about the prototype &rarr;', 'index.html': 'share feedback or enquire &rarr;', 'research/index.html': 'suggest a workflow to study &rarr;' };
   for (const [file, label] of Object.entries(labels)) assert.ok(read(file).includes(`<a class="cta" href="/request-access/">${label}</a>`), `${file} cta`);
+});
+
+const CTA_LABELS = new Set(['share feedback or enquire &rarr;', 'suggest a workflow to study &rarr;', 'enquire about the prototype &rarr;', 'share feedback on the prototype &rarr;']);
+
+test('every call to action is a research or feedback invitation that points at /request-access/', () => {
+  let count = 0;
+  for (const { path, html } of pages) {
+    for (const m of html.matchAll(/<a class="cta" href="([^"]+)">([^<]+)<\/a>/g)) {
+      count += 1;
+      assert.equal(m[1], '/request-access/', `${path} cta href`);
+      assert.ok(CTA_LABELS.has(m[2]), `${path} cta label ${m[2]}`);
+    }
+    assert.doesNotMatch(html, /request an evaluation|evaluate your application|request developer access|request access &rarr;/, path);
+  }
+  assert.ok(count >= 15, `cta count ${count}`);
+});
+
+test('the footer fine line describes the research prototype on every page', () => {
+  const fine = '<p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>';
+  for (const { path, html } of pages) assert.ok(html.includes(fine), path);
+});
+
+// The site and README never discuss price, payment or sales, and never say whether access is free or paid.
+const COMMERCIAL = [
+  /\bpaid\b/i, /\bpric(e|es|ed|ing)\b/i, /\bpilot pricing\b/i, /\bdesign partners?\b/i, /\benterprise\b/i,
+  /\brecurring release verification\b/i, /\bsubscri(be|bes|ption|ptions)\b/i, /\bpurchas(e|es|ed|ing)\b/i, /\brevenue\b/i,
+  /\bsales\b/i, /\bfree\b/i, /\bno fees?\b/i, /\bfees?\b/i, /\bno charge\b/i, /\bcommercial\b/i, /\bbilling\b/i,
+  /\bcheckout\b/i, /\bearly access\b/i, /\bengagements grow\b/i, /\broadmap\b/i, /\bcontinuous verification\b/i,
+  /[$\u00a3\u20ac\u00a5]\s?\d/, /&(pound|euro|yen);/, /\b(USD|EUR|GBP|NZD|AUD)\b/, /US\$/,
+];
+
+test('no price, payment, sales or free-versus-paid wording in any published page or the README', () => {
+  for (const f of [...htmlFiles(), 'README.md']) {
+    const s = read(f);
+    for (const re of COMMERCIAL) assert.doesNotMatch(s, re, `${f} contains ${re}`);
+  }
 });
 
 // Generic public-repository hygiene. Each pattern is written so that its own source text cannot match it.
@@ -153,11 +189,18 @@ test('package keeps zero dependencies and the test script', () => {
   assert.equal(pkg.scripts.test, 'node --test');
 });
 
-test('product pages: partnership wording is an invitation, and withdrawal is split into selective and full', () => {
+test('prototype pages: research framing, unchanged technical commitments, withdrawal split into selective and full', () => {
   const evalPage = read('eval/index.html');
-  assert.ok(evalPage.includes('looking for initial design partners'));
-  assert.doesNotMatch(evalPage, /working with initial design partners|equal budgets/);
+  assert.doesNotMatch(evalPage, /working together|we test the system you ship|re-verifies it on every release|equal budgets/);
   assert.ok(evalPage.includes('under matched allowances'));
+  assert.ok(evalPage.includes('<p class="sect-label"><span class="n">04</span>research scope</p>'));
+  assert.ok(evalPage.includes('nothing on this site is an offer of a service. the prototype remains private while we study these problems.'));
+  assert.ok(evalPage.includes('illustrative synthetic sample report.'));
+  assert.ok(evalPage.includes('fictional and illustrative only. this is the shape of a report, not a customer deployment, and not a result.'));
+  for (const f of ['sdk/index.html', 'developers/index.html', 'recogniser/index.html']) {
+    assert.ok(read(f).includes('private research prototype'), f);
+  }
+  assert.ok(read('sdk/index.html').includes('<p class="kicker">akryth sdk &middot; private research prototype</p>'));
   const sdk = read('sdk/index.html');
   assert.match(sdk, /<span class="t">selective withdrawal<\/span><span class="d">[^<]*revalidate and restore only the context that is still authorised/);
   assert.match(sdk, /<span class="t">full revocation<\/span><span class="d">[^<]*later retry is denied[^<]*<code>HTTP 410 CASE_REVOKED<\/code>/);

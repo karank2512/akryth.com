@@ -11,7 +11,7 @@ test('research index lists all six publications and the held-studies note', () =
   const idx = read('research/index.html');
   for (const a of ARTICLES) assert.ok(idx.includes(`<a href="${a.path}">`), a.path);
   assert.match(flat(idx), /other studies remain unpublished until their frozen sources are verified and archived/);
-  assert.ok(idx.includes('<a class="cta" href="/request-access/">evaluate your application &rarr;</a>'));
+  assert.ok(idx.includes('<a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>'));
 });
 
 test('every article has author, date, abstract, design, results, implications, limitations, references, scope and the call to action', () => {
@@ -23,7 +23,8 @@ test('every article has author, date, abstract, design, results, implications, l
     for (const label of ['design', 'results', 'implications', 'limitations', 'references', 'scope']) {
       assert.match(html, new RegExp(`<p class="sect-label">[^<]*${label}`), `${path} ${label}`);
     }
-    assert.ok(html.includes('<a class="cta" href="/request-access/">evaluate your application &rarr;</a>'), `${path} cta`);
+    assert.ok(html.includes('<a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>'), `${path} cta`);
+    assert.doesNotMatch(html, /evaluate your application/, `${path} old cta`);
   }
 });
 

@@ -22,7 +22,8 @@ test('privacy states there are no forms, no server-side collection and no tracki
 test('privacy explains email correspondence, its single purpose, and the reminder', () => {
   assert.match(privacy, /opens your own email app/);
   assert.match(privacy, /correspond with us directly by email/);
-  assert.match(privacy, /solely to respond to your early access enquiry/);
+  assert.match(privacy, /solely to respond to your research enquiry or prototype feedback/);
+  assert.doesNotMatch(privacy, /early access/);
   assert.match(privacy, /please do not send confidential information or real user conversations/);
   assert.match(privacy, /ask us to delete your correspondence/);
 });
@@ -30,8 +31,10 @@ test('privacy explains email correspondence, its single purpose, and the reminde
 test('terms reflect the retired demo and email-based access requests', () => {
   assert.match(terms, /the earlier interactive walkthrough has been retired/);
   assert.match(terms, /its old address now leads to the request access page/);
-  assert.match(terms, /requests are made by email/);
-  assert.match(terms, /does not create an agreement/);
+  assert.match(terms, /research enquiries and prototype feedback are sent by email/);
+  assert.match(terms, /sending an email does not create an agreement, and it does not oblige either side to anything/);
+  assert.match(terms, /nothing on this site is an offer of a service/);
+  assert.doesNotMatch(terms, /early access/);
   assert.doesNotMatch(terms, /try the (synthetic|live) demo/);
 });
 

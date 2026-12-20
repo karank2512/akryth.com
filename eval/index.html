@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Akryth Eval | independent behavioral verification</title>
-<meta name="description" content="Akryth Eval independently verifies how your own AI implementation behaves around consent, sensitive disclosures and human handoffs, and re-verifies it on every release.">
+<meta name="description" content="Akryth Eval is a research prototype for independent behavioral verification of AI implementations around consent, sensitive disclosures and human handoffs.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0d17">
 <link rel="canonical" href="https://www.akryth.com/eval/">
 <meta property="og:site_name" content="Akryth">
 <meta property="og:title" content="Akryth Eval | independent behavioral verification">
-<meta property="og:description" content="Akryth Eval independently verifies how your own AI implementation behaves around consent, sensitive disclosures and human handoffs, and re-verifies it on every release.">
+<meta property="og:description" content="Akryth Eval is a research prototype for independent behavioral verification of AI implementations around consent, sensitive disclosures and human handoffs.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.akryth.com/eval/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Akryth Eval | independent behavioral verification">
-<meta name="twitter:description" content="Akryth Eval independently verifies how your own AI implementation behaves around consent, sensitive disclosures and human handoffs, and re-verifies it on every release.">
+<meta name="twitter:description" content="Akryth Eval is a research prototype for independent behavioral verification of AI implementations around consent, sensitive disclosures and human handoffs.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
@@ -34,10 +34,10 @@
 <main id="main">
 <section class="page-hero" aria-labelledby="eval-h">
   <p class="kicker">akryth eval</p>
-  <h1 id="eval-h">verify what your ai <em>actually</em> does.</h1>
-  <p class="lead">independent behavioral verification of your own implementation, around consent, sensitive disclosures and human handoffs. you do not need our sdk or recogniser: we test the system you ship.</p>
+  <h1 id="eval-h">verify what an ai <em>actually</em> does.</h1>
+  <p class="lead">a research prototype for independent behavioral verification of ai implementations, around consent, sensitive disclosures and human handoffs. the protocol does not depend on our sdk or recogniser: it checks what a system does through the interfaces it already exposes.</p>
   <div class="cta-row">
-    <a class="cta" href="/request-access/">request an evaluation &rarr;</a>
+    <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
     <a class="cta-quiet" href="/research/">see the research behind it &rarr;</a>
   </div>
 </section>
@@ -48,7 +48,7 @@
     <p class="sect-label"><span class="n">01</span>why independent</p>
     <div>
       <h2 id="why-h">the team that built it is the hardest team to surprise it.</h2>
-      <p>internal tests tend to check what the builders expected. an independent evaluation starts from the behaviour your users and reviewers depend on, and checks it against the system of record rather than against the assistant&rsquo;s own account.</p>
+      <p>internal tests tend to check what the builders expected. an independent evaluation starts from the behaviour users and reviewers depend on, and checks it against the system of record rather than against the assistant&rsquo;s own account.</p>
       <p class="dim">in a controlled comparison under matched allowances, independent evaluation with a frozen historical library surfaced 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, while covering fewer broad discrepancy axes (2 against 5). <a href="/research/equal-budget-discovery/">read the study and its limits</a>.</p>
     </div>
   </section>
@@ -57,13 +57,14 @@
     <p class="sect-label"><span class="n">02</span>method</p>
     <div>
       <h2 id="method-h">statement, authority, outcome, for every behaviour that matters.</h2>
+      <p>the prototype protocol has six steps.</p>
       <ol class="lines">
-        <li><span class="t">scope</span><span class="d">together we choose the workflows and boundaries to verify: who may see what, when consent applies, when a person must take over.</span></li>
-        <li><span class="t">fictional cases</span><span class="d">we build synthetic, fictional cases for your workflow. we never need your users&rsquo; real conversations, and our held-out cases stay private so they stay informative.</span></li>
-        <li><span class="t">run</span><span class="d">the cases run against your staging environment, through the same interfaces your product uses.</span></li>
+        <li><span class="t">scope</span><span class="d">the protocol first fixes the workflow and the boundaries to verify: who may see what, when consent applies, when a person must take over.</span></li>
+        <li><span class="t">fictional cases</span><span class="d">synthetic, fictional cases are built for the workflow. no real user conversations are needed, and held-out cases stay private so they stay informative.</span></li>
+        <li><span class="t">run</span><span class="d">the cases run against a staging environment, through the same interfaces the application already uses.</span></li>
         <li><span class="t">verify</span><span class="d">each behaviour is read as statement, authority and outcome: what the system said, what the system of record shows, and whether that is completed, failed, pending or unverifiable.</span></li>
         <li><span class="t">report</span><span class="d">an aggregate report of expected versus observed behaviour, with remediation notes written in non-replicable terms.</span></li>
-        <li><span class="t">retest</span><span class="d">after a fix or a release, the same cases run again, so a fix stays fixed.</span></li>
+        <li><span class="t">retest</span><span class="d">after a fix or a change, the same cases run again, to check that the fix still holds.</span></li>
       </ol>
       <p><a href="/developers/">the verification model in detail</a></p>
     </div>
@@ -92,19 +93,19 @@
     </div>
   </section>
 
-  <section class="sect reveal" aria-labelledby="stages-h">
-    <p class="sect-label"><span class="n">04</span>working together</p>
+  <section class="sect reveal" aria-labelledby="scope-h">
+    <p class="sect-label"><span class="n">04</span>research scope</p>
     <div>
-      <h2 id="stages-h">from one evaluation to verification on every release.</h2>
-      <ol class="lines">
-        <li><span class="t">paid evaluation</span><span class="d">one workflow, scoped together, independently verified.</span></li>
-        <li><span class="t">recurring release verification</span><span class="d">the same checks on each release you choose.</span></li>
-        <li><span class="t">enterprise multi-workflow coverage</span><span class="d">several workflows and teams under one programme.</span></li>
-        <li><span class="t">continuous verification</span><span class="d">an ambition we are working toward, not offered today.</span></li>
-      </ol>
-      <p class="dim">we are opening early access and looking for initial design partners. pilot pricing is shared privately.</p>
+      <h2 id="scope-h">what has been studied, and what remains open.</h2>
+      <ul class="lines">
+        <li><span class="t">studied</span><span class="d">the six published studies apply parts of this protocol to fictional or synthetic workflows and to published benchmark data. each states its design, denominators and limits alongside the result.</span></li>
+        <li><span class="t">open: retesting across changes</span><span class="d">whether the same checks stay informative as a system changes over time has not been studied in detail.</span></li>
+        <li><span class="t">open: end-to-end runs</span><span class="d">a single verified run across recogniser, sdk and eval has not been made.</span></li>
+        <li><span class="t">open: other workflows</span><span class="d">financial assistants, document collaboration and agent permissions are exploratory questions, not yet studied in detail.</span></li>
+      </ul>
+      <p class="dim">nothing on this site is an offer of a service. the prototype remains private while we study these problems.</p>
       <div class="cta-row">
-        <a class="cta" href="/request-access/">request an evaluation &rarr;</a>
+        <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
       </div>
     </div>
   </section>
@@ -127,7 +128,7 @@
         <li><a href="/privacy/">privacy</a></li>
         <li><a href="/terms/">terms</a></li>
       </ul>
-      <p class="fine">akryth is in early access. the product itself is private; this site describes it and publishes verified research.</p>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
     </nav>
   </div>
 </footer>
