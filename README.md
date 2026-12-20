@@ -1,0 +1,160 @@
+# akryth
+
+**What did the AI actually do?**
+
+Akryth is independent verification infrastructure for AI systems that handle
+sensitive information, involve human reviewers or act on behalf of users. It
+starts with consent, sensitive disclosures and human handoffs.
+
+This repository is the public website, [www.akryth.com](https://www.akryth.com/).
+The product itself is private.
+
+**[Request access](https://www.akryth.com/request-access/)** - or email
+founders@akryth.com.
+
+- [Synthetic sample report](https://www.akryth.com/eval/): what an Akryth Eval
+  report looks like, on an illustrative fictional workflow.
+- [Developer documentation](https://www.akryth.com/developers/): statement,
+  authority and outcome, the disclosure lifecycle, withdrawal and receipts.
+
+---
+
+## Statement, authority, outcome
+
+An assistant's account of what it did is a claim, not a record. Akryth reads
+every action in three parts and certifies only what the record supports.
+
+```
+  STATEMENT                 AUTHORITY                  OUTCOME
+  what the AI says   --->   the system of record  ---> what can be verified
+  it did                    (ledger, case store,       completed | failed |
+                            permissions service)       pending   | unverifiable
+
+  "I reserved the           room booking ledger        completed, if the ledger
+   meeting room."                                      shows it; unverifiable,
+                                                       if it cannot be reached
+```
+
+This is an editorial framework for reading actions, not an external standard.
+
+## Architecture
+
+```
+          your AI system (any stack)
+                     |
+      +--------------+---------------+
+      |                              |
+  RECOGNISER                        SDK
+  advisory signals:          disclosure boundaries,
+  sensitive disclosures,     revocation propagation,
+  handoff boundaries         audit receipts, fail closed
+  (advises; host rules       (inside your backend)
+   decide)
+      |                              |
+      +--------------+---------------+
+                     |
+                    EVAL
+      independent behavioral verification of
+      your own implementation (works without
+      the SDK or Recogniser), re-run per release
+```
+
+Where integration stands today: Akryth has demonstrated recogniser advisories
+alongside its SDK, tested a controlled recognition-to-routing path, and
+separately evaluated synthetic product workflows. A single verified end-to-end
+run across Recogniser, SDK and Eval has not been made, and is not claimed.
+
+## Products
+
+- **[Akryth Eval](https://www.akryth.com/eval/)** - independent behavioral
+  verification of your own AI implementation: scope, fictional cases, run,
+  verify, report, retest. Paid evaluation first, then recurring release
+  verification and multi-workflow coverage. Continuous verification is an
+  ambition, not an offering today. Pilot pricing is shared privately.
+- **[Akryth SDK](https://www.akryth.com/sdk/)** - `@akryth/disclosure-sdk`,
+  private early access, not published publicly.
+- **[Akryth Recogniser](https://www.akryth.com/recogniser/)** - advisory
+  signals; never autonomous enforcement without explicit host rules.
+
+## Walkthrough
+
+The home page has a user-paced walkthrough of six recorded stills from one
+synthetic scenario across two connected local reviewer views: no brief before
+approval (403), context A/B/C after approval, A/C after selective
+withdrawal and on reopening, cleared views after full withdrawal, and a denied
+retry (410). It contains no live user data. Copies already saved or
+screenshotted elsewhere are not recalled, and the stills make no claim about
+latency, uninterrupted visibility, production use or an end-to-end run across
+components.
+
+## Research
+
+Six studies, December 2026, by Karan Kapur. Each page publishes its design,
+exact numerators and denominators, limitations and references. Summaries are
+non-replicable by design: aggregate outcomes only.
+
+| Publication | Headline, with denominators |
+| --- | --- |
+| [H-01: revocation and display exposure](https://www.akryth.com/research/h01-revocation-exposure/) | revoked content exposed on 2/2 browser display surfaces before remediation, 0/2 after; server `410 CASE_REVOKED` unchanged; 78/78 checks in each of two runs |
+| [Controlled minimization](https://www.akryth.com/research/controlled-minimization/) | unnecessary sensitive spans disclosed 2/50 vs 27/50 for a conventional structured brief (92.6% relative reduction, 93% rounded); required spans retained 182/184 (98.9%); fictional conversations |
+| [Equal-budget discovery and transfer](https://www.akryth.com/research/equal-budget-discovery/) | 8 vs 5 novel repeatable condition-level mismatches (1.6x) for independent evaluation plus a frozen library vs the strongest baseline; but 2 vs 5 broad discrepancy axes |
+| [Build versus integrate](https://www.akryth.com/research/build-vs-integrate/) | 367 vs 53 application-side lines (86% rounded) across 16 fictional cases; plus 2,660 reusable runtime lines; total counted code surface 294 / 367 / 2,713; 102/103 assertions; no maintenance advantage (0 wins, 14 ties, 2 losses) |
+| [Safety detector tradeoffs on Aegis 2.0 and Nemotron 3.5](https://www.akryth.com/research/aegis-nemotron-tradeoffs/) | two separate cohorts, never pooled; no universal winner; on Nemotron, Qwen3Guard loose beat Llama Guard with the Akryth layer on both recall and false alarms |
+| [Action verification under evidence availability](https://www.akryth.com/research/action-verification/) | 145/160 claims classified, 40/40 true completions certified, 0/170 unsupported certifications, 15/160 abstentions, rising to 160/160 with all evidence masked |
+
+Other studies remain unpublished until their frozen sources are verified.
+
+## Quickstart
+
+Requires Node 22 or later. There are no dependencies to install.
+
+```
+git clone https://github.com/karank2512/akryth.com.git
+cd akryth.com
+npm test
+```
+
+To preview the pages locally, serve the folder with any static file server,
+for example `python3 -m http.server 8080`, and open http://localhost:8080/.
+
+## Public interfaces
+
+- Static pages only. No forms, no server-side form collection, no submission
+  tracking, no cookies, no analytics, no third-party requests.
+- Request access is a plain `mailto:founders@akryth.com` link.
+- `vercel.json` sets security headers, long-lived font caching and permanent
+  (308) redirects from retired routes to `/request-access/` and
+  `/developers/`. The retired interactive walkthrough remains in Git history.
+- `robots.txt` and `sitemap.xml` list every public page.
+
+## Repository structure
+
+```
+index.html                  home
+request-access/             request access (mailto only)
+eval/ sdk/ recogniser/      product pages
+developers/                 developer documentation
+research/                   research index and six articles
+privacy/ terms/             plain-language drafts
+assets/site.css             shared styles
+assets/site.js              reveals and the walkthrough (progressive enhancement)
+assets/demo-sd7/            six approved walkthrough stills
+fonts/                      self-hosted EB Garamond (SIL OFL, see fonts/OFL.txt)
+favicon.svg robots.txt sitemap.xml vercel.json
+test/                       node --test suites, no dependencies
+```
+
+## Roadmap
+
+- Eval: paid evaluations, then recurring release verification. We are looking
+  for initial design partners.
+- SDK and Recogniser: private early access.
+- Future opportunities being explored, not current offerings: financial
+  assistants, document collaboration and agent permissions.
+
+## License and contact
+
+No license has been granted for the site's code or content yet. The EB Garamond
+fonts are distributed under the SIL Open Font License (`fonts/OFL.txt`).
+
+Contact: founders@akryth.com. Founder: Karan Kapur.
