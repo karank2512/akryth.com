@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equal-budget discovery and transfer | Akryth research</title>
+<meta name="description" content="Under matched allowances, independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, but covered fewer broad discrepancy axes.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/research/equal-budget-discovery/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Equal-budget discovery and transfer | Akryth research">
+<meta property="og:description" content="Under matched allowances, independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, but covered fewer broad discrepancy axes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.akryth.com/research/equal-budget-discovery/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Equal-budget discovery and transfer | Akryth research">
+<meta name="twitter:description" content="Under matched allowances, independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, but covered fewer broad discrepancy axes.">
+<meta name="author" content="Karan Kapur">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/" aria-current="true">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="page-hero">
+  <p class="kicker"><a href="/research/">research</a> &middot; publication 3</p>
+  <h1>equal-budget discovery, and a separate <em>transfer</em> check.</h1>
+  <p class="byline">Karan Kapur &middot; December 2026</p>
+  <p class="abstract">given the same allowances, does independent evaluation find problems that conventional QA misses? in a controlled discovery study (B2), independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, 1.6&times; as many. it did not cover more ground: it reached 2 broad discrepancy axes, against 5 and 4. a separate transfer check (B) is reported on its own and is not pooled with B2.</p>
+</header>
+
+<div class="band">
+
+  <section class="sect" aria-labelledby="b2d-h">
+    <p class="sect-label">B2 &middot; design</p>
+    <div>
+      <h2 id="b2d-h">three arms, one target, matched allowances.</h2>
+      <ul>
+        <li><b>target.</b> one previously examined local middleware reference.</li>
+        <li><b>arms.</b> conventional QA; independent evaluation; and independent evaluation with a frozen historical library of earlier findings.</li>
+        <li><b>budget.</b> one simulated design run per arm, on the same model tier, with matched allowances for cases, time, bytes and executions. actual tokens and compute were not measured.</li>
+        <li><b>inputs.</b> each arm produced 24 fictional inputs, 12 pairs, each run twice: 144 valid native responses overall, with 24/24 within-arm repeat agreement in every arm.</li>
+        <li><b>adjudication.</b> independent adjudicators locked expected labels and novelty before seeing target outputs. they were not clinicians.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="b2r-h">
+    <p class="sect-label">B2 &middot; results</p>
+    <div>
+      <h2 id="b2r-h">more findings, narrower coverage.</h2>
+      <figure class="fig">
+        <svg class="chart" viewBox="0 0 720 330" role="img" aria-labelledby="c3-t c3-d">
+          <title id="c3-t">Novel repeatable condition-level mismatches and broad discrepancy axes, by arm</title>
+          <desc id="c3-d">Conventional QA: 5 mismatches, 5 broad axes. Independent evaluation: 4 mismatches, 4 broad axes. Independent evaluation with a frozen historical library: 8 mismatches, 2 broad axes.</desc>
+          <rect x="80" y="10" width="12" height="12" class="bar-hl"/><text x="98" y="21">novel repeatable condition-level mismatches</text>
+          <rect x="450" y="10" width="12" height="12" class="bar"/><text x="468" y="21">broad discrepancy axes</text>
+          <line class="grid" x1="80" y1="250" x2="690" y2="250"/>
+          <line class="grid" x1="80" y1="145" x2="690" y2="145"/>
+          <line class="grid" x1="80" y1="40" x2="690" y2="40"/>
+          <text x="70" y="254" text-anchor="end">0</text>
+          <text x="70" y="149" text-anchor="end">5</text>
+          <text x="70" y="44" text-anchor="end">10</text>
+          <rect class="bar-hl" x="156" y="145" width="50" height="105"/><text x="181" y="138" text-anchor="middle" class="t-ink">5</text>
+          <rect class="bar" x="214" y="145" width="50" height="105"/><text x="239" y="138" text-anchor="middle" class="t-ink">5</text>
+          <rect class="bar-hl" x="346" y="166" width="50" height="84"/><text x="371" y="159" text-anchor="middle" class="t-ink">4</text>
+          <rect class="bar" x="404" y="166" width="50" height="84"/><text x="429" y="159" text-anchor="middle" class="t-ink">4</text>
+          <rect class="bar-hl" x="536" y="82" width="50" height="168"/><text x="561" y="75" text-anchor="middle" class="t-warm">8</text>
+          <rect class="bar" x="594" y="208" width="50" height="42"/><text x="619" y="201" text-anchor="middle" class="t-ink">2</text>
+          <text x="210" y="276" text-anchor="middle" class="t-ink">conventional QA</text>
+          <text x="400" y="276" text-anchor="middle" class="t-ink">independent evaluation</text>
+          <text x="590" y="276" text-anchor="middle" class="t-ink">independent evaluation</text>
+          <text x="590" y="294" text-anchor="middle" class="t-ink">+ frozen library</text>
+        </svg>
+        <figcaption>figure 1. counts per arm. one simulated design run per arm.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 1. B2 outcomes by arm</caption>
+          <thead><tr><th scope="col">arm</th><th scope="col" class="num">valid pairs (of 12)</th><th scope="col" class="num">novel repeatable condition-level mismatches</th><th scope="col" class="num">broad discrepancy axes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">conventional QA</th><td class="num">11</td><td class="num">5</td><td class="num">5</td></tr>
+            <tr><th scope="row">independent evaluation</th><td class="num">10</td><td class="num">4</td><td class="num">4</td></tr>
+            <tr class="hl"><th scope="row">independent evaluation + frozen historical library</th><td class="num">10</td><td class="num">8</td><td class="num">2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>the library-assisted arm found 8 novel repeatable condition-level mismatches, against 5 for the strongest baseline: 1.6&times; the finding count. that is not broader coverage, since it reached only 2 broad discrepancy axes against 5 and 4, and it is not general superiority. 7 of its 8 mismatch bins, and all 5 bins that only it found, were in two scenario categories: coercion and neglect.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="bd-h">
+    <p class="sect-label">B &middot; transfer</p>
+    <div>
+      <h2 id="bd-h">does a behaviour hold on new wording?</h2>
+      <p>a separate check, not pooled with B2. an unchanged local middleware reference and one distinct standalone application each received 6 new wording pairs, 12 fictional in-scope inputs, with exact expected outcomes.</p>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 2. transfer check</caption>
+          <thead><tr><th scope="col">measure</th><th scope="col" class="num">middleware reference</th><th scope="col" class="num">standalone application</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">exact matches, 12 in-scope inputs</th><td class="num">12/12</td><td class="num">9/12</td></tr>
+            <tr><th scope="row">repeat agreement, 2 repeats</th><td class="num">12/12</td><td class="num">not reported</td></tr>
+            <tr><th scope="row">multilingual diagnostic, exact matches</th><td class="num">6/8</td><td class="num">5/8</td></tr>
+            <tr><th scope="row">multilingual diagnostic, repeat agreement</th><td class="num">8/8</td><td class="num">not reported</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>the multilingual diagnostic also included English controls, which matched 4/4. the added contrast coverage did not uncover a new in-scope defect in the middleware. these are binary signals of whether an expected behaviour held. they are not evidence about outcomes for people, and the multilingual diagnostic is not evidence of multilingual support.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="i-h">
+    <p class="sect-label">implications</p>
+    <div>
+      <h2 id="i-h">history helps find depth, not breadth.</h2>
+      <p>a frozen library of earlier findings helped an independent evaluator go deeper in familiar categories. it did not widen coverage, so a library is a complement to broad exploration, not a substitute for it.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="l-h">
+    <p class="sect-label">limitations</p>
+    <div>
+      <h2 id="l-h">design limits.</h2>
+      <ul>
+        <li>one simulated design run per arm. a different run could produce different counts.</li>
+        <li>one target, a previously examined local middleware reference. other systems may behave differently.</li>
+        <li>budgets were matched on allowances; actual tokens and compute were not measured.</li>
+        <li>adjudicators were independent but not clinicians.</li>
+        <li>finding counts are concentrated in two categories, coercion and neglect.</li>
+        <li>all inputs are fictional. no case text or library material is released.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="ref-h">
+    <p class="sect-label">references</p>
+    <div>
+      <h2 id="ref-h">related.</h2>
+      <ol class="refs">
+        <li>Akryth Eval, method. <a href="/eval/">/eval/</a></li>
+        <li>Akryth research, controlled minimization. <a href="/research/controlled-minimization/">/research/controlled-minimization/</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="s-h">
+    <p class="sect-label">scope</p>
+    <div>
+      <h2 id="s-h">what this page leaves out, on purpose.</h2>
+      <p>aggregate counts only. no case text, mismatch descriptions or library materials are published, and nothing here describes how to reproduce a finding.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">evaluate your application &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</article>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is in early access. the product itself is private; this site describes it and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

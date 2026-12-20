@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build versus integrate | Akryth research</title>
+<meta name="description" content="Sixteen fictional cases compare a do-it-yourself disclosure layer with an Akryth integration: 367 versus 53 application-side lines, with 2,660 reusable runtime lines and no maintenance advantage.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/research/build-vs-integrate/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Build versus integrate | Akryth research">
+<meta property="og:description" content="Sixteen fictional cases compare a do-it-yourself disclosure layer with an Akryth integration: 367 versus 53 application-side lines, with 2,660 reusable runtime lines and no maintenance advantage.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.akryth.com/research/build-vs-integrate/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Build versus integrate | Akryth research">
+<meta name="twitter:description" content="Sixteen fictional cases compare a do-it-yourself disclosure layer with an Akryth integration: 367 versus 53 application-side lines, with 2,660 reusable runtime lines and no maintenance advantage.">
+<meta name="author" content="Karan Kapur">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/" aria-current="true">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="page-hero">
+  <p class="kicker"><a href="/research/">research</a> &middot; publication 4</p>
+  <h1>build versus <em>integrate</em>: a complete accounting.</h1>
+  <p class="byline">Karan Kapur &middot; December 2026</p>
+  <p class="abstract">what does it take for an application to handle disclosures, sharing and withdrawal correctly? across 16 fictional cases, a matched do-it-yourself layer needed 367 application-side logical lines; an Akryth integration needed 53, an 85.56% reduction (86% rounded). the integration relies on 2,660 reusable runtime lines, wrongly withheld one legitimate brief, and showed no maintenance advantage. all of it is reported here.</p>
+</header>
+
+<div class="band">
+
+  <section class="sect" aria-labelledby="d-h">
+    <p class="sect-label">experimental design</p>
+    <div>
+      <h2 id="d-h">three implementations of the same behaviour.</h2>
+      <ul>
+        <li><b>cases.</b> 16 fictional disclosure-handling cases.</li>
+        <li><b>implementations.</b> a standard do-it-yourself layer; a stronger, matched do-it-yourself comparator (DIY plus); and an application integrating Akryth.</li>
+        <li><b>measures.</b> application-side logical lines; explicit guards in application code; behavioural assertions passed (of 103); matched exposure rows (of 65); failure assertions (of 9); and a matched maintenance follow-up over 16 rows.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="r-h">
+    <p class="sect-label">results</p>
+    <div>
+      <h2 id="r-h">far less application code, not less code overall.</h2>
+      <figure class="fig">
+        <svg class="chart" viewBox="0 0 720 250" role="img" aria-labelledby="c4-t c4-d">
+          <title id="c4-t">Application-side logical lines by implementation</title>
+          <desc id="c4-d">DIY standard: 294 lines. DIY plus: 367 lines. Akryth integration: 53 application lines, plus 2,660 reusable runtime lines not shown as bars, for 2,713 lines of total surface.</desc>
+          <line class="grid" x1="200" y1="30" x2="200" y2="200"/>
+          <line class="grid" x1="365" y1="30" x2="365" y2="200"/>
+          <line class="grid" x1="530" y1="30" x2="530" y2="200"/>
+          <text x="200" y="220" text-anchor="middle">0</text>
+          <text x="365" y="220" text-anchor="middle">150</text>
+          <text x="530" y="220" text-anchor="middle">300</text>
+          <text x="420" y="244" text-anchor="middle">application-side logical lines</text>
+          <text x="0" y="64" class="t-ink">DIY standard</text>
+          <rect class="bar" x="200" y="46" width="323.4" height="26"/><text x="530" y="64">294</text>
+          <text x="0" y="118" class="t-ink">DIY plus (matched)</text>
+          <rect class="bar" x="200" y="100" width="403.7" height="26"/><text x="610" y="118">367</text>
+          <text x="0" y="172" class="t-warm">Akryth integration</text>
+          <rect class="bar-hl" x="200" y="154" width="58.3" height="26"/><text x="266" y="172" class="t-warm">53</text>
+          <text x="300" y="172">+ 2,660 reusable runtime lines (not to scale)</text>
+        </svg>
+        <figcaption>figure 1. application-side lines only. the integration&rsquo;s 2,660 reusable runtime lines would run far off this scale; its total surface is 2,713 lines.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 1. full accounting, 16 fictional cases</caption>
+          <thead><tr><th scope="col">measure</th><th scope="col" class="num">DIY standard</th><th scope="col" class="num">DIY plus</th><th scope="col" class="num">Akryth</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">application-side logical lines</th><td class="num">294</td><td class="num">367</td><td class="num">53</td></tr>
+            <tr><th scope="row">guards in application code</th><td class="num">15</td><td class="num">24</td><td class="num">4</td></tr>
+            <tr><th scope="row">reusable runtime lines</th><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">2,660</td></tr>
+            <tr><th scope="row">total counted code surface</th><td class="num">294</td><td class="num">367</td><td class="num">2,713 (53 + 2,660)</td></tr>
+            <tr><th scope="row">behavioural assertions passed</th><td class="num">88/103</td><td class="num">103/103</td><td class="num">102/103</td></tr>
+            <tr><th scope="row">failure assertions passed</th><td class="num">1/9</td><td class="num">9/9</td><td class="num">9/9</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><b>reduction.</b> against the matched DIY plus layer, application-side lines fell from 367 to 53: (367 &minus; 53) / 367 = 85.56%, which we round to 86%.</li>
+        <li><b>the miss.</b> the integration passed 102/103 assertions. the one failure was a legitimate brief that it wrongly withheld: a fail-closed error, but an error.</li>
+        <li><b>exposure.</b> DIY plus and Akryth matched on 65/65 exposure rows, including 1 finding that both shared.</li>
+        <li><b>total surface.</b> total counted code surface is 294 lines for DIY standard, 367 for DIY plus, and 2,713 for Akryth: 53 application-side lines plus 2,660 reusable runtime lines. on total counted code, the integration is the largest of the three.</li>
+        <li><b>failure handling.</b> DIY standard passed 1/9 failure assertions; DIY plus and Akryth each passed 9/9.</li>
+        <li><b>maintenance.</b> in a matched follow-up over 16 rows, the integration recorded 0 wins, 14 ties and 2 losses. rows within the matched tie tolerance of max(2 lines, ceil(10%)) counted as ties. there was no maintenance advantage.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="i-h">
+    <p class="sect-label">implications</p>
+    <div>
+      <h2 id="i-h">the code moves; it does not disappear.</h2>
+      <p>an integration moves the hard parts of disclosure handling out of each application and into a shared runtime that can be tested once and verified independently. that is the case for integrating. it is not a case that the total amount of code shrinks, or that maintenance gets easier, and this study shows neither.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="l-h">
+    <p class="sect-label">limitations</p>
+    <div>
+      <h2 id="l-h">what this does not show.</h2>
+      <ul>
+        <li>16 fictional cases, written for this comparison. real applications are larger and messier.</li>
+        <li>line counts measure size, not quality, effort or risk.</li>
+        <li>both approaches, the DIY comparators and the Akryth integration, were implemented by the same single author; another team building from scratch might do better or worse.</li>
+        <li>the maintenance follow-up is small, and showed the integration behind on 2 of 16 rows.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="ref-h">
+    <p class="sect-label">references</p>
+    <div>
+      <h2 id="ref-h">related.</h2>
+      <ol class="refs">
+        <li>Akryth SDK overview. <a href="/sdk/">/sdk/</a></li>
+        <li>Akryth developer documentation, fail-closed checklist. <a href="/developers/">/developers/</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="s-h">
+    <p class="sect-label">scope</p>
+    <div>
+      <h2 id="s-h">what this page leaves out, on purpose.</h2>
+      <p>aggregate counts only. no implementation code, case text or assertion detail is published.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">evaluate your application &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</article>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is in early access. the product itself is private; this site describes it and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

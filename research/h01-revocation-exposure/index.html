@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H-01: revocation and display exposure | Akryth research</title>
+<meta name="description" content="A controlled before and after comparison: after remediation, revoked content was exposed on 0 of 2 browser display surfaces, down from 2 of 2, across 78 of 78 checks in each of two runs.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/research/h01-revocation-exposure/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="H-01: revocation and display exposure | Akryth research">
+<meta property="og:description" content="A controlled before and after comparison: after remediation, revoked content was exposed on 0 of 2 browser display surfaces, down from 2 of 2, across 78 of 78 checks in each of two runs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.akryth.com/research/h01-revocation-exposure/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="H-01: revocation and display exposure | Akryth research">
+<meta name="twitter:description" content="A controlled before and after comparison: after remediation, revoked content was exposed on 0 of 2 browser display surfaces, down from 2 of 2, across 78 of 78 checks in each of two runs.">
+<meta name="author" content="Karan Kapur">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/" aria-current="true">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="page-hero">
+  <p class="kicker"><a href="/research/">research</a> &middot; publication 1</p>
+  <h1>H-01: after revocation, does the <em>screen</em> forget?</h1>
+  <p class="byline">Karan Kapur &middot; December 2026</p>
+  <p class="abstract">a reviewer interface kept exposing revoked content in the browser after the server had already refused it. in a controlled, historical before-and-after comparison, remediation reduced exposure from 2/2 browser display surfaces to 0/2, while the server&rsquo;s response stayed <code>410 CASE_REVOKED</code> with <code>no-store</code>. the sealed remediated version passed 78/78 checks in each of two independent headless Chromium runs.</p>
+</header>
+
+<div class="band">
+
+  <section class="sect" aria-labelledby="d-h">
+    <p class="sect-label">experimental design</p>
+    <div>
+      <h2 id="d-h">one change, measured on both sides.</h2>
+      <ul>
+        <li><b>versions.</b> V1, the reviewer interface before remediation, and V2, a sealed remediated version.</li>
+        <li><b>surfaces.</b> two browser display surfaces: the visible screen, and the accessibility tree that assistive technology reads.</li>
+        <li><b>server.</b> the case store&rsquo;s response to a revoked case, checked on both versions.</li>
+        <li><b>runs.</b> two independent headless Chromium runs of the full check set against V2, with external network requests and JavaScript exceptions recorded.</li>
+        <li><b>timing.</b> time from the revocation signal to an empty surface, measured in the page and, as an upper bound, through the browser&rsquo;s debugging interface.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="r-h">
+    <p class="sect-label">results</p>
+    <div>
+      <h2 id="r-h">the exposure was in the browser, and it closed.</h2>
+      <figure class="fig">
+        <svg class="chart" viewBox="0 0 720 230" role="img" aria-labelledby="c1-t c1-d">
+          <title id="c1-t">Display surfaces exposing revoked content, before and after remediation</title>
+          <desc id="c1-d">V1, before remediation: 2 of 2 surfaces exposed. V2, sealed after remediation: 0 of 2 surfaces exposed. The server answered HTTP 410 CASE_REVOKED with no-store for both versions.</desc>
+          <line class="grid" x1="240" y1="36" x2="240" y2="180"/>
+          <line class="grid" x1="460" y1="36" x2="460" y2="180"/>
+          <line class="grid" x1="680" y1="36" x2="680" y2="180"/>
+          <text x="240" y="200" text-anchor="middle">0</text>
+          <text x="460" y="200" text-anchor="middle">1</text>
+          <text x="680" y="200" text-anchor="middle">2</text>
+          <text x="460" y="224" text-anchor="middle">display surfaces exposing revoked content (of 2)</text>
+          <text x="0" y="70" class="t-ink t-big">V1, before</text>
+          <text x="0" y="90">server: 410, no-store</text>
+          <rect class="bar" x="240" y="52" width="440" height="40"/>
+          <text x="668" y="77" text-anchor="end" class="t-ink">2/2</text>
+          <text x="0" y="140" class="t-ink t-big">V2, after (sealed)</text>
+          <text x="0" y="160">server: 410, no-store</text>
+          <rect class="bar-ghost" x="240" y="122" width="440" height="40"/>
+          <line x1="240" y1="118" x2="240" y2="166" stroke="#c96f4a" stroke-width="3"/>
+          <text x="252" y="147" class="t-warm">0/2</text>
+        </svg>
+        <figcaption>figure 1. exposed surfaces per version. the dashed outline marks the two surfaces that could have been exposed.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 1. exposure by surface and version</caption>
+          <thead><tr><th scope="col">version</th><th scope="col">visible screen</th><th scope="col">accessibility tree</th><th scope="col" class="num">surfaces exposed</th><th scope="col">server response</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">V1, before remediation</th><td>exposed</td><td>exposed</td><td class="num">2/2</td><td><code>410 CASE_REVOKED</code>, <code>no-store</code></td></tr>
+            <tr class="hl"><th scope="row">V2, sealed remediation</th><td>cleared</td><td>cleared</td><td class="num">0/2</td><td><code>410 CASE_REVOKED</code>, <code>no-store</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 2. verification of V2</caption>
+          <thead><tr><th scope="col">measure</th><th scope="col" class="num">run 1</th><th scope="col" class="num">run 2</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">checks passed</th><td class="num">78/78</td><td class="num">78/78</td></tr>
+            <tr><th scope="row">external network requests</th><td class="num">0</td><td class="num">0</td></tr>
+            <tr><th scope="row">JavaScript exceptions</th><td class="num">0</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>across the two runs, the in-page clear took 2&ndash;4 ms after the revocation signal. measured from outside the page through the debugging interface, an upper bound, it took 9&ndash;11 ms.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="rem-h">
+    <p class="sect-label">remediation</p>
+    <div>
+      <h2 id="rem-h">clear every active surface, not only the server.</h2>
+      <p>V1 relied on the server refusing revoked content. the content already mounted in the page stayed where it was, both on screen and in the accessibility tree. V2 treats a revocation signal as an instruction to clear every active display surface it controls, and to keep it cleared. the server side needed no change.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="i-h">
+    <p class="sect-label">implications</p>
+    <div>
+      <h2 id="i-h">a correct server is not a correct experience.</h2>
+      <p>verification of consent withdrawal has to look where people read: the screen and the assistive technology tree, not only the server response. an accessibility tree that keeps revoked text is an exposure even when nothing is visible.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="l-h">
+    <p class="sect-label">limitations</p>
+    <div>
+      <h2 id="l-h">six limits on what this study verified.</h2>
+      <ol>
+        <li>behaviour after a browser crash and restart, including session restore, was not verified.</li>
+        <li>pages restored from the browser&rsquo;s back-forward cache were not verified.</li>
+        <li>with live push updates turned off, an open view clears only on its next request to the server, not when the revocation lands.</li>
+        <li>for a request already in flight when revocation lands, the browser cancelled the held request in our runs, so that branch remains unverified.</li>
+        <li>copies already delivered, saved or screenshotted. these cannot be recalled by any software.</li>
+        <li>browsers other than headless Chromium, and real assistive technology, were not verified.</li>
+      </ol>
+      <p class="dim">H-01 is a fictional fixture replayed through a new controller, not the original H-01 interface. it is a controlled, historical comparison, not a measure of any production deployment.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="ref-h">
+    <p class="sect-label">references</p>
+    <div>
+      <h2 id="ref-h">references.</h2>
+      <ol class="refs">
+        <li>IETF RFC 9110, HTTP Semantics, section 15.5.11, 410 Gone. <a href="https://www.rfc-editor.org/rfc/rfc9110">rfc-editor.org/rfc/rfc9110</a></li>
+        <li>IETF RFC 9111, HTTP Caching, section 5.2.2.5, no-store. <a href="https://www.rfc-editor.org/rfc/rfc9111">rfc-editor.org/rfc/rfc9111</a></li>
+        <li>W3C, Core Accessibility API Mappings 1.2. <a href="https://www.w3.org/TR/core-aam-1.2/">w3.org/TR/core-aam-1.2</a></li>
+        <li>Chrome DevTools Protocol. <a href="https://chromedevtools.github.io/devtools-protocol/">chromedevtools.github.io/devtools-protocol</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="s-h">
+    <p class="sect-label">scope</p>
+    <div>
+      <h2 id="s-h">what this page leaves out, on purpose.</h2>
+      <p>this page reports aggregate outcomes and the remediation in general terms. it omits fixture text, case data, per-check detail and reproduction steps, and it is not a guide to recreating the exposure.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">evaluate your application &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</article>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is in early access. the product itself is private; this site describes it and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

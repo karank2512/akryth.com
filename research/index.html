@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research | Akryth</title>
+<meta name="description" content="Akryth research: six verified studies on revocation exposure, evidence selection, equal-budget discovery, build versus integrate, safety detector tradeoffs and action verification.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/research/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Research | Akryth">
+<meta property="og:description" content="Akryth research: six verified studies on revocation exposure, evidence selection, equal-budget discovery, build versus integrate, safety detector tradeoffs and action verification.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.akryth.com/research/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Research | Akryth">
+<meta name="twitter:description" content="Akryth research: six verified studies on revocation exposure, evidence selection, equal-budget discovery, build versus integrate, safety detector tradeoffs and action verification.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/" aria-current="page">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-hero" aria-labelledby="res-h">
+  <p class="kicker">research</p>
+  <h1 id="res-h">evidence, with its <em>denominators</em>.</h1>
+  <p class="lead">six studies behind Akryth. each publishes its design, exact numerators and denominators, and its limits next to the result, including where we came out behind.</p>
+  <p class="lead dim">every summary is non-replicable by design: aggregate outcomes and remediation only, no fixtures, case text or reproduction steps.</p>
+</section>
+
+<div class="band">
+  <section class="sect" aria-labelledby="pubs-h">
+    <p class="sect-label"><span class="n">December 2026</span>publications</p>
+    <div>
+      <h2 id="pubs-h" class="sr">publications</h2>
+      <ol class="lines">
+        <li><a href="/research/h01-revocation-exposure/"><span class="t">H-01: revocation and display exposure</span></a><span class="d">a controlled before-and-after comparison. revoked content exposed on 2/2 browser display surfaces before remediation and 0/2 after, with the server&rsquo;s <code>410 CASE_REVOKED</code> unchanged. 78/78 checks in each of two runs.</span></li>
+        <li><a href="/research/controlled-minimization/"><span class="t">controlled minimization: what reaches a reviewer</span></a><span class="d">evidence selection across 32 fictional conversations. 2/50 unnecessary sensitive spans disclosed against 27/50 for a conventional structured brief, a 92.6% relative reduction, with 182/184 required spans retained.</span></li>
+        <li><a href="/research/equal-budget-discovery/"><span class="t">equal-budget discovery and transfer</span></a><span class="d">under matched allowances, 8 novel repeatable condition-level mismatches against 5 for the strongest baseline (1.6&times;), but 2 broad discrepancy axes against 5 and 4. a separate transfer check is reported on its own.</span></li>
+        <li><a href="/research/build-vs-integrate/"><span class="t">build versus integrate</span></a><span class="d">16 fictional cases. 367 application-side lines for a matched do-it-yourself layer against 53 for an Akryth integration, which also relies on 2,660 reusable runtime lines and showed no maintenance advantage.</span></li>
+        <li><a href="/research/aegis-nemotron-tradeoffs/"><span class="t">safety detector tradeoffs on Aegis 2.0 and Nemotron 3.5</span></a><span class="d">two separate cohorts, never pooled. recall rises with false alarms, no configuration wins everywhere, and on Nemotron the Akryth layer over Llama Guard was beaten on both measures by Qwen3Guard&rsquo;s loose mode.</span></li>
+        <li><a href="/research/action-verification/"><span class="t">action verification under evidence availability</span></a><span class="d">a deterministic verifier on a fictional ledger: 145/160 claims classified, 40/40 true completions certified, 0/170 unsupported certifications, and abstention rising from 15 to 160 as evidence is masked.</span></li>
+      </ol>
+      <p class="note">other studies remain unpublished until their frozen sources are verified and archived. we publish a number only when its source has been checked.</p>
+      <p>author: Karan Kapur. questions about any study: <a href="mailto:founders@akryth.com">founders@akryth.com</a>.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">evaluate your application &rarr;</a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is in early access. the product itself is private; this site describes it and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
