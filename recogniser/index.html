@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akryth Recogniser | advisory signals</title>
+<meta name="description" content="Akryth Recogniser raises advisory signals for sensitive disclosures and human handoff boundaries. It advises; your host rules decide.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/recogniser/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Akryth Recogniser | advisory signals">
+<meta property="og:description" content="Akryth Recogniser raises advisory signals for sensitive disclosures and human handoff boundaries. It advises; your host rules decide.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.akryth.com/recogniser/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Akryth Recogniser | advisory signals">
+<meta name="twitter:description" content="Akryth Recogniser raises advisory signals for sensitive disclosures and human handoff boundaries. It advises; your host rules decide.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-hero" aria-labelledby="rec-h">
+  <p class="kicker">akryth recogniser &middot; private research prototype</p>
+  <h1 id="rec-h">it <em>advises</em>. your rules decide.</h1>
+  <p class="lead">the recogniser raises contextual signals when a conversation reaches a sensitive disclosure or a handoff boundary, the moment a person may need to take over. it is advisory: it never enforces anything on its own unless your host rules explicitly say what should happen.</p>
+  <div class="cta-row">
+    <a class="cta" href="/request-access/">enquire about the prototype &rarr;</a>
+    <a class="cta-quiet" href="/research/aegis-nemotron-tradeoffs/">see the detector tradeoffs &rarr;</a>
+  </div>
+</section>
+
+<div class="band">
+
+  <section class="sect reveal" aria-labelledby="signals-h">
+    <p class="sect-label"><span class="n">01</span>signals</p>
+    <div>
+      <h2 id="signals-h">what it looks for.</h2>
+      <ul class="lines">
+        <li><span class="t">sensitive disclosures</span><span class="d">health, safety and other context a person may not want repeated beyond the conversation.</span></li>
+        <li><span class="t">handoff boundaries</span><span class="d">points where a person, not the assistant, should decide what happens next.</span></li>
+        <li><span class="t">consent context</span><span class="d">whether a disclosure came with permission to share, and with whom.</span></li>
+      </ul>
+      <p class="dim">a signal is an input to your system, with the context that produced it. it is not a verdict about a person.</p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="advisory-h">
+    <p class="sect-label"><span class="n">02</span>why advisory</p>
+    <div>
+      <h2 id="advisory-h">detectors trade one error for another.</h2>
+      <p>no detector we have measured wins everywhere. on NVIDIA&rsquo;s Aegis 2.0 data, raising recall raised false alarms; on the separate Nemotron 3.5 development benchmark, the Akryth layer over Llama Guard added 39 true flags and 20 false flags over the same guard alone, and Qwen3Guard&rsquo;s loose mode beat that combination on both recall and false alarms.</p>
+      <p>that is why the recogniser advises and your rules decide. autonomous enforcement on a signal that can be wrong in either direction would move the error onto the people the system is meant to protect.</p>
+      <p><a href="/research/aegis-nemotron-tradeoffs/">read the full results, including the unfavourable comparison</a></p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="rstatus-h">
+    <p class="sect-label"><span class="n">03</span>status</p>
+    <div>
+      <h2 id="rstatus-h">where it stands.</h2>
+      <p>Akryth has demonstrated recogniser advisories alongside its SDK, tested a controlled recognition-to-routing path, and separately evaluated synthetic product workflows. we do not claim a single verified end-to-end run across recogniser, sdk and eval.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">enquire about the prototype &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

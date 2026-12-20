@@ -3,57 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akryth privacy</title>
-<meta name="description" content="What the Akryth public walkthrough loads and keeps. A plain-language draft.">
-<meta name="color-scheme" content="dark light">
+<title>Privacy | Akryth</title>
+<meta name="description" content="What this site loads, and how Akryth handles the details you send to request access by email.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/privacy/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Privacy | Akryth">
+<meta property="og:description" content="What this site loads, and how Akryth handles the details you send to request access by email.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.akryth.com/privacy/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Privacy | Akryth">
+<meta name="twitter:description" content="What this site loads, and how Akryth handles the details you send to request access by email.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-@font-face{font-family:"EB Garamond";src:url(/fonts/EBGaramond-normal.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
-@font-face{font-family:"EB Garamond";src:url(/fonts/EBGaramond-italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
-:root{--bg:#0a0d17;--ink:#dfe4f0;--soft:#a9b0ca;--warm:#eec9ac;--ember:#c96f4a;--hair:rgba(223,228,240,.15);--serif:"EB Garamond","Times New Roman",Georgia,serif;--gutter:clamp(20px,4.4vw,72px);color-scheme:dark}
-@media (prefers-color-scheme:light){:root{--bg:#eceef3;--ink:#161827;--soft:#4a4f66;--warm:#7b4630;--ember:#9c4322;--hair:rgba(22,24,39,.15);color-scheme:light}}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:var(--serif);font-size:clamp(19px,1.5vw,21px);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
-a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--warm);outline-offset:4px;border-radius:2px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px var(--gutter) 0;font-size:19px}
-header .brand{font-size:26px;text-decoration:none}
-header nav{display:flex;gap:clamp(16px,2vw,28px)}
-header nav a{color:var(--soft);text-decoration:none}
-main{max-width:70ch;padding:clamp(40px,8vh,88px) var(--gutter) 40px}
-h1{font:400 clamp(38px,5vw,64px)/1.05 var(--serif);letter-spacing:-.02em;text-wrap:balance}
-h2{font:400 clamp(24px,2.4vw,32px)/1.15 var(--serif);margin-top:clamp(32px,5vh,52px);padding-top:22px;border-top:1px solid var(--hair)}
-p,ul{margin-top:14px;max-width:62ch}
-ul{padding-left:1.2em}
-li{margin-top:8px}
-.draft{margin-top:22px;padding:12px 16px;border-left:2px solid var(--ember);color:var(--soft);font-size:.92em}
-footer{max-width:70ch;padding:12px var(--gutter) 48px;color:var(--soft);font-size:17px}
-footer p{margin-top:8px}
-</style>
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header>
-  <a class="brand" href="/">akryth</a>
-  <nav aria-label="Page"><a href="/demo/">the demo</a><a href="/terms/">terms</a></nav>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
 </header>
-<main>
-  <h1>privacy</h1>
-  <p class="draft">this is a plain-language draft. it has not been reviewed by a lawyer, and it is not a contract.</p>
+<main id="main">
+<section class="page-hero" aria-labelledby="pv-h">
+  <p class="kicker">privacy</p>
+  <h1 id="pv-h">privacy.</h1>
+  <p class="lead">what this website loads, and how we handle what you choose to send us by email.</p>
+  <p class="note">this is a plain-language draft. it has not been reviewed by a lawyer, and it is not a contract.</p>
+</section>
 
-  <h2>what this site is</h2>
-  <p>the public <a href="/demo/">walkthrough</a> uses preset fictional scenes. it does not accept chat text, call a model, or create real cases. the selected scene and current step stay in the open tab; reloading clears them.</p>
+<div class="band prose">
 
-  <h2>what loads when you visit</h2>
-  <p>your browser requests the site pages and assets from our hosting provider. the provider may keep normal request logs under its own terms. choosing a scene or step does not send any additional request.</p>
-  <p>the home page uses a browser session flag to shorten the intro on a repeat visit. the walkthrough does not use browser storage.</p>
+  <section class="sect" aria-labelledby="p1-h">
+    <p class="sect-label">this website</p>
+    <div>
+      <h2 id="p1-h">no forms, no tracking.</h2>
+      <p>this website has no web submission forms, no server-side form collection and no submission tracking. it sets no cookies, runs no analytics scripts and uses no browser storage. its pages load only files from this site: pages, a stylesheet, a small script for gentle reveals and the walkthrough, fonts and images.</p>
+      <p>your browser requests those files from our hosting provider, which may keep normal request logs under its own terms. moving through the walkthrough on the home page only loads its images from this site; it sends nothing about you.</p>
+    </div>
+  </section>
 
-  <h2>questions</h2>
-  <p>write to <a href="mailto:founders@akryth.com">founders@akryth.com</a>.</p>
+  <section class="sect" aria-labelledby="p2-h">
+    <p class="sect-label">request access</p>
+    <div>
+      <h2 id="p2-h">if you email us.</h2>
+      <p>the <a href="/request-access/">request access</a> page has no form. its link opens your own email app with a message to <a href="mailto:founders@akryth.com">founders@akryth.com</a>, and nothing is sent unless you send it yourself. if you choose to write, you correspond with us directly by email.</p>
+      <p>we use what you send, such as your name, email address, affiliation or team, role, and the workflow or feedback you describe, solely to respond to your research enquiry or prototype feedback.</p>
+      <p>please do not send confidential information or real user conversations. a plain description of the workflow is enough.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="p3-h">
+    <p class="sect-label">your requests</p>
+    <div>
+      <h2 id="p3-h">retention and deletion.</h2>
+      <p>we keep correspondence only as long as we need it to respond to your enquiry and follow up on it. to ask what we hold about you, or to ask us to delete your correspondence, write to <a href="mailto:founders@akryth.com">founders@akryth.com</a>.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="p4-h">
+    <p class="sect-label">questions</p>
+    <div>
+      <h2 id="p4-h">questions.</h2>
+      <p>write to <a href="mailto:founders@akryth.com">founders@akryth.com</a>. see also the <a href="/terms/">terms</a>.</p>
+    </div>
+  </section>
+
+</div>
 </main>
-<footer>
-  <p><a href="/">akryth</a> &middot; <a href="/terms/">terms</a> &middot; <a href="/demo/">the demo</a></p>
-  <p>draft.</p>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
+    </nav>
+  </div>
 </footer>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>

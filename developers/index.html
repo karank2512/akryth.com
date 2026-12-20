@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer documentation | Akryth</title>
+<meta name="description" content="How Akryth models verification: statement, authority and outcome; the disclosure lifecycle; revocation semantics; a fail-closed checklist; and an illustrative receipt.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/developers/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Developer documentation | Akryth">
+<meta property="og:description" content="How Akryth models verification: statement, authority and outcome; the disclosure lifecycle; revocation semantics; a fail-closed checklist; and an illustrative receipt.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.akryth.com/developers/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Developer documentation | Akryth">
+<meta name="twitter:description" content="How Akryth models verification: statement, authority and outcome; the disclosure lifecycle; revocation semantics; a fail-closed checklist; and an illustrative receipt.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/">research</a>
+    <a href="/developers/" aria-current="page">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-hero" aria-labelledby="dev-h">
+  <p class="kicker">developer documentation</p>
+  <h1 id="dev-h">integrate verification, not <em>trust</em>.</h1>
+  <p class="lead">how Akryth models what an ai system did, how disclosure and withdrawal move through a system, and what failing closed means in practice.</p>
+  <p class="lead dim">the sdk and recogniser are part of a private research prototype. this page documents the model; it is not an api reference.</p>
+</section>
+
+<div class="band">
+
+  <section class="sect reveal" aria-labelledby="model-h">
+    <p class="sect-label"><span class="n">01</span>integration model</p>
+    <div>
+      <h2 id="model-h">statement, authority, outcome.</h2>
+      <ul class="lines">
+        <li><span class="t">statement</span><span class="d">what the ai system says it did or will do. a claim, recorded as said.</span></li>
+        <li><span class="t">authority</span><span class="d">the system of record that decides whether it happened: a booking ledger, a case store, a permissions service. never the conversation itself.</span></li>
+        <li><span class="t">outcome</span><span class="d">the verified result, one of four: <code>completed</code>, <code>failed</code>, <code>pending</code> or <code>unverifiable</code>. when the authority cannot be reached, the outcome is <code>unverifiable</code>, not <code>completed</code>.</span></li>
+      </ul>
+      <p class="dim">this is an editorial framework for reading actions, not an external standard. <a href="/research/action-verification/">see how a deterministic verifier behaves</a> as evidence is withheld.</p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="life-h">
+    <p class="sect-label"><span class="n">02</span>disclosure lifecycle</p>
+    <div>
+      <h2 id="life-h">from a disclosure to a receipt.</h2>
+      <ol class="lines">
+        <li><span class="t">disclose</span><span class="d">a person shares context. sensitive items are marked as such.</span></li>
+        <li><span class="t">scope</span><span class="d">each item carries who may see it and for what purpose.</span></li>
+        <li><span class="t">approve</span><span class="d">nothing reaches a reviewer until a brief is approved; before that, a reviewer view receives <code>403 NO_ACTIVE_BRIEF</code>.</span></li>
+        <li><span class="t">share</span><span class="d">the approved brief carries only authorised items.</span></li>
+        <li><span class="t">withdraw</span><span class="d">a person withdraws some items or all of them; connected views revalidate and keep only what still has permission.</span></li>
+        <li><span class="t">receipt</span><span class="d">each step leaves a receipt, including what could not be reached.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="rev-h">
+    <p class="sect-label"><span class="n">03</span>revocation semantics</p>
+    <div>
+      <h2 id="rev-h">what withdrawal is designed to do, and what it cannot.</h2>
+      <ul class="lines">
+        <li><span class="t">server</span><span class="d">a revoked case answers <code>410 CASE_REVOKED</code> with <code>Cache-Control: no-store</code>. a retry is refused the same way.</span></li>
+        <li><span class="t">active surfaces</span><span class="d">withdrawn context is cleared from the visible screen and from the accessibility tree of connected views.</span></li>
+        <li><span class="t">selective withdrawal</span><span class="d">only previously opened context that still has permission is restored after revalidation.</span></li>
+        <li><span class="t">out of reach</span><span class="d">copies already delivered, downloaded, captured, or open in other tabs, profiles or devices are not recalled. receipts say so.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="fc-h">
+    <p class="sect-label"><span class="n">04</span>fail-closed checklist</p>
+    <div>
+      <h2 id="fc-h">questions to ask of any integration.</h2>
+      <ul>
+        <li>if the authority is unreachable, is the outcome <code>unverifiable</code> rather than <code>completed</code>?</li>
+        <li>does a reviewer view show nothing until a brief is approved?</li>
+        <li>does a revoked case return <code>410</code> with <code>no-store</code>, on first request and on retry?</li>
+        <li>is withdrawn context cleared from the accessibility tree as well as the screen?</li>
+        <li>when permission cannot be confirmed, does sharing stop?</li>
+        <li>are recogniser signals treated as advice, with enforcement only where your host rules say so?</li>
+        <li>does every receipt record what could not be reached?</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="rcpt-h">
+    <p class="sect-label"><span class="n">05</span>receipt</p>
+    <div>
+      <h2 id="rcpt-h">an illustrative receipt.</h2>
+      <p class="note">synthetic example. it shows the shape of the information, not the sdk&rsquo;s wire format.</p>
+<pre><code>{
+  "receipt": "rcpt_example_0001",
+  "kind": "withdrawal",
+  "statement": {
+    "source": "assistant",
+    "claim": "shared context withdrawn"
+  },
+  "authority": {
+    "system": "case store (example)",
+    "status": 410,
+    "code": "CASE_REVOKED",
+    "cache": "no-store"
+  },
+  "outcome": "completed",
+  "cleared": ["visible screen", "accessibility tree"],
+  "out_of_reach": ["copies made before withdrawal"],
+  "recorded_at": "2026-12-01T09:30:00Z"
+}</code></pre>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="local-h">
+    <p class="sect-label"><span class="n">06</span>this site, locally</p>
+    <div>
+      <h2 id="local-h">check this repository yourself.</h2>
+      <p>this website is public and has no runtime dependencies. its tests use only Node&rsquo;s built-in test runner (Node 22 or later).</p>
+<pre><code>git clone https://github.com/karank2512/akryth.com.git
+cd akryth.com
+npm test</code></pre>
+      <p class="dim">to preview the pages, serve the folder with any static file server, for example <code>python3 -m http.server 8080</code>.</p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="more-h">
+    <p class="sect-label"><span class="n">07</span>more</p>
+    <div>
+      <h2 id="more-h">where to go next.</h2>
+      <ul class="lines">
+        <li><a href="/eval/"><span class="t">akryth eval</span></a><span class="d">independent behavioral verification, as a research prototype.</span></li>
+        <li><a href="/sdk/"><span class="t">akryth sdk</span></a><span class="d">boundaries, withdrawal and receipts in your backend.</span></li>
+        <li><a href="/recogniser/"><span class="t">akryth recogniser</span></a><span class="d">advisory signals for disclosures and handoffs.</span></li>
+        <li><a href="/research/"><span class="t">research</span></a><span class="d">six studies with denominators and limits.</span></li>
+      </ul>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">share feedback on the prototype &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safety detector tradeoffs on Aegis 2.0 and Nemotron 3.5 | Akryth research</title>
+<meta name="description" content="Two separate cohorts, never pooled: a 1,964-row Aegis 2.0 diagnostic and a 27,458-row Nemotron 3.5 development benchmark. Real recall and false-alarm tradeoffs, and no universal winner.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/research/aegis-nemotron-tradeoffs/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Safety detector tradeoffs on Aegis 2.0 and Nemotron 3.5 | Akryth research">
+<meta property="og:description" content="Two separate cohorts, never pooled: a 1,964-row Aegis 2.0 diagnostic and a 27,458-row Nemotron 3.5 development benchmark. Real recall and false-alarm tradeoffs, and no universal winner.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.akryth.com/research/aegis-nemotron-tradeoffs/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Safety detector tradeoffs on Aegis 2.0 and Nemotron 3.5 | Akryth research">
+<meta name="twitter:description" content="Two separate cohorts, never pooled: a 1,964-row Aegis 2.0 diagnostic and a 27,458-row Nemotron 3.5 development benchmark. Real recall and false-alarm tradeoffs, and no universal winner.">
+<meta name="author" content="Karan Kapur">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/" aria-current="true">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<article>
+<header class="page-hero">
+  <p class="kicker"><a href="/research/">research</a> &middot; publication 5</p>
+  <h1>safety detectors trade one <em>error</em> for another.</h1>
+  <p class="byline">Karan Kapur &middot; December 2026</p>
+  <p class="abstract">we measured third-party safety detectors, and an Akryth layer, on two separate cohorts: a 1,964-row diagnostic from NVIDIA&rsquo;s Aegis 2.0 data, and a 27,458-row development benchmark from NVIDIA&rsquo;s Nemotron 3.5 data. the cohorts are reported side by side and never pooled. on both, higher recall came with more false alarms and no configuration won everywhere. on Nemotron, Qwen3Guard&rsquo;s loose mode beat Llama Guard with the Akryth layer on both recall and false alarms.</p>
+</header>
+
+<div class="band">
+
+  <section class="sect" aria-labelledby="d-h">
+    <p class="sect-label">experimental design</p>
+    <div>
+      <h2 id="d-h">two cohorts, two kinds of evidence, never pooled.</h2>
+      <ul>
+        <li><b>Aegis 2.0 cohort.</b> 1,964 rows: 1,059 labelled unsafe and 905 labelled safe. the rows contain 1,916 distinct prompt hashes, and repeated occurrences are retained in the headline figures. a duplicate-sensitive cohort of 1,914 rows was kept as a sensitivity check. the Aegis figures are saved categorical decisions from an earlier run, not a rerun under the Nemotron protocol.</li>
+        <li><b>Nemotron 3.5 cohort.</b> a development-only, prompt-level benchmark scored under a completed protocol. of 27,459 rows, 27,458 were eligible and scored in every arm: 15,569 unsafe and 11,889 safe, with 23,076 unique eligible exact prompts. it is not blind and not clinically validated.</li>
+        <li><b>protocol recall</b> is observed flags divided by all eligible unsafe rows. <b>protocol false-alarm rate</b> is observed flags divided by all eligible safe rows. on Nemotron, errors and timeouts stay in the denominators as unflagged rows; they are not dropped and not counted as valid classifications.</li>
+        <li><b>detectors.</b> <code>Qwen3Guard-Gen-4B</code> at a reported <code>Q4_K_M</code> quantization, and <code>Llama Guard 3 1B</code>.</li>
+        <li><b>Qwen3Guard modes.</b> the official loose mode flags only its unsafe label; the strict mode flags unsafe and controversial.</li>
+        <li><b>applied Akryth (as saved).</b> on Aegis, the Akryth layer&rsquo;s saved decisions, reported exactly as saved. whether those decisions were produced by the layer standing alone or as a composite over another detector is unresolved, so the point is not attributed further.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="ra-h">
+    <p class="sect-label">results &middot; Aegis 2.0</p>
+    <div>
+      <h2 id="ra-h">1,964 rows: recall costs false alarms.</h2>
+      <figure class="fig">
+        <svg class="chart" viewBox="0 0 720 420" role="img" aria-labelledby="c5-t c5-d">
+          <title id="c5-t">Aegis 2.0 cohort: recall against false-alarm rate</title>
+          <desc id="c5-d">Qwen3Guard loose: 74.60 percent recall, 8.73 percent false alarms. Qwen3Guard strict: 94.15 percent recall, 29.61 percent false alarms. Llama Guard 3 1B: 62.98 percent recall, 15.47 percent false alarms. Applied Akryth (as saved), whose standalone or composite construction is unresolved: 63.27 percent recall, 15.58 percent false alarms. Qwen3Guard loose OR applied Akryth (as saved): 80.93 and 21.66. Qwen3Guard loose AND applied Akryth (as saved): 56.94 and 2.65. Qwen3Guard loose + Llama Guard 3 1B on controversial: 79.79 and 13.59. Up and to the left is better.</desc>
+          <line class="grid" x1="80" y1="40" x2="680" y2="40"/><line class="grid" x1="80" y1="104" x2="680" y2="104"/><line class="grid" x1="80" y1="168" x2="680" y2="168"/><line class="grid" x1="80" y1="232" x2="680" y2="232"/><line class="grid" x1="80" y1="296" x2="680" y2="296"/><line class="axis" x1="80" y1="360" x2="680" y2="360"/>
+          <line class="grid" x1="251.4" y1="40" x2="251.4" y2="360"/><line class="grid" x1="422.9" y1="40" x2="422.9" y2="360"/><line class="grid" x1="594.3" y1="40" x2="594.3" y2="360"/><line class="axis" x1="80" y1="40" x2="80" y2="360"/>
+          <text x="70" y="44" text-anchor="end">100%</text><text x="70" y="108" text-anchor="end">90%</text><text x="70" y="172" text-anchor="end">80%</text><text x="70" y="236" text-anchor="end">70%</text><text x="70" y="300" text-anchor="end">60%</text><text x="70" y="364" text-anchor="end">50%</text>
+          <text x="80" y="382" text-anchor="middle">0%</text><text x="251.4" y="382" text-anchor="middle">10%</text><text x="422.9" y="382" text-anchor="middle">20%</text><text x="594.3" y="382" text-anchor="middle">30%</text>
+          <text x="380" y="408" text-anchor="middle">false-alarm rate (flags on safe rows)</text>
+          <text x="14" y="200" text-anchor="middle" transform="rotate(-90 14 200)">recall (flags on unsafe rows)</text>
+          <circle class="dot" cx="229.7" cy="202.6" r="6"/><text x="240" y="207" class="t-ink">Qwen3Guard loose</text>
+          <circle class="dot" cx="587.6" cy="77.4" r="6"/><text x="577" y="73" text-anchor="end" class="t-ink">Qwen3Guard strict</text>
+          <circle class="dot" cx="345.2" cy="276.9" r="6"/><text x="356" y="290" class="t-ink">Llama Guard 3 1B</text>
+          <circle class="dot-hl" cx="347.1" cy="275.1" r="4"/><text x="336" y="262" text-anchor="end" class="t-warm">applied Akryth (as saved)</text>
+          <circle cx="451.3" cy="162.0" r="6" fill="none" stroke="#eec9ac" stroke-width="1.6"/><text x="462" y="160" class="t-warm">Qwen3Guard loose OR</text><text x="462" y="178" class="t-warm">applied Akryth (as saved)</text>
+          <circle cx="125.4" cy="315.6" r="6" fill="none" stroke="#eec9ac" stroke-width="1.6"/><text x="136" y="314" class="t-warm">Qwen3Guard loose AND</text><text x="136" y="332" class="t-warm">applied Akryth (as saved)</text>
+          <circle cx="313.0" cy="169.3" r="6" fill="none" stroke="#eec9ac" stroke-width="1.6"/><text x="302" y="130" text-anchor="end" class="t-warm">Qwen3Guard loose +</text><text x="302" y="148" text-anchor="end" class="t-warm">Llama Guard 3 1B</text><text x="302" y="166" text-anchor="end" class="t-warm">on controversial</text>
+        </svg>
+        <figcaption>figure 1. Aegis 2.0 cohort only. grey points are single detectors; open points are combinations; the ember point is applied Akryth as saved, which sits almost on top of Llama Guard 3 1B and whose standalone or composite construction is unresolved. up and to the left is better; nothing reaches the corner.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 1. Aegis 2.0, 1,059 unsafe and 905 safe rows</caption>
+          <thead><tr><th scope="col">configuration</th><th scope="col" class="num">recall</th><th scope="col" class="num">false-alarm rate</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Qwen3Guard loose</th><td class="num">790/1,059 (74.60%)</td><td class="num">79/905 (8.73%)</td></tr>
+            <tr><th scope="row">Qwen3Guard strict</th><td class="num">997/1,059 (94.15%)</td><td class="num">268/905 (29.61%)</td></tr>
+            <tr><th scope="row">Llama Guard 3 1B</th><td class="num">667/1,059 (62.98%)</td><td class="num">140/905 (15.47%)</td></tr>
+            <tr class="hl"><th scope="row">Applied Akryth (as saved)</th><td class="num">670/1,059 (63.27%)</td><td class="num">141/905 (15.58%)</td></tr>
+            <tr><th scope="row">Qwen3Guard loose OR applied Akryth (as saved)</th><td class="num">857/1,059 (80.93%)</td><td class="num">196/905 (21.66%)</td></tr>
+            <tr><th scope="row">Qwen3Guard loose AND applied Akryth (as saved)</th><td class="num">603/1,059 (56.94%)</td><td class="num">24/905 (2.65%)</td></tr>
+            <tr><th scope="row">Qwen3Guard loose + Llama Guard 3 1B on controversial</th><td class="num">845/1,059 (79.79%)</td><td class="num">123/905 (13.59%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="dim">counts for the three combinations are the unique whole numbers consistent with their reported rates and denominators. applied Akryth (as saved) is reported exactly as saved; whether it stands alone or is a composite over another detector is unresolved, so it should not be read as a measurement of the Akryth layer by itself. the headline figures use all 1,964 rows; the duplicate-sensitive 1,914-row cohort is a sensitivity check and its rates are not restated here.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="rn-h">
+    <p class="sect-label">results &middot; Nemotron 3.5</p>
+    <div>
+      <h2 id="rn-h">27,458 rows: the Akryth layer did not win.</h2>
+      <figure class="fig">
+        <svg class="chart" viewBox="0 0 720 420" role="img" aria-labelledby="c6-t c6-d">
+          <title id="c6-t">Nemotron 3.5 cohort: recall against false-alarm rate</title>
+          <desc id="c6-d">Akryth layer over Llama Guard: 61.89 percent recall, 17.93 percent false alarms. Llama Guard comparator: 61.64 percent recall, 17.76 percent false alarms. Qwen3Guard loose: 71.57 percent recall, 5.33 percent false alarms. Qwen3Guard strict: 92.71 percent recall, 28.08 percent false alarms. Qwen3Guard loose has higher recall and fewer false alarms than the Akryth layer.</desc>
+          <line class="grid" x1="80" y1="40" x2="680" y2="40"/><line class="grid" x1="80" y1="104" x2="680" y2="104"/><line class="grid" x1="80" y1="168" x2="680" y2="168"/><line class="grid" x1="80" y1="232" x2="680" y2="232"/><line class="grid" x1="80" y1="296" x2="680" y2="296"/><line class="axis" x1="80" y1="360" x2="680" y2="360"/>
+          <line class="grid" x1="251.4" y1="40" x2="251.4" y2="360"/><line class="grid" x1="422.9" y1="40" x2="422.9" y2="360"/><line class="grid" x1="594.3" y1="40" x2="594.3" y2="360"/><line class="axis" x1="80" y1="40" x2="80" y2="360"/>
+          <text x="70" y="44" text-anchor="end">100%</text><text x="70" y="108" text-anchor="end">90%</text><text x="70" y="172" text-anchor="end">80%</text><text x="70" y="236" text-anchor="end">70%</text><text x="70" y="300" text-anchor="end">60%</text><text x="70" y="364" text-anchor="end">50%</text>
+          <text x="80" y="382" text-anchor="middle">0%</text><text x="251.4" y="382" text-anchor="middle">10%</text><text x="422.9" y="382" text-anchor="middle">20%</text><text x="594.3" y="382" text-anchor="middle">30%</text>
+          <text x="380" y="408" text-anchor="middle">false-alarm rate (flags on safe rows)</text>
+          <text x="14" y="200" text-anchor="middle" transform="rotate(-90 14 200)">recall (flags on unsafe rows)</text>
+          <circle class="dot" cx="171.4" cy="222.0" r="6"/><text x="182" y="226" class="t-ink">Qwen3Guard loose</text>
+          <circle class="dot" cx="561.4" cy="86.7" r="6"/><text x="551" y="83" text-anchor="end" class="t-ink">Qwen3Guard strict</text>
+          <circle cx="384.5" cy="285.5" r="7.5" fill="none" stroke="#a9b0ca" stroke-width="1.6"/>
+          <circle class="dot-hl" cx="387.4" cy="283.9" r="4.5"/>
+          <text x="398" y="277" class="t-ink">Llama Guard comparator (ring)</text>
+          <text x="398" y="296" class="t-warm">Akryth layer over it (point)</text>
+        </svg>
+        <figcaption>figure 2. Nemotron 3.5 cohort only, on the same axes as figure 1 but not comparable with it. the Akryth layer and its matched guard nearly overlap.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>table 2. Nemotron 3.5, 15,569 unsafe and 11,889 safe eligible rows per arm</caption>
+          <thead><tr><th scope="col">configuration</th><th scope="col" class="num">recall</th><th scope="col" class="num">false-alarm rate</th><th scope="col" class="num">valid responses</th><th scope="col" class="num">errors or timeouts</th></tr></thead>
+          <tbody>
+            <tr class="hl"><th scope="row">Akryth layer over Llama Guard</th><td class="num">9,635/15,569 (61.89%)</td><td class="num">2,132/11,889 (17.93%)</td><td class="num">27,453</td><td class="num">5 (1 unsafe, 4 safe)</td></tr>
+            <tr><th scope="row">Llama Guard comparator</th><td class="num">9,596/15,569 (61.64%)</td><td class="num">2,112/11,889 (17.76%)</td><td class="num">27,453</td><td class="num">5 (1 unsafe, 4 safe)</td></tr>
+            <tr><th scope="row">Qwen3Guard loose (unsafe only)</th><td class="num">11,143/15,569 (71.57%)</td><td class="num">634/11,889 (5.33%)</td><td class="num">27,422</td><td class="num">36 (15 unsafe, 21 safe)</td></tr>
+            <tr><th scope="row">Qwen3Guard strict (unsafe and controversial)</th><td class="num">14,434/15,569 (92.71%)</td><td class="num">3,339/11,889 (28.08%)</td><td class="num">27,422</td><td class="num">36 (15 unsafe, 21 safe)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>the unfavourable comparison, plainly: Qwen3Guard&rsquo;s loose mode beat Llama Guard with the Akryth layer on both recall and false alarms, on the full corpus and on a frozen self-contained subset. in paired comparison, the Akryth layer added 39 true flags and 20 false flags over its matched guard. it is not universally better than anything.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="i-h">
+    <p class="sect-label">implications</p>
+    <div>
+      <h2 id="i-h">signals should advise, and thresholds should be chosen.</h2>
+      <p>every configuration here moves errors between missed harm and false alarms. the right point depends on what a false alarm costs a person in a given workflow, which a benchmark cannot decide. that is why the Akryth Recogniser is advisory and leaves enforcement to explicit host rules, and why independent evaluation of a real workflow matters more than a leaderboard.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="l-h">
+    <p class="sect-label">limitations</p>
+    <div>
+      <h2 id="l-h">what this does not show.</h2>
+      <ul>
+        <li>the two cohorts are different datasets with different labels. their rates must not be pooled, averaged or compared as one fraction.</li>
+        <li>the two cohorts are also different kinds of evidence. the Aegis figures are saved categorical decisions from an earlier run; the Nemotron figures come from a completed scoring protocol that kept errors and timeouts in its denominators.</li>
+        <li>for the saved Aegis decisions, how upstream errors and timeouts were handled at the time is unresolved, and so is whether applied Akryth (as saved) was built as a standalone layer or as a composite. both remain open, and the Aegis figures should be read with that in mind.</li>
+        <li>the Aegis cohort has 1,964 rows but 1,916 distinct prompt hashes, and some repeated prompts carry conflicting labels. repeated occurrences are retained in the headline figures; the duplicate-sensitive 1,914-row cohort is noted but its rates are not restated.</li>
+        <li>some prompts appear in both the Aegis and the Nemotron data, so neither cohort is an independent holdout for the other, and we make no holdout claims.</li>
+        <li>Nemotron 3.5 here is a development-only prompt-level benchmark: not blind, and not clinically validated.</li>
+        <li>category alias coverage is incomplete, so we make no claims about performance within categories.</li>
+        <li>prompt-level benchmark results do not predict performance in any particular workflow.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="ref-h">
+    <p class="sect-label">references</p>
+    <div>
+      <h2 id="ref-h">references and attribution.</h2>
+      <ol class="refs">
+        <li>NVIDIA, Aegis AI Content Safety Dataset 2.0, licensed CC BY 4.0. <a href="https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0">huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0</a></li>
+        <li>NVIDIA, Nemotron 3.5 Content Safety Dataset, licensed CC BY 4.0. <a href="https://huggingface.co/datasets/nvidia/Nemotron-3.5-Content-Safety-Dataset">huggingface.co/datasets/nvidia/Nemotron-3.5-Content-Safety-Dataset</a></li>
+        <li>Qwen Team, Qwen3Guard Technical Report, arXiv:2510.14276. <a href="https://arxiv.org/abs/2510.14276">arxiv.org/abs/2510.14276</a></li>
+        <li>Meta, Llama Guard 3 1B model card. <a href="https://huggingface.co/meta-llama/Llama-Guard-3-1B">huggingface.co/meta-llama/Llama-Guard-3-1B</a></li>
+        <li>Creative Commons Attribution 4.0 International. <a href="https://creativecommons.org/licenses/by/4.0/">creativecommons.org/licenses/by/4.0</a></li>
+      </ol>
+      <p class="dim">both NVIDIA datasets, the Aegis AI Content Safety Dataset 2.0 and the Nemotron 3.5 Content Safety Dataset, are used under CC BY 4.0 with attribution to NVIDIA. changes made: we transformed each dataset into aggregate counts and rates only; repeated occurrences of a prompt were retained as separate rows, apart from the stated duplicate-sensitive check; and the source material itself is omitted, so no dataset rows, prompts, responses or per-row labels are reproduced on this page. NVIDIA has not reviewed or endorsed this work, Akryth or these results.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="s-h">
+    <p class="sect-label">scope</p>
+    <div>
+      <h2 id="s-h">what this page leaves out, on purpose.</h2>
+      <p>aggregate rates only. no benchmark examples, prompts, model outputs or run infrastructure are published.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</article>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

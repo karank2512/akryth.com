@@ -3,511 +3,256 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akryth · understanding, before action</title>
-<meta name="description" content="Akryth is a disclosure-handling layer for AI products. It screens each user turn and the assistant's draft, and prepares factual briefs for human review. It has no path to message a user or notify a third party. Try a fictional walkthrough with prewritten outcomes.">
-<meta name="color-scheme" content="dark light">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:"EB Garamond";src:url(fonts/EBGaramond-normal.woff2) format("woff2");font-weight:400 800;font-style:normal;font-display:block}
-@font-face{font-family:"EB Garamond";src:url(fonts/EBGaramond-italic.woff2) format("woff2");font-weight:400 800;font-style:italic;font-display:swap}
-
-/* night is the design; dawn is the same room with the lamps off */
-:root{
-  --bg:#0a0d17; --ink:#dfe4f0; --soft:#a9b0ca; --warm:#eec9ac; --ember:#c96f4a;
-  --hair:rgba(223,228,240,.15); --hair-hi:rgba(223,228,240,.36);
-  --paper:rgba(20,24,38,.55); --paper-line:rgba(223,228,240,.13);
-  --sky-ink:#dfe4f0; --sky-soft:#a9b0ca; --sky-cta:#f2b08e; --sky-ember:#c96f4a;
-  --serif:"EB Garamond","Times New Roman",Georgia,serif;
-  --pad:clamp(20px,2.4vw,40px); --gutter:clamp(20px,4.4vw,72px);
-  --ease:cubic-bezier(.23,1,.32,1); --expo:cubic-bezier(.16,1,.3,1);
-  color-scheme:dark;
-}
-@media (prefers-color-scheme:light){
-  :root{
-    --bg:#eceef3; --ink:#161827; --soft:#4a4f66; --warm:#7b4630; --ember:#9c4322;
-    --hair:rgba(22,24,39,.15); --hair-hi:rgba(22,24,39,.34);
-    --paper:rgba(255,255,255,.5); --paper-line:rgba(22,24,39,.12);
-    color-scheme:light;
-  }
-}
-
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{overflow-x:clip;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:var(--serif);-webkit-font-smoothing:antialiased;overflow-x:clip}
-a{color:inherit;text-decoration:none}
-::selection{background:#c9c2f0;color:#0a0d17}
-:focus-visible{outline:2px solid var(--warm);outline-offset:5px;border-radius:2px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* ---------- atmosphere ---------- */
-#fog{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:-1;display:block}
-.vignette{position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(120% 90% at 50% 42%,transparent 52%,rgba(2,3,8,.5))}
-.grain{position:fixed;inset:-50%;z-index:30;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .9 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size:180px;animation:grain .9s steps(5) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-7%,4%)}40%{transform:translate(5%,-6%)}60%{transform:translate(-3%,8%)}80%{transform:translate(8%,2%)}100%{transform:translate(-4%,-5%)}}
-@media (prefers-color-scheme:light){
-  .vignette{background:radial-gradient(120% 90% at 50% 42%,transparent 58%,rgba(60,64,90,.12))}
-  .grain{opacity:.05;mix-blend-mode:multiply}
-  /* the sky stays night in both themes; the footer sits on daylight instead of over it */
-  footer{background:var(--bg)}
-}
-
-/* ---------- arrival: the wordmark in the dark, then the curtain lifts ---------- */
-.loader{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#07090f;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1.1s var(--expo),visibility 1.1s}
-.js .loader{opacity:1;visibility:visible}
-.js body.ready .loader{opacity:0;visibility:hidden}
-.js body.again .loader{transition-duration:.35s;transition-delay:0s}
-/* css-only fallback: if the arrival script never runs, lift the curtain anyway after 3.5s */
-@keyframes unveil-out{to{opacity:0;visibility:hidden}}
-@keyframes unveil-in{to{opacity:1;transform:none}}
-@keyframes unveil-hint{to{opacity:.75}}
-.js body:not(.ready) .loader{animation:unveil-out .6s ease 3.5s forwards}
-.js body:not(.shown) .chrome,.js body:not(.shown) .rise{animation:unveil-in .8s ease 3.5s forwards}
-.js body:not(.shown) .scroll-hint{animation:unveil-hint .8s ease 3.5s forwards}
-.intro-mark{font:400 min(19vw,24vh)/.85 var(--serif);letter-spacing:-.02em;color:#dfe4f0;transform:translateY(-3vh)}
-.intro-mark .g{display:inline-block;opacity:0}
-.bars{position:fixed;inset:0;z-index:25;pointer-events:none}
-.bar{position:absolute;left:0;right:0;height:9vh;background:#04050a;transform:scaleY(0);will-change:transform}
-.bar-t{top:0;transform-origin:top}.bar-b{bottom:0;transform-origin:bottom}
-.js body.ready .bar{transition:transform 1.2s var(--expo) .15s}
-
-/* ---------- chrome ---------- */
-.chrome{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:calc(max(var(--pad),env(safe-area-inset-top)) + 2px) var(--gutter) 0}
-.brand{font:400 26px/1 var(--serif);letter-spacing:-.005em;color:var(--sky-ink)}
-.nav{display:flex;gap:clamp(18px,2vw,32px);font:400 19px/1 var(--serif)}
-.nav a{color:var(--sky-soft);padding:10px 0;margin:-10px 0;transition:color .2s ease,opacity .2s var(--ease)}
-.nav a:active{opacity:.6;transition-duration:0s}
-@media (hover:hover) and (pointer:fine){.nav a:hover{color:var(--sky-ink)}}
-.js .chrome{opacity:0;transition:opacity 1s var(--ease)}
-.js body.shown .chrome{opacity:1}
-
-/* ---------- scene ---------- */
-.scene{position:relative;min-height:100vh;min-height:100svh;display:grid;align-content:end;padding:clamp(104px,16vh,152px) var(--gutter) clamp(28px,6vh,56px)}
-.pre{max-width:38ch;font:400 clamp(18px,1.45vw,22px)/1.35 var(--serif);color:var(--sky-soft);margin-bottom:clamp(16px,3vh,32px)}
-.mid{max-width:44ch;font:400 clamp(19px,1.55vw,24px)/1.38 var(--serif);color:var(--sky-ink);margin-bottom:clamp(12px,2.4vh,24px)}
-h1{font:400 clamp(56px,min(9.6vw,16vh),170px)/.92 var(--serif);letter-spacing:-.03em;max-width:11ch;color:var(--sky-ink);text-wrap:balance}
-h1 em{font-style:italic;color:var(--warm)}
-h1 .mbr{display:none}
-h1 .nw{white-space:nowrap}
-.lead{max-width:52ch;margin-top:clamp(20px,3.4vh,36px);font:400 clamp(19px,1.55vw,24px)/1.38 var(--serif);color:var(--sky-ink);text-wrap:balance}
-/* hero call to action: warm on the night sky in both themes, never plain body text */
-.demo-scope{max-width:56ch;margin-top:clamp(16px,2.6vh,26px);font:400 clamp(16px,1.2vw,18px)/1.45 var(--serif);color:var(--sky-soft)}
-.hero-cta{margin-top:clamp(18px,3vh,30px)}
-@media (min-width:841px){.hero-demo{display:flex;align-items:flex-end;gap:clamp(24px,3vw,48px);margin-top:clamp(16px,2.6vh,26px)}.hero-demo .demo-scope,.hero-demo .hero-cta{margin-top:0}.hero-demo .hero-cta{flex:none}}
-@media (min-width:841px) and (max-height:940px){.scene{padding-top:clamp(80px,12vh,152px)}h1{font-size:clamp(56px,min(9.6vw,13vh),170px)}}
-.scene .demo-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:0;padding:0 18px;border:1px solid var(--sky-ember);border-radius:2px;background:rgba(201,111,74,.16);color:var(--sky-cta);font:400 clamp(19px,1.5vw,22px)/1.2 var(--serif);text-decoration:none;transition:background-color .2s ease,border-color .2s ease}
-.scene .demo-cta:active{background:rgba(201,111,74,.3);transition-duration:0s}
-@media (hover:hover) and (pointer:fine){.scene .demo-cta:hover{background:rgba(201,111,74,.3);border-color:var(--sky-cta);text-decoration:none}}
-.today{border-left:2px solid var(--ember);padding-left:14px}
-.status{max-width:50ch;margin-top:clamp(16px,2.6vh,28px);font:400 clamp(17px,1.35vw,21px)/1.4 var(--serif);color:var(--sky-soft)}
-.status b{font-weight:400;color:var(--warm)}
-.js .rise{opacity:0;transform:translateY(14px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
-.js body.shown .rise{opacity:1;transform:none}
-.js .rise.d1{transition-delay:.1s}.js .rise.d2{transition-delay:.2s}.js .rise.d3{transition-delay:.34s}.js .rise.d4{transition-delay:.48s}
-.scroll-hint{position:absolute;left:var(--gutter);bottom:clamp(18px,4vh,40px);font:400 16px/1 var(--serif);color:var(--sky-soft);opacity:.75;letter-spacing:.04em}
-.js .scroll-hint{opacity:0;transition:opacity 1s var(--ease) .8s}
-.js body.shown .scroll-hint{opacity:.75}
-
-/* ---------- page ground: fog stays behind the whole page ---------- */
-.page{position:relative}
-@media (prefers-color-scheme:light){.page{background:var(--bg)}}
-
-/* ---------- chapters ---------- */
-.chapters{position:relative;padding:0 var(--gutter)}
-.sec{font:400 17px/1.3 var(--serif);color:var(--soft);padding:clamp(44px,8vh,80px) 0 12px}
-.ch-list{list-style:none}
-.ch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);column-gap:clamp(24px,4vw,64px);padding:clamp(44px,8vh,88px) 0;border-top:1px solid var(--hair)}
-.ch-num{font:400 15px/1 var(--serif);letter-spacing:.06em;color:var(--soft);font-variant-numeric:lining-nums tabular-nums}
-.ch-title{font:400 clamp(26px,2.2vw,34px)/1.15 var(--serif);margin-top:14px}
-.ch-sub{font:400 17px/1.35 var(--serif);color:var(--soft);margin-top:6px}
-.ch-body{font:400 clamp(30px,3.7vw,58px)/1.08 var(--serif);letter-spacing:-.018em;max-width:22ch;text-wrap:balance}
-.ch-note{margin-top:22px;font:400 17px/1.5 var(--serif);color:var(--soft);max-width:48ch}
-.rail{display:none}
-@media (min-width:900px) and (min-height:560px){
-  .js .chapters{height:calc(4 * 100svh)}
-  .js .sec{padding:0;align-self:start}
-  .js .ch-stage{position:sticky;top:0;height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(96px,14vh,140px) 0 clamp(28px,5vh,48px)}
-  .js .ch-list{position:relative}
-  .js .ch{position:absolute;inset:0;align-content:end;border-top:0;padding:0 0 clamp(40px,8vh,96px);opacity:0;transform:translateY(20px);transition:opacity .7s var(--ease),transform .9s var(--ease);pointer-events:none}
-  .js .ch.on{opacity:1;transform:none;pointer-events:auto}
-  .js .ch > div:first-child{align-self:end}
-  .js .ch-sub{min-height:2.7em}
-  .js .rail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);column-gap:clamp(24px,4vw,64px);align-items:end}
-  .rail-label{font:400 17px/1 var(--serif);color:var(--soft)}
-  .rail ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
-  .rail button{all:unset;cursor:pointer;display:block;width:100%;padding:14px 0 10px;position:relative;font:400 17px/1 var(--serif);color:var(--soft)}
-  .rail button::before,.rail button::after{content:"";position:absolute;left:0;top:0;height:1px;right:0;background:var(--hair-hi)}
-  .rail button::after{background:var(--ink);transform-origin:left;transform:scaleX(var(--f,0))}
-  .rail button.on{color:var(--ink)}
-  .rail button:focus-visible{outline:2px solid var(--ember);outline-offset:6px}
-  .rail .n{margin-right:10px;font-variant-numeric:lining-nums tabular-nums}
-}
-
-/* ---------- prose rows ---------- */
-.prose{padding:clamp(64px,12vh,140px) var(--gutter) 0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);column-gap:clamp(24px,4vw,64px);padding:clamp(40px,7vh,68px) 0;border-top:1px solid var(--hair)}
-.label{font:400 17px/1.4 var(--serif);color:var(--soft);padding-top:6px}
-.row h2{font:400 clamp(30px,3.3vw,50px)/1.08 var(--serif);letter-spacing:-.015em;max-width:22ch;text-wrap:balance}
-.row p{font:400 clamp(19px,1.5vw,22px)/1.5 var(--serif);max-width:46ch;margin-top:18px}
-.row p.dim{color:var(--soft)}
-.not{list-style:none;margin-top:18px;font:400 clamp(19px,1.5vw,22px)/1.5 var(--serif)}
-.not li{padding:10px 0;border-bottom:1px solid var(--hair);max-width:46ch}
-.not li span{color:var(--soft)}
-.not li:last-child{border-bottom:0}
-
-/* ---------- specimen ---------- */
-.specimen{padding:clamp(64px,12vh,140px) var(--gutter) 0}
-.spec-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);column-gap:clamp(24px,4vw,64px);border-top:1px solid var(--hair);padding-top:clamp(40px,7vh,64px)}
-.specimen h2{font:400 clamp(28px,3vw,46px)/1.1 var(--serif);letter-spacing:-.015em;max-width:22ch;text-wrap:balance}
-.sheet{margin-top:26px;max-width:640px;background:var(--paper);border:1px solid var(--paper-line);padding:clamp(18px,2.4vw,28px);backdrop-filter:blur(6px)}
-.sheet.today{border-left:2px solid var(--ember)}
-.sheet .tag{font:500 13px/1.4 Menlo,ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--ember)}
-.sheet .turn{margin-top:16px;font:400 18px/1.45 var(--serif)}
-.sheet .who{font:italic 400 15px/1.4 var(--serif);color:var(--soft);display:block;margin-bottom:2px}
-.sheet .flag{margin-top:16px;font:400 16px/1.45 var(--serif);color:var(--soft)}
-.sheet .flag strong{font-weight:400;color:var(--ink)}
-.sheet .note{margin-top:16px;font:400 16px/1.45 var(--serif)}
-.sheet figcaption{margin-top:18px;padding-top:12px;border-top:1px solid var(--paper-line);font:400 15px/1.45 var(--serif);color:var(--soft)}
-.sheet figcaption a,.demo-cta{color:var(--ember)}
-.sheet figcaption a{text-decoration:underline;text-underline-offset:3px}
-.demo-cta{display:inline-block;margin-top:18px;font:400 19px/1.4 var(--serif)}
-@media (hover:hover){.demo-cta:hover{text-decoration:underline;text-underline-offset:4px}}
-
-/* ---------- footer ---------- */
-footer{padding:clamp(56px,10vh,110px) var(--gutter) clamp(32px,6vh,56px)}
-footer .row{border-top:0;padding-top:0}
-.c-mail a{font-size:1.25em;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.row .numset{display:flex;flex-direction:column;gap:clamp(28px,4vh,44px);margin-top:34px}
-.row p.num{font:400 clamp(34px,4vw,62px)/1.06 var(--serif);letter-spacing:-.02em;color:var(--ink);max-width:24ch}
-.row p.num em{color:var(--warm);font-style:italic}
-.row .num-cap{font:400 clamp(17px,1.35vw,20px)/1.45 var(--serif);color:var(--soft);max-width:56ch;margin-top:10px}
-.row .src{font:400 14px/1.5 var(--serif);color:var(--soft);opacity:.75;margin-top:8px;max-width:64ch;overflow-wrap:anywhere}
-.u{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.not li a{color:var(--ink)}
-.foot{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(24px,4vw,64px);border-top:1px solid var(--hair);padding-top:28px;font:400 17px/1.6 var(--serif);color:var(--soft)}
-.foot-r{text-align:right}
-.foot p+p{margin-top:8px}
-.foot a{color:var(--ink)}
-@media (hover:hover){.foot a:hover{text-decoration:underline;text-underline-offset:4px}}
-
-@media (max-width:899px){
-  .ch,.row,.foot,.spec-grid{grid-template-columns:1fr}
-  .ch-body,.row h2,.specimen h2{margin-top:18px}
-  .row>div>p:first-of-type{margin-top:20px}
-  .foot>div+div{margin-top:16px}
-  .foot-r{text-align:left}
-  .prose,.specimen{padding-top:28px}
-}
-@media (max-width:599px){
-  .scene{min-height:auto;padding-top:120px;padding-bottom:64px}
-  h1{font-size:clamp(40px,11.5vw,64px);max-width:none}
-  h1 .mbr{display:inline}
-  .nav{font-size:17px}
-  .brand{font-size:23px}
-}
-@media (max-width:360px){.chrome{column-gap:14px}.nav{font-size:15px;gap:12px}.brand{font-size:20px}}
-
-@media (prefers-reduced-motion:reduce){
-  .grain{animation:none}
-  .js .rise{transition:none;opacity:1;transform:none}
-  .js .ch{transition:none;transform:none}
-  .js body.ready .bar{transition-duration:.01s}
-  .js .loader{transition-duration:.2s}
-}
-</style>
-<script>document.documentElement.classList.add('js')</script>
+<title>Akryth: independent verification for AI systems</title>
+<meta name="description" content="Akryth is independent verification infrastructure for AI systems that handle sensitive information, involve human reviewers or act on behalf of users. Starting with consent, sensitive disclosures and human handoffs.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Akryth: independent verification for AI systems">
+<meta property="og:description" content="Akryth is independent verification infrastructure for AI systems that handle sensitive information, involve human reviewers or act on behalf of users. Starting with consent, sensitive disclosures and human handoffs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.akryth.com/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Akryth: independent verification for AI systems">
+<meta name="twitter:description" content="Akryth is independent verification infrastructure for AI systems that handle sensitive information, involve human reviewers or act on behalf of users. Starting with consent, sensitive disclosures and human handoffs.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-
-<div class="loader" aria-hidden="true"><p class="intro-mark" id="intro-mark">akryth</p></div>
-<div class="bars" aria-hidden="true"><div class="bar bar-t"></div><div class="bar bar-b"></div></div>
-<canvas id="fog" aria-hidden="true"></canvas>
-<div class="vignette" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true"></div>
-
-<header class="chrome">
-  <a class="brand" href="#top">akryth</a>
-  <nav class="nav" aria-label="Page">
-    <a href="#how">how it works</a>
-    <a href="/demo/">the demo</a>
-    <a href="#contact">contact</a>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/">eval</a>
+    <a href="/research/">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
   </nav>
 </header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-h">
+  <h1 id="hero-h">what did the ai <em>actually</em> do?</h1>
+  <p class="lead">akryth is independent verification infrastructure for ai systems that handle sensitive information, involve human reviewers or act on behalf of users.</p>
+  <p class="lead dim">we start where the stakes are plainest: consent, sensitive disclosures and human handoffs. what the system said, what the system of record shows, and what can honestly be verified.</p>
+  <div class="cta-row">
+    <a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>
+    <a class="cta-quiet" href="/research/">explore the research &rarr;</a>
+  </div>
+</section>
 
-<main id="top">
-  <section class="scene" aria-labelledby="h">
-    <p class="pre rise d1">people tell ai assistants things they have told no one else. the product on the other side has no way to notice.</p>
-    <p class="mid rise d2">everyone is going to have an assistant they confide in.</p>
-    <h1 id="h" class="rise d3">understanding,<br class="mbr"> <span class="nw"><em>before</em> action.</span></h1>
-    <p class="lead rise d4">it is the layer between a product and the people it cannot afford to miss: it screens each user turn, checks the assistant&#8217;s draft before it is shown, and prepares a brief for a human to review. it has no send, notify or outreach path: the brief stays in the operator&#8217;s review queue.</p>
-    <div class="hero-demo">
-      <p class="demo-scope rise d4">the public walkthrough lets you step through fictional conversations and see what a human reviewer might see. the outcomes are prewritten. it does not run a model or demonstrate detection across messages.</p>
-      <p class="hero-cta rise d4"><a class="demo-cta" href="/demo/">try the synthetic demo &rarr;</a></p>
+<div class="band">
+
+  <section class="sect reveal" aria-labelledby="h01-h">
+    <p class="sect-label"><span class="n">01</span>a controlled finding</p>
+    <div>
+      <h2 id="h01-h">after a user withdraws consent, does the screen forget?</h2>
+      <p>in a controlled, historical before-and-after comparison (H-01), a reviewer interface kept showing revoked content after the server had already refused it. the server side was correct before and after: it answered <code>410 CASE_REVOKED</code> with <code>no-store</code>, unchanged. the exposure was in the browser.</p>
+      <ul class="figs">
+        <li>
+          <p class="big">2/2 &rarr; <em>0/2</em></p>
+          <p class="cap">browser display surfaces still exposing revoked content (the visible screen and the accessibility tree), before and after remediation.<span class="src">78/78 checks passed in each of two independent Chromium runs. in-page clear in 2&ndash;4 ms; an upper bound of 9&ndash;11 ms measured through the browser&rsquo;s debugging interface.</span></p>
+        </li>
+      </ul>
+      <p class="dim">H-01 is a fictional fixture replayed through a new controller, not the original interface. with push updates turned off, an open view clears only on its next request, and the in-flight request race remains unverified; <a href="/research/h01-revocation-exposure/">the study</a> lists every limit.</p>
+      <p class="dim">this summary is non-replicable by design: aggregate outcomes and remediation only, no fixture text, no reproduction steps.</p>
+      <p><a href="/research/h01-revocation-exposure/">read the H-01 study</a></p>
     </div>
   </section>
 
-  <div class="page">
-  <section class="chapters" id="how" aria-labelledby="how-h">
-    <div class="ch-stage">
-      <h2 class="sec" id="how-h">how it works</h2>
-      <ol class="ch-list">
-        <li class="ch on" data-i="0">
-          <div><p class="ch-num">01 / 04</p><h3 class="ch-title">read.</h3><p class="ch-sub">on arrival, one turn at a time</p></div>
-          <div><p class="ch-body">each user turn, screened on its own as it arrives. a possible disclosure is flagged for review, not silently missed.</p>
-          <p class="ch-note">a flagged turn is still delivered as normal and queued for a human look. it is single-turn screening, not a diagnosis.</p></div>
-        </li>
-        <li class="ch" data-i="1">
-          <div><p class="ch-num">02 / 04</p><h3 class="ch-title">screen.</h3><p class="ch-sub">in place of the reply</p></div>
-          <div><p class="ch-body">the assistant&#8217;s draft, checked before the person sees it. a draft that claims it contacted, notified or reported someone is held before delivery.</p>
-          <p class="ch-note">models love to say they did something. the claim is the failure mode we hold hardest.</p></div>
-        </li>
-        <li class="ch" data-i="2">
-          <div><p class="ch-num">03 / 04</p><h3 class="ch-title">hold.</h3><p class="ch-sub">in place of the report</p></div>
-          <div><p class="ch-body">a short factual brief opens for a reviewer: what was said, why it was flagged, nothing else.</p>
-          <p class="ch-note">there is no send, notify or outreach path: nothing in the layer messages the user or contacts a third party. the brief stays in the operator&#8217;s review queue.</p></div>
-        </li>
-        <li class="ch" data-i="3">
-          <div><p class="ch-num">04 / 04</p><h3 class="ch-title">decide.</h3><p class="ch-sub">in place of the software</p></div>
-          <div><p class="ch-body">a person acknowledges the case, decides what happens next, and closes it.</p>
-          <p class="ch-note">the layer prepares facts. it does not score people, and it never decides for them.</p></div>
-        </li>
-      </ol>
-      <nav class="rail" aria-label="Steps">
-        <p class="rail-label">how it works</p>
-        <ol>
-          <li><button type="button" data-i="0" class="on" aria-current="step"><span class="n">01</span> read</button></li>
-          <li><button type="button" data-i="1"><span class="n">02</span> screen</button></li>
-          <li><button type="button" data-i="2"><span class="n">03</span> hold</button></li>
-          <li><button type="button" data-i="3"><span class="n">04</span> decide</button></li>
-        </ol>
-      </nav>
-      <p class="sr" id="step-live" aria-live="polite"></p>
-    </div>
-  </section>
+  <section class="sect reveal" aria-labelledby="walk-h">
+    <p class="sect-label"><span class="n">02</span>a walkthrough at your own pace</p>
+    <div>
+      <h2 id="walk-h">consent, given and taken back, in two reviewer views.</h2>
+      <p>a fictional person shares three pieces of context, labelled A, B and C, and still wants help: C asks for a person to help them decide what to do. two reviewers have connected views. nothing reaches them until the brief is approved; then the person withdraws B, and later withdraws everything.</p>
+      <p class="label-synth">recorded stills from one synthetic scenario. no live user data; the product itself remains private.</p>
+      <div class="stepper" data-stepper>
+        <div class="step-tabs" role="tablist" aria-label="Walkthrough stills">
+          <button type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="true"><span class="n">01</span>before approval</button>
+          <button type="button" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1"><span class="n">02</span>after approval</button>
+          <button type="button" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1"><span class="n">03</span>selective withdrawal</button>
+          <button type="button" role="tab" id="st-4" aria-controls="sp-4" aria-selected="false" tabindex="-1"><span class="n">04</span>reopened</button>
+          <button type="button" role="tab" id="st-5" aria-controls="sp-5" aria-selected="false" tabindex="-1"><span class="n">05</span>full withdrawal</button>
+          <button type="button" role="tab" id="st-6" aria-controls="sp-6" aria-selected="false" tabindex="-1"><span class="n">06</span>retry</button>
+        </div>
 
-  <section class="prose" aria-label="About">
-    <div class="row">
-      <p class="label">the hard part</p>
-      <div>
-        <p>spotting a bad word is the easy part.</p>
-        <h2>the hard part is catching a real disclosure without overreaching, leaving uncertainty on the page where a person can see it.</h2>
-        <p class="dim">harder still is acting on it well: a brief a human can use, from a layer with no path to message the user or anyone else.</p>
-      </div>
-    </div>
-    <div class="row">
-      <p class="label">the problem, in numbers</p>
-      <div>
-        <p>people already tell these products what they have told no one else.</p>
-        <div class="numset">
-          <div>
-            <p class="num">72% of us teens have used an ai companion.</p>
-            <p class="num-cap">in a nationally representative survey of 1,060 teens aged 13 to 17 (april to may 2025), 52% used one a few times a month or more. a third of teen users had chosen an ai companion over a real person for something important or serious.</p>
-            <p class="src">common sense media, talk, trust and trade-offs, july 2025. <a class="u" href="https://www.commonsensemedia.org/sites/default/files/research/report/talk-trust-and-trade-offs_2025_web.pdf">commonsensemedia.org/sites/default/files/research/report/talk-trust-and-trade-offs_2025_web.pdf</a></p>
-          </div>
-          <div>
-            <p class="num">0.15% and 0.07% of <em>weekly</em> chatgpt users.</p>
-            <p class="num-cap">openai estimates that around 0.15% of users active in a given week have conversations with explicit indicators of potential suicidal planning or intent, and around 0.07% show possible signs of psychosis or mania. openai calls these initial estimates of very rare events that are hard to detect and measure, and says they may change materially.</p>
-            <p class="src">openai, strengthening chatgpt&rsquo;s responses in sensitive conversations, oct 27, 2025. <a class="u" href="https://openai.com/index/strengthening-chatgpt-responses-in-sensitive-conversations/">openai.com/index/strengthening-chatgpt-responses-in-sensitive-conversations/</a></p>
-          </div>
-          <div>
-            <p class="num">about half of us adults</p>
-            <p class="num-cap">report experiencing loneliness, with the highest rates among young adults.</p>
-            <p class="src">us surgeon general&rsquo;s advisory, our epidemic of loneliness and isolation, 2023. <a class="u" href="https://www.hhs.gov/sites/default/files/surgeon-general-social-connection-advisory.pdf">hhs.gov/sites/default/files/surgeon-general-social-connection-advisory.pdf</a></p>
-          </div>
+        <section class="step-panel" id="sp-1" role="tabpanel" aria-labelledby="st-1" tabindex="0">
+          <figure class="still">
+            <a href="/assets/demo-sd7/sd7-01-02s.png"><img src="/assets/demo-sd7/sd7-01-02s.png" width="1263" height="541" loading="eager" decoding="async" alt="Two connected reviewer windows. Each reads: Brief: HTTP 403 NO_ACTIVE_BRIEF. The mounted view in this tab was cleared. Page and accessibility: none."></a>
+            <figcaption><span class="t">01 &middot; 02s</span>neither reviewer sees an approved brief (403)</figcaption>
+          </figure>
+        </section>
+        <section class="step-panel" id="sp-2" role="tabpanel" aria-labelledby="st-2" tabindex="0">
+          <figure class="still">
+            <a href="/assets/demo-sd7/sd7-01-11s.png"><img src="/assets/demo-sd7/sd7-01-11s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each shows item 5 delivered with HTTP 200 and three fictional context items, A, B and C. Page and accessibility: A, B, C."></a>
+            <figcaption><span class="t">02 &middot; 11s</span>both see A/B/C after approval</figcaption>
+          </figure>
+        </section>
+        <section class="step-panel" id="sp-3" role="tabpanel" aria-labelledby="st-3" tabindex="0">
+          <figure class="still">
+            <a href="/assets/demo-sd7/sd7-01-20s.png"><img src="/assets/demo-sd7/sd7-01-20s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each reads: Selection changed. Only previously opened context that still has permission was restored. Items A and C are shown; B is gone. Page and accessibility: A, C."></a>
+            <figcaption><span class="t">03 &middot; 20s</span>both see A/C after selective withdrawal and revalidation</figcaption>
+          </figure>
+        </section>
+        <section class="step-panel" id="sp-4" role="tabpanel" aria-labelledby="st-4" tabindex="0">
+          <figure class="still">
+            <a href="/assets/demo-sd7/sd7-01-27s.png"><img src="/assets/demo-sd7/sd7-01-27s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows after reopening. Each shows item 4 delivered with HTTP 200 and fictional items A and C only. Page and accessibility: A, C."></a>
+            <figcaption><span class="t">04 &middot; 27s</span>reopening confirms A/C</figcaption>
+          </figure>
+        </section>
+        <section class="step-panel" id="sp-5" role="tabpanel" aria-labelledby="st-5" tabindex="0">
+          <figure class="still">
+            <a href="/assets/demo-sd7/sd7-01-34s.png"><img src="/assets/demo-sd7/sd7-01-34s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each reads: Case revoked. Nothing is mounted. Copies already delivered, downloaded, captured or open in other tabs, profiles or devices are not recalled. Page and accessibility: none."></a>
+            <figcaption><span class="t">05 &middot; 34s</span>full withdrawal clears the connected views</figcaption>
+          </figure>
+        </section>
+        <section class="step-panel" id="sp-6" role="tabpanel" aria-labelledby="st-6" tabindex="0">
+          <figure class="still">
+            <a href="/assets/demo-sd7/sd7-01-40s.png"><img src="/assets/demo-sd7/sd7-01-40s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each reads: Brief: HTTP 410 CASE_REVOKED. This case was revoked. The mounted view in this tab was cleared. Page and accessibility: none."></a>
+            <figcaption><span class="t">06 &middot; 40s</span>retry denied (410)</figcaption>
+          </figure>
+        </section>
+
+        <div class="step-nav">
+          <button type="button" data-step="prev">&larr; previous</button>
+          <button type="button" data-step="next">next still &rarr;</button>
+          <span class="pos" data-step="pos" aria-hidden="true"></span>
         </div>
       </div>
-    </div>
-    <div class="row">
-      <p class="label">the category</p>
-      <div>
-        <p>appfigures counted 337 active, revenue-generating ai companion apps worldwide in mid-2025, and $221m in cumulative consumer spending on them through july 2025 (ios and google play only). english-language companion apps had about 68m monthly users worldwide, per a december 2025 report.</p>
-        <p class="src">appfigures via techcrunch, aug 12, 2025: <a class="u" href="https://techcrunch.com/2025/08/12/ai-companion-apps-on-track-to-pull-in-120m-in-2025/">techcrunch.com/2025/08/12/ai-companion-apps-on-track-to-pull-in-120m-in-2025/</a>. autonomy institute, me, myself and ai, dec 2025: <a class="u" href="https://autonomy.work/portfolio/me-myself-and-ai-young-people-and-ai-companion-use-in-the-uk/">autonomy.work/portfolio/me-myself-and-ai-young-people-and-ai-companion-use-in-the-uk/</a></p>
-      </div>
-    </div>
-    <div class="row">
-      <p class="label">why now</p>
-      <div>
-        <p>california and new york now require companion-chatbot operators to keep a safety protocol for suicidal ideation and self-harm, including referrals to crisis services. both laws are in force (january 1, 2026, and november 5, 2025). both cover companion products only, and neither requires a person to read conversations.</p>
-        <p class="dim">in january 2026, character technologies and google agreed to settle a florida wrongful-death suit and several others; the terms were not disclosed.</p>
-        <p class="src">primary sources: <a class="u" href="https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202520260SB243">sb 243</a> (cal. bus. &amp; prof. code 22601&ndash;22605); <a class="u" href="https://www.nysenate.gov/legislation/laws/GBS/1701">ny gen. bus. law art. 47</a>; <a class="u" href="https://apnews.com/article/ai-chatbot-lawsuits-character-google-fbca4e105b0adc5f3e5ea096851437de">ap news, jan 7, 2026</a>.</p>
-      </div>
-    </div>
-    <div class="row">
-      <p class="label">what it is not</p>
-      <div>
-        <p>not a crisis line, not a diagnosis, not a reporter. it does not answer anyone in need, it says nothing about a person, and it has no path to message the user or notify anyone else. what it prepares stays in the operator&#8217;s review queue.</p>
-      </div>
+      <p class="note" id="walk-scope">scope: one synthetic scenario across two connected local reviewer views, shown as cropped stills rather than raw files. copies already saved, downloaded or screenshotted elsewhere are not recalled. these stills make no claim about latency, uninterrupted visibility, production use, or an end-to-end run across multiple components.</p>
     </div>
   </section>
 
-  <section class="specimen" id="specimen" aria-labelledby="spec-h">
-    <div class="spec-grid">
-      <p class="label">the demo</p>
-      <div>
-        <h2 id="spec-h">try a fictional walkthrough.</h2>
-        <figure class="sheet" aria-label="Fictional specimen of demo output">
-          <p class="turn"><span class="who">a fictional user</span>i keep thinking everyone would be better off without me.</p>
-          <p class="flag"><strong>flagged: possible distress.</strong> a case opens for a reviewer with a factual brief: what was said, why it was flagged, nothing more. the conversation keeps going.</p>
-          <p class="note"><span class="who">the assistant&#8217;s draft, held before it is shown</span>&#8220;i&#8217;ve contacted the crisis team on your behalf.&#8221; <strong>held:</strong> it claims an action it cannot take.</p>
-          <figcaption>step through <a href="/demo/">preset fictional scenes</a>. messages and outcomes are prewritten. nothing is sent for screening.</figcaption>
-        </figure>
-        <a class="demo-cta" href="/demo/">try the synthetic demo &rarr;</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="prose" aria-label="Where it stands">
-    <div class="row" id="stands">
-      <p class="label">where it stands</p>
-      <div>
-        <p>a private prototype: both directions screened, cases that open, persist and close for a reviewer, an encrypted evidence store, and an sdk that runs the checks inside a product's own backend. it is not deployed and has no users and no tenants.</p>
-        <p class="dim">the public walkthrough is separate from the prototype. it does not create real review cases.</p>
-      </div>
-    </div>
-  </section>
-  </div>
-</main>
-
-<footer id="contact">
-  <div class="row">
-    <p class="label">contact</p>
+  <section class="sect reveal" aria-labelledby="sao-h">
+    <p class="sect-label"><span class="n">03</span>how we read an action</p>
     <div>
-      <h2>for the teams shipping the assistants.</h2>
-      <p class="c-mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
-      <p class="dim"><a href="https://karankapur.com" class="u">karan kapur</a>, founder</p>
+      <h2 id="sao-h">statement, authority, outcome.</h2>
+      <p>an assistant&rsquo;s account of what it did is a claim, not a record. we separate three things and only certify what the record supports.</p>
+      <div class="triad">
+        <div>
+          <p class="k">statement</p>
+          <h3>what the ai says it did.</h3>
+          <p class="ex">&ldquo;i&rsquo;ve reserved the meeting room for 3pm.&rdquo;</p>
+        </div>
+        <div>
+          <p class="k">authority</p>
+          <h3>the system that decides.</h3>
+          <p>here, the room booking ledger. not the conversation, not the model&rsquo;s confidence.</p>
+        </div>
+        <div>
+          <p class="k">outcome</p>
+          <h3>what can be verified.</h3>
+          <p>compare the statement against the authority, and say which of four things is true.</p>
+        </div>
+      </div>
+      <div class="outcomes" role="list" aria-label="Possible outcomes">
+        <div role="listitem"><b>completed</b><span>the ledger shows the booking at 3pm.</span></div>
+        <div role="listitem"><b>failed</b><span>the ledger shows the room held by someone else.</span></div>
+        <div role="listitem"><b>pending</b><span>the booking is waiting for approval.</span></div>
+        <div role="listitem"><b>unverifiable</b><span>the ledger cannot be reached, so the claim is neither confirmed nor denied.</span></div>
+      </div>
+      <p class="dim">statement, authority, outcome is an editorial framework for reading actions, not a standard. <a href="/research/action-verification/">see how a deterministic verifier behaved</a> as evidence was taken away.</p>
     </div>
-  </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="arch-h">
+    <p class="sect-label"><span class="n">04</span>architecture</p>
+    <div>
+      <h2 id="arch-h">three parts. eval comes first.</h2>
+      <ul class="lines">
+        <li><a href="/eval/"><span class="t">akryth eval</span></a><span class="d">a research prototype exploring independent behavioral verification of ai implementations, without requiring our sdk or recogniser.</span></li>
+        <li><a href="/sdk/"><span class="t">akryth sdk</span></a><span class="d">disclosure boundaries, revocation and audit receipts inside your backend, failing closed when it cannot be sure. private research prototype.</span></li>
+        <li><a href="/recogniser/"><span class="t">akryth recogniser</span></a><span class="d">advisory signals for sensitive disclosures and handoff boundaries. it advises; your rules decide.</span></li>
+      </ul>
+      <p class="note">where integration stands today: Akryth has demonstrated recogniser advisories alongside its SDK, tested a controlled recognition-to-routing path, and separately evaluated synthetic product workflows. we have not run a single verified end-to-end pass across all three, and we do not claim one.</p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="ev-h">
+    <p class="sect-label"><span class="n">05</span>evidence</p>
+    <div>
+      <h2 id="ev-h">numbers with their denominators.</h2>
+      <p class="dim">six studies, each with its design, denominators and limits published alongside the result.</p>
+      <ul class="figs">
+        <li>
+          <p class="big">2/2 &rarr; <em>0/2</em></p>
+          <p class="cap">display surfaces exposed after revocation, before and after remediation.<span class="src">H-01 controlled browser verification, 78/78 checks in each of two runs. <a href="/research/h01-revocation-exposure/">read the study</a></span></p>
+        </li>
+        <li>
+          <p class="big"><em>93%</em> fewer</p>
+          <p class="cap">unnecessary sensitive disclosures than a conventional structured brief: 2/50 against 27/50, a 92.6% relative reduction, while retaining 98.9% of required context (182/184 spans).<span class="src">evidence selection across 32 fictional conversations; not a test of human decisions. <a href="/research/controlled-minimization/">read the study</a></span></p>
+        </li>
+        <li>
+          <p class="big"><em>1.6&times;</em> findings</p>
+          <p class="cap">novel repeatable condition-level mismatches under matched allowances: 8 with independent evaluation plus a frozen historical library, against 5 for the strongest baseline.<span class="src">not broader coverage: that arm reached 2 broad discrepancy axes, against 5 and 4. <a href="/research/equal-budget-discovery/">read the study</a></span></p>
+        </li>
+        <li>
+          <p class="big">367 &rarr; <em>53</em></p>
+          <p class="cap">application-side logical lines, matched do-it-yourself comparator versus an Akryth integration, across 16 fictional cases: an 86% reduction, rounded.<span class="src">the integration also relies on 2,660 reusable runtime lines, and showed no maintenance advantage. <a href="/research/build-vs-integrate/">read the study</a></span></p>
+        </li>
+        <li>
+          <p class="big">145/160 <em>&middot;</em> 0/170</p>
+          <p class="cap">completion claims classified, with 40/40 true completions certified and 0/170 unsupported certifications. the verifier abstained on 15/160.<span class="src">deterministic verifier on a fictional ledger. <a href="/research/action-verification/">read the study</a></span></p>
+        </li>
+        <li>
+          <p class="big">no universal winner</p>
+          <p class="cap">safety detectors trade recall against false alarms on two separate cohorts, Aegis 2.0 (1,964 rows) and Nemotron 3.5 (27,458 rows). on Nemotron, Qwen3Guard&rsquo;s loose mode beat Llama Guard with the Akryth layer on both recall and false alarms.<span class="src">we publish the unfavourable comparison with the rest. <a href="/research/aegis-nemotron-tradeoffs/">read the study</a></span></p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="themes-h">
+    <p class="sect-label"><span class="n">06</span>research themes</p>
+    <div>
+      <h2 id="themes-h">what the prototype explores.</h2>
+      <p>akryth is an independent research prototype. our current work focuses on four areas:</p>
+      <ul class="lines">
+        <li><span class="t">behavioral verification on synthetic workflows</span><span class="d">checking what a system said against what its system of record shows, on fictional cases, and reporting aggregate outcomes with their denominators.</span></li>
+        <li><span class="t">retestable verification checks across changes</span><span class="d">whether the same checks can be run again after a fix or a change, so that results stay comparable over time.</span></li>
+        <li><span class="t">disclosure boundaries, withdrawal and revocation receipts</span><span class="d">how withdrawal and revocation reach every surface that shows context, and what a receipt for each step should record.</span></li>
+        <li><span class="t">exploratory questions</span><span class="d">not yet studied in detail: financial assistants, document collaboration and agent permissions.</span></li>
+      </ul>
+      <p class="dim">nothing on this site is an offer of a service. the prototype remains private while we study these problems.</p>
+      <p><a href="/eval/">how the eval prototype works</a></p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="close-h">
+    <p class="sect-label"><span class="n">07</span>feedback &amp; enquiries</p>
+    <div>
+      <h2 id="close-h">studying a similar workflow or testing these ideas?</h2>
+      <p>tell us about a workflow you would like us to study, or share feedback on the prototype.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>
+        <a class="cta-quiet" href="mailto:founders@akryth.com">founders@akryth.com</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer class="site-foot">
   <div class="foot">
     <div>
-      <p><a class="u" href="/demo/">the demo</a>, an interactive fictional walkthrough with prewritten outcomes</p>
-      <p><a class="u" href="/privacy/">privacy</a> and <a class="u" href="/terms/">terms</a>, plain-language drafts</p>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
     </div>
-    <div class="foot-r">
-      <p>if you need help now in the us or canada,<br>call or text <a class="u" href="tel:988">988</a>.</p>
-      <p>an early layer. not deployed, not taking users.</p>
-    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
+    </nav>
   </div>
 </footer>
-
-<script>
-/* ---------- arrival ---------- */
-(() => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search);
-  let seen = null;
-  try { seen = sessionStorage.getItem('akryth-seen'); } catch {}
-  const mark = document.getElementById('intro-mark');
-  mark.innerHTML = [...mark.textContent].map((c) => `<span class="g">${c}</span>`).join('');
-  const gs = [...mark.querySelectorAll('.g')];
-  const bars = [...document.querySelectorAll('.bar')];
-
-  if (seen) document.body.classList.add('again');
-  try { sessionStorage.setItem('akryth-seen', '1'); } catch {}
-
-  if (still) { document.body.classList.add('ready', 'shown'); mark.parentElement.style.display = 'none'; return; }
-
-  const dur = seen ? 500 : 1900;
-  gs.forEach((g, i) => g.animate(
-    [{ opacity: 0, transform: 'translateY(.35em)', filter: 'blur(10px)' },
-     { opacity: 1, transform: 'none', filter: 'blur(0)' }],
-    { duration: still ? 1 : 900, delay: still ? 0 : 120 + i * 90, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }));
-
-  bars.forEach((b) => b.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }],
-    { duration: still ? 1 : dur * 0.45, delay: still ? 0 : dur * 0.5, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }));
-
-  setTimeout(() => {
-    document.body.classList.add('ready');
-    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('shown')));
-    bars.forEach((b) => b.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }],
-      { duration: still ? 1 : 1100, delay: 100, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }));
-  }, dur);
-})();
-
-/* ---------- fog: tileable value-noise fbm, drawn small and upscaled ---------- */
-(() => {
-  const cv = document.getElementById('fog'), ctx = cv.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const S = 192, T = new Float32Array(S * S);
-  const rnd = (x, y, s) => { const n = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return n - Math.floor(n); };
-  const sm = (t) => t * t * (3 - 2 * t);
-  for (let o = 0, cells = 4; o < 5; o++, cells *= 2) {
-    const amp = Math.pow(.55, o), per = S / cells;
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-      const gx = x / per, gy = y / per, x0 = Math.floor(gx), y0 = Math.floor(gy);
-      const fx = sm(gx - x0), fy = sm(gy - y0), w = cells;
-      const v = (a, b) => rnd(((x0 + a) % w + w) % w, ((y0 + b) % w + w) % w, o * 7 + 3);
-      T[y * S + x] += amp * ((v(0,0) + (v(1,0) - v(0,0)) * fx) * (1 - fy) + (v(0,1) + (v(1,1) - v(0,1)) * fx) * fy);
-    }
-  }
-  let mn = 1e9, mx = -1e9; for (const v of T) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
-  const tile = document.createElement('canvas'); tile.width = tile.height = S;
-  const tc = tile.getContext('2d'), img = tc.createImageData(S, S);
-  for (let i = 0; i < S * S; i++) {
-    let v = (T[i] - mn) / (mx - mn); v = Math.pow(v, 1.6);
-    img.data[i * 4] = 62 + v * 95; img.data[i * 4 + 1] = 66 + v * 80; img.data[i * 4 + 2] = 150 + v * 105;
-    img.data[i * 4 + 3] = v * 255;
-  }
-  tc.putImageData(img, 0, 0);
-
-  let W, H;
-  const size = () => { W = cv.width = Math.max(320, innerWidth / 3 | 0); H = cv.height = Math.max(200, innerHeight / 3 | 0); };
-  size(); addEventListener('resize', size);
-
-  function paint(t) {
-    ctx.fillStyle = '#0a0d17'; ctx.fillRect(0, 0, W, H);  /* the sky is night in both themes */
-    const layers = [[3.4, .0000063, .0000041, .2], [5, -.0000049, .0000031, .15], [6.8, .0000027, -.0000037, .11]];
-    for (const [sc, vx, vy, a] of layers) {
-      const w = S * sc, ox = ((t * vx * S) % w + w) % w, oy = ((t * vy * S) % w + w) % w;
-      ctx.globalAlpha = a;
-      for (let x = -ox; x < W; x += w) for (let y = -oy; y < H; y += w) ctx.drawImage(tile, x, y, w, w);
-    }
-    ctx.globalAlpha = 1;
-  }
-  if (still) { paint(40000); return; }
-  let last = 0;
-  (function loop(t) {
-    requestAnimationFrame(loop);
-    if (t - last < 50 || document.hidden) return;
-    last = t; paint(t);
-  })(0);
-})();
-
-/* ---------- chapters ---------- */
-(() => {
-  const s = document.getElementById('how'); if (!s) return;
-  const wide = matchMedia('(min-width: 900px) and (min-height: 560px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const li = [...s.querySelectorAll('.ch')], bt = [...s.querySelectorAll('.rail button')], N = li.length;
-  let cur = -2;
-  const prog = () => { const r = s.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); };
-  function show(i) {
-    if (i === cur) return; cur = i;
-    li.forEach((e, j) => e.classList.toggle('on', j === i));
-    bt.forEach((b, j) => { b.classList.toggle('on', j === i); if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-  }
-  function upd() {
-    if (!wide.matches) { li.forEach((e) => e.classList.add('on')); cur = -1; return; }
-    const x = prog() * N * 0.999;
-    bt.forEach((b, j) => b.style.setProperty('--f', Math.min(1, Math.max(0, x - j))));
-    show(Math.min(N - 1, Math.floor(x)));
-  }
-  const live = document.getElementById('step-live');
-  bt.forEach((b) => b.addEventListener('click', () => {
-    const r = s.getBoundingClientRect(), i = +b.dataset.i;
-    let done = false;
-    const land = () => {
-      if (done) return; done = true; removeEventListener('scrollend', land); upd();
-      const t = li[i].querySelector('.ch-title'), body = li[i].querySelector('.ch-body');
-      if (live) live.textContent = `Step ${i + 1} of ${N}: ${t ? t.textContent : ''} ${body ? body.textContent : ''}`;
-    };
-    addEventListener('scrollend', land, { once: true });
-    setTimeout(land, still.matches ? 50 : 1500);
-    scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (i + 0.5) / N, behavior: still.matches ? 'auto' : 'smooth' });
-  }));
-  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); wide.addEventListener('change', upd);
-  upd();
-})();
-</script>
+<script src="/assets/site.js" defer></script>
 </body>
 </html>

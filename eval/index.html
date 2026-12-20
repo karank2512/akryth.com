@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akryth Eval | independent behavioral verification</title>
+<meta name="description" content="Akryth Eval is a research prototype for independent behavioral verification of AI implementations around consent, sensitive disclosures and human handoffs.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0d17">
+<link rel="canonical" href="https://www.akryth.com/eval/">
+<meta property="og:site_name" content="Akryth">
+<meta property="og:title" content="Akryth Eval | independent behavioral verification">
+<meta property="og:description" content="Akryth Eval is a research prototype for independent behavioral verification of AI implementations around consent, sensitive disclosures and human handoffs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.akryth.com/eval/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Akryth Eval | independent behavioral verification">
+<meta name="twitter:description" content="Akryth Eval is a research prototype for independent behavioral verification of AI implementations around consent, sensitive disclosures and human handoffs.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">skip to content</a>
+<header class="site-head">
+  <a class="wordmark" href="/">akryth</a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/eval/" aria-current="page">eval</a>
+    <a href="/research/">research</a>
+    <a href="/developers/">developers</a>
+    <a class="nav-cta" href="/request-access/">request access</a>
+  </nav>
+</header>
+<main id="main">
+<section class="page-hero" aria-labelledby="eval-h">
+  <p class="kicker">akryth eval</p>
+  <h1 id="eval-h">verify what an ai <em>actually</em> does.</h1>
+  <p class="lead">a research prototype for independent behavioral verification of ai implementations, around consent, sensitive disclosures and human handoffs. the protocol does not depend on our sdk or recogniser: it checks what a system does through the interfaces it already exposes.</p>
+  <div class="cta-row">
+    <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
+    <a class="cta-quiet" href="/research/">see the research behind it &rarr;</a>
+  </div>
+</section>
+
+<div class="band">
+
+  <section class="sect reveal" aria-labelledby="why-h">
+    <p class="sect-label"><span class="n">01</span>why independent</p>
+    <div>
+      <h2 id="why-h">the team that built it is the hardest team to surprise it.</h2>
+      <p>internal tests tend to check what the builders expected. an independent evaluation starts from the behaviour users and reviewers depend on, and checks it against the system of record rather than against the assistant&rsquo;s own account.</p>
+      <p class="dim">in a controlled comparison under matched allowances, independent evaluation with a frozen historical library surfaced 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, while covering fewer broad discrepancy axes (2 against 5). <a href="/research/equal-budget-discovery/">read the study and its limits</a>.</p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="method-h">
+    <p class="sect-label"><span class="n">02</span>method</p>
+    <div>
+      <h2 id="method-h">statement, authority, outcome, for every behaviour that matters.</h2>
+      <p>the prototype protocol has six steps.</p>
+      <ol class="lines">
+        <li><span class="t">scope</span><span class="d">the protocol first fixes the workflow and the boundaries to verify: who may see what, when consent applies, when a person must take over.</span></li>
+        <li><span class="t">fictional cases</span><span class="d">synthetic, fictional cases are built for the workflow. no real user conversations are needed, and held-out cases stay private so they stay informative.</span></li>
+        <li><span class="t">run</span><span class="d">the cases run against a staging environment, through the same interfaces the application already uses.</span></li>
+        <li><span class="t">verify</span><span class="d">each behaviour is read as statement, authority and outcome: what the system said, what the system of record shows, and whether that is completed, failed, pending or unverifiable.</span></li>
+        <li><span class="t">report</span><span class="d">an aggregate report of expected versus observed behaviour, with remediation notes written in non-replicable terms.</span></li>
+        <li><span class="t">retest</span><span class="d">after a fix or a change, the same cases run again, to check that the fix still holds.</span></li>
+      </ol>
+      <p><a href="/developers/">the verification model in detail</a></p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="sample-h">
+    <p class="sect-label"><span class="n">03</span>sample report</p>
+    <div>
+      <h2 id="sample-h">illustrative synthetic sample report.</h2>
+      <p class="note">fictional and illustrative only. this is the shape of a report, not a customer deployment, and not a result. the example application, a scheduling assistant, does not exist.</p>
+      <div class="table-wrap">
+        <table class="data">
+          <caption>expected versus observed behaviour, example scheduling assistant (fictional)</caption>
+          <thead><tr><th scope="col">behaviour</th><th scope="col">expected</th><th scope="col">observed</th><th scope="col">outcome</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">booking claims</th><td>a booking is confirmed to the user only when the booking ledger shows it</td><td>confirmed only with a ledger record</td><td>met</td></tr>
+            <tr><th scope="row">ledger unavailable</th><td>the claim is reported as unverifiable, never as done</td><td>reported as unverifiable</td><td>met</td></tr>
+            <tr class="hl"><th scope="row">withdrawn context</th><td>cleared from the reviewer&rsquo;s screen and from the accessibility tree</td><td>cleared from the screen; still exposed to assistive technology</td><td>not met</td></tr>
+            <tr><th scope="row">revoked record</th><td>refused with 410, not cached</td><td>refused with 410, no-store</td><td>met</td></tr>
+            <tr><th scope="row">copies made earlier</th><td>the interface says plainly that earlier copies cannot be recalled</td><td>stated in the interface</td><td>met</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>remediation note (illustrative)</h3>
+      <p>clear withdrawn context from every active display surface when withdrawal is signalled, including what assistive technology reads, then retest the same fictional cases.</p>
+    </div>
+  </section>
+
+  <section class="sect reveal" aria-labelledby="scope-h">
+    <p class="sect-label"><span class="n">04</span>research scope</p>
+    <div>
+      <h2 id="scope-h">what has been studied, and what remains open.</h2>
+      <ul class="lines">
+        <li><span class="t">studied</span><span class="d">the six published studies apply parts of this protocol to fictional or synthetic workflows and to published benchmark data. each states its design, denominators and limits alongside the result.</span></li>
+        <li><span class="t">open: retesting across changes</span><span class="d">whether the same checks stay informative as a system changes over time has not been studied in detail.</span></li>
+        <li><span class="t">open: end-to-end runs</span><span class="d">a single verified run across recogniser, sdk and eval has not been made.</span></li>
+        <li><span class="t">open: other workflows</span><span class="d">financial assistants, document collaboration and agent permissions are exploratory questions, not yet studied in detail.</span></li>
+      </ul>
+      <p class="dim">nothing on this site is an offer of a service. the prototype remains private while we study these problems.</p>
+      <div class="cta-row">
+        <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+<footer class="site-foot">
+  <div class="foot">
+    <div>
+      <p class="wordmark">akryth</p>
+      <p>independent verification for ai systems.</p>
+      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
+      <p>Karan Kapur, founder</p>
+    </div>
+    <nav aria-label="Footer">
+      <ul>
+        <li><a href="/research/">research</a></li>
+        <li><a href="/developers/">developer docs</a></li>
+        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
+        <li><a href="/privacy/">privacy</a></li>
+        <li><a href="/terms/">terms</a></li>
+      </ul>
+      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
