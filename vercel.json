@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    { "source": "/demo", "destination": "/request-access/", "permanent": true },
+    { "source": "/demo/", "destination": "/request-access/", "permanent": true },
+    { "source": "/demo/index.html", "destination": "/request-access/", "permanent": true },
+    { "source": "/docs", "destination": "/developers/", "permanent": true },
+    { "source": "/docs/", "destination": "/developers/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
