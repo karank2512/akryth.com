@@ -46,10 +46,12 @@ const slice = (a, b) => {
 };
 
 // The only behavioral changes to app.js since the approved handoff are the two authorized rollout
-// fixes: Escape returns focus to the menu button, and inner routes compact the header on scroll.
+// fixes (Escape returns focus to the menu button, and inner routes compact the header on scroll) and the
+// December 2026 research update: new study copy and order, with home, /sdk/ and /recogniser/ choosing
+// their studies by slug rather than by position.
 test('app.js keeps the approved drawing, reveal, handoff, studies, walkthrough, menu and copy logic byte for byte', () => {
   const between = (a, b) => createHash('sha256').update(slice(a, b)).digest('hex');
-  assert.equal(between('const studies=[', '\n\nconst pages={'), '47b6c64b565d12973faf2c03cf7c2b65d2d191acc20e4ab17926f9c0a3854306', 'studies, rows, intro, devrow');
+  assert.equal(between('const studies=[', '\n\nconst pages={'), '07b8fd29baadc9c3ddc695e984f51c14dd5fdb5c497c378bb4d95888fbb71957', 'studies, rows, intro, devrow (December 2026 research update)');
   assert.equal(between('function walkthroughStep(i){', '\n}\n'), '74cb2c69bc83cde9f75361d2afde03ed23b5ff17545383436546be58938ff0d0', 'walkthroughStep');
   assert.equal(between('function menu(open){', '\nfunction route(){'), 'bc45af38ceda8e084759eb8e510df330be0d5d901d32d72a2c5cbe0d72460e6a', 'menu, with Escape focus return');
   assert.equal(between(" if($('.findings'))", '\n const t=target()'), 'eeb2cf514c60c0d1812193641f04e9e5d83111aca491d4057e1df6b7e329c5c7', 'render steps and Copy address');
@@ -266,18 +268,20 @@ test('request access: an email draft with the agreed subject, a Copy address but
   assert.equal(exists('api'), false);
 });
 
+// Display order on /research/: the large number on each panel, its study, phrases from the panel and the
+// matching figures carried by the full study.
 const STUDIES = [
-  ['93%', 'controlled-minimization', ['2 of 50', 'down from 27', '182 of 184'], ['27/50', '2/50', '182/184']],
-  ['1.6\u00d7', 'equal-budget-discovery', ['eight repeatable mismatches', 'five for the strongest baseline', 'covered fewer broad categories'], ['8 novel repeatable condition-level mismatches against 5', '1.6&times;']],
-  ['86%', 'build-vs-integrate', ['65 exposure checks across 16 fictional cases', '2,660 lines of reusable runtime code', 'no maintenance advantage'], ['367', '53', '2,660', '65/65', '86%']],
-  ['2 to 0', 'h01-revocation-exposure', ['denied new requests in both versions', 'accessibility tree'], ['2/2', '0/2']],
-  ['0/170', 'action-verification', ['all 40 true completions', 'abstained on 15 of 160 completion claims'], ['0/170', '40/40', '15/160']],
-  ['27,458', 'aegis-nemotron-tradeoffs', ['Qwen3Guard in loose mode achieved higher recall and fewer false alarms than Llama Guard with Akryth'], ['27,458', 'Qwen3Guard']],
+  ['93%', 'controlled-minimization', ['2 unnecessary sensitive passages', 'a conventional brief shared 27', '182 of 184'], ['27/50', '2/50', '182/184']],
+  ['2 &rarr; 0', 'h01-revocation-exposure', ['The server blocked new requests', 'accessibility tree', '78 checks'], ['2/2', '0/2', '78/78']],
+  ['1.6\u00d7', 'equal-budget-discovery', ['8 new mismatches', '5 for conventional QA', '4 for independent evaluation alone'], ['1.6&times;', '>8</text>', '>5</text>', '>4</text>']],
+  ['86%', 'build-vs-integrate', ['53 lines of application code', '367 for a matched in-house implementation', 'all 65 exposure checks'], ['367', '53', '2,660', '65/65', '86%']],
+  ['40/40', 'action-verification', ['170 fictional cases', 'zero unsupported confirmations'], ['40/40', '170 fictional cases']],
+  ['39', 'aegis-nemotron-tradeoffs', ['27,458 eligible Nemotron prompt rows', '39 unsafe prompts and 20 safe ones'], ['27,458', '+39', '+20']],
 ];
 
 test('research view: six study panels with their figures, each linking to its full study', () => {
   const html = rendered.research;
-  const panels = [...html.matchAll(/<details><summary><b>([^<]+)<\/b>[\s\S]*?<a class="textlink" href="([^"]+)">Read the study<\/a><\/div><\/details>/g)];
+  const panels = [...html.matchAll(/<details><summary><b>([^<]+)<\/b>[\s\S]*?<a class="textlink" href="([^"]+)">Read the study<span [^>]+>: [^<]+<\/span><\/a><\/div><\/details>/g)];
   assert.equal(panels.length, 6);
   STUDIES.forEach(([n, slug, copy, source], i) => {
     assert.equal(panels[i][1], n, slug);
@@ -289,7 +293,7 @@ test('research view: six study panels with their figures, each linking to its fu
   assert.equal((rendered.home.match(/class="findings"/g) || []).length, 1, 'home lists selected research');
   assert.equal((A.rows().match(/<details>/g) || []).length, 3, 'three selected studies on home');
   assert.ok(A.rows().includes('<div class="datum"><span>Conventional brief</span><i style="width:54%"></i><span>27/50</span></div>'));
-  assert.ok(A.rows().includes('<div class="datum"><span>Akryth</span><i style="width:4%"></i><span>2/50</span></div>'));
+  assert.ok(A.rows().includes('<div class="datum"><span>Akryth selection</span><i style="width:4%"></i><span>2/50</span></div>'));
 });
 
 test('SDK and Recogniser views show the build versus integrate and Aegis and Nemotron panels', () => {

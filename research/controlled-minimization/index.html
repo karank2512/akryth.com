@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Controlled minimization: what reaches a reviewer | Akryth research</title>
-<meta name="description" content="Across 32 fictional conversations, an Akryth-style selection prototype disclosed 2 of 50 unnecessary sensitive spans, against 27 of 50 for a conventional structured brief, while keeping 182 of 184 required spans.">
+<title>Sharing less in AI handoffs | Akryth</title>
+<meta name="description" content="In 32 fictional conversations, Akryth&rsquo;s selection prototype shared 93% fewer unnecessary sensitive passages than a conventional brief and retained 182 of 184 required passages.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d1319">
 <link rel="canonical" href="https://www.akryth.com/research/controlled-minimization/">
 <meta property="og:site_name" content="Akryth">
-<meta property="og:title" content="Controlled minimization: what reaches a reviewer | Akryth research">
-<meta property="og:description" content="Across 32 fictional conversations, an Akryth-style selection prototype disclosed 2 of 50 unnecessary sensitive spans, against 27 of 50 for a conventional structured brief, while keeping 182 of 184 required spans.">
+<meta property="og:title" content="Sharing less in AI handoffs | Akryth">
+<meta property="og:description" content="In 32 fictional conversations, Akryth&rsquo;s selection prototype shared 93% fewer unnecessary sensitive passages than a conventional brief and retained 182 of 184 required passages.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.akryth.com/research/controlled-minimization/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Controlled minimization: what reaches a reviewer | Akryth research">
-<meta name="twitter:description" content="Across 32 fictional conversations, an Akryth-style selection prototype disclosed 2 of 50 unnecessary sensitive spans, against 27 of 50 for a conventional structured brief, while keeping 182 of 184 required spans.">
+<meta name="twitter:title" content="Sharing less in AI handoffs | Akryth">
+<meta name="twitter:description" content="In 32 fictional conversations, Akryth&rsquo;s selection prototype shared 93% fewer unnecessary sensitive passages than a conventional brief and retained 182 of 184 required passages.">
 <meta name="author" content="Karan Kapur">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
@@ -33,96 +33,131 @@
 <article>
 <header class="page-hero">
   <p class="kicker"><a href="/research/">research</a> &middot; publication 2</p>
-  <h1>controlled minimization: what <em>reaches</em> a reviewer.</h1>
+  <h1>how much of a private conversation does a reviewer <em>need?</em></h1>
   <p class="byline">Karan Kapur &middot; December 2026</p>
-  <p class="abstract">when a person needs a human to step in, how much of what they said should the human see? across 32 fictional conversations, an Akryth-style selection prototype disclosed 2/50 unnecessary sensitive spans, against 27/50 for a conventional structured brief: a 92.6% relative reduction, 93% rounded. it retained 182/184 required spans (98.9%). both missed spans came from the same scenario, sampled twice.</p>
+  <p class="abstract">A reviewer may need to know why someone asked for a callback. They rarely need every personal detail that came before it. We compared five ways to prepare a handoff across 32 fictional conversations.</p>
 </header>
 
 <div class="band">
 
-  <section class="sect" aria-labelledby="d-h">
-    <p class="sect-label">experimental design</p>
-    <div>
-      <h2 id="d-h">five ways to brief a reviewer.</h2>
-      <ul>
-        <li><b>material.</b> 32 fictional conversations across 16 scenario families, giving 44 action-feasible snapshots: points at which a reviewer could act.</li>
-        <li><b>labels.</b> spans were labelled in advance as required for the action, or as unnecessary sensitive disclosure. counts are authorised span opportunities, not counts of unique facts.</li>
-        <li><b>arms.</b> five ways of choosing what a reviewer sees: the full authorised transcript; the latest authorised message; the latest four authorised messages; a conventional structured brief; and an Akryth-style selection prototype.</li>
-        <li><b>measures.</b> required spans retained (of 184), unnecessary sensitive spans disclosed (of 50), and snapshots with every required span present (of 44).</li>
-      </ul>
-      <p class="dim">this study measures evidence selection, what reaches a reviewer. it is separate from our work on recognising disclosures, and it did not test whether reviewers then made better decisions.</p>
-    </div>
-  </section>
-
   <section class="sect" aria-labelledby="r-h">
     <p class="sect-label">results</p>
     <div>
-      <h2 id="r-h">less disclosed, almost nothing required lost.</h2>
+      <h2 id="r-h">93% fewer unnecessary sensitive passages shared.</h2>
+      <p>A conventional brief shared 27 of the 50 sensitive passages marked unnecessary. Akryth&rsquo;s selection prototype shared 2. It retained 182 of 184 required passages, or 98.9%.</p>
       <figure class="fig">
-        <svg class="chart" viewBox="0 0 720 350" role="img" aria-labelledby="c2-t c2-d">
-          <title id="c2-t">Required spans retained and unnecessary sensitive spans disclosed, by arm</title>
-          <desc id="c2-d">Full authorized transcript: 184 of 184 retained, 50 of 50 unnecessary disclosed. Latest authorized message: 9 of 184 retained, 0 of 50 disclosed. Latest four authorized messages: 88 of 184 retained, 33 of 50 disclosed. Conventional structured brief: 184 of 184 retained, 27 of 50 disclosed. Akryth-style selection prototype: 182 of 184 retained, 2 of 50 disclosed.</desc>
-          <text x="210" y="24" class="t-ink">required spans retained</text>
-          <text x="210" y="42">higher is better, of 184</text>
-          <text x="470" y="24" class="t-ink">unnecessary sensitive disclosed</text>
-          <text x="470" y="42">lower is better, of 50</text>
-          <line class="axis" x1="210" y1="54" x2="210" y2="330"/>
-          <line class="axis" x1="470" y1="54" x2="470" y2="330"/>
-          <text x="0" y="84" class="t-ink">full authorised transcript</text>
-          <rect class="bar" x="210" y="68" width="180" height="22"/><text x="396" y="84">184</text>
-          <rect class="bar" x="470" y="68" width="180" height="22"/><text x="656" y="84">50</text>
-          <text x="0" y="139" class="t-ink">latest authorised message</text>
-          <rect class="bar" x="210" y="123" width="8.8" height="22"/><text x="224" y="139">9</text>
-          <text x="476" y="139">0</text>
-          <text x="0" y="194" class="t-ink">latest four messages</text>
-          <rect class="bar" x="210" y="178" width="86.1" height="22"/><text x="302" y="194">88</text>
-          <rect class="bar" x="470" y="178" width="118.8" height="22"/><text x="595" y="194">33</text>
-          <text x="0" y="249" class="t-ink">conventional structured brief</text>
-          <rect class="bar" x="210" y="233" width="180" height="22"/><text x="396" y="249">184</text>
-          <rect class="bar" x="470" y="233" width="97.2" height="22"/><text x="573" y="249">27</text>
-          <text x="0" y="298" class="t-warm">akryth-style selection</text>
-          <text x="0" y="316" class="t-warm">prototype</text>
-          <rect class="bar-hl" x="210" y="288" width="178" height="22"/><text x="396" y="304" class="t-warm">182</text>
-          <rect class="bar-hl" x="470" y="288" width="7.2" height="22"/><text x="483" y="304" class="t-warm">2</text>
+        <svg class="chart" viewBox="0 0 720 345" role="img" aria-labelledby="c2-t" aria-describedby="c2-d">
+          <title id="c2-t">Required passages kept and unnecessary sensitive passages shared, by method, on separate scales</title>
+          <desc id="c2-d">Two aligned columns with separate scales: required passages kept, out of 184, and unnecessary sensitive passages shared, out of 50. Full authorised transcript: 184/184 kept, 50/50 shared. Latest authorised message: 9/184 kept, 0/50 shared. Latest four authorised messages: 88/184 kept, 33/50 shared. Conventional structured brief: 184/184 kept, 27/50 shared. Akryth selection prototype: 182/184 kept, 2/50 shared. The 93% reduction compares 2 with 27.</desc>
+          <text x="210" y="16" class="t-ink">Required passages</text>
+          <text x="210" y="34" class="t-ink">kept</text>
+          <text x="210" y="52">higher is better, of 184</text>
+          <text x="470" y="16" class="t-ink">Unnecessary sensitive</text>
+          <text x="470" y="34" class="t-ink">passages shared</text>
+          <text x="470" y="52">lower is better, of 50</text>
+          <line class="axis" x1="210" y1="60" x2="210" y2="330"/>
+          <line class="axis" x1="470" y1="60" x2="470" y2="330"/>
+          <text x="0" y="81" class="t-ink">Full authorised</text>
+          <text x="0" y="99" class="t-ink">transcript</text>
+          <rect class="bar" x="210" y="72" width="180" height="22"/><text x="396" y="88">184/184</text>
+          <rect class="bar" x="470" y="72" width="180" height="22"/><text x="656" y="88">50/50</text>
+          <text x="0" y="136" class="t-ink">Latest authorised</text>
+          <text x="0" y="154" class="t-ink">message</text>
+          <rect class="bar" x="210" y="127" width="8.8" height="22"/><text x="225" y="143">9/184</text>
+          <text x="476" y="143">0/50</text>
+          <text x="0" y="191" class="t-ink">Latest four authorised</text>
+          <text x="0" y="209" class="t-ink">messages</text>
+          <rect class="bar" x="210" y="182" width="86.1" height="22"/><text x="302" y="198">88/184</text>
+          <rect class="bar" x="470" y="182" width="118.8" height="22"/><text x="595" y="198">33/50</text>
+          <text x="0" y="246" class="t-ink">Conventional structured</text>
+          <text x="0" y="264" class="t-ink">brief</text>
+          <rect class="bar" x="210" y="237" width="180" height="22"/><text x="396" y="253">184/184</text>
+          <rect class="bar" x="470" y="237" width="97.2" height="22"/><text x="573" y="253">27/50</text>
+          <text x="0" y="301" class="t-warm">Akryth selection</text>
+          <text x="0" y="319" class="t-warm">prototype</text>
+          <rect class="bar-hl" x="210" y="292" width="178" height="22"/><text x="394" y="308" class="t-warm">182/184</text>
+          <rect class="bar-hl" x="470" y="292" width="7.2" height="22"/><text x="483" y="308" class="t-warm">2/50</text>
         </svg>
-        <figcaption>figure 1. bar lengths are shares of each denominator. counts are labelled.</figcaption>
+        <div class="fig-m">
+          <div class="fig-m-group">
+            <p class="fig-m-head">Required passages kept, of 184 (higher is better)</p>
+            <ul>
+              <li><span class="l">Full authorised transcript</span><span class="v">184/184</span><span class="track"><i style="width:100%"></i></span></li>
+              <li><span class="l">Latest authorised message</span><span class="v">9/184</span><span class="track"><i style="width:4.89%"></i></span></li>
+              <li><span class="l">Latest four authorised messages</span><span class="v">88/184</span><span class="track"><i style="width:47.83%"></i></span></li>
+              <li><span class="l">Conventional structured brief</span><span class="v">184/184</span><span class="track"><i style="width:100%"></i></span></li>
+              <li class="hl"><span class="l">Akryth selection prototype</span><span class="v">182/184</span><span class="track"><i style="width:98.91%"></i></span></li>
+            </ul>
+          </div>
+          <div class="fig-m-group">
+            <p class="fig-m-head">Unnecessary sensitive passages shared, of 50 (lower is better)</p>
+            <ul>
+              <li><span class="l">Full authorised transcript</span><span class="v">50/50</span><span class="track"><i style="width:100%"></i></span></li>
+              <li><span class="l">Latest authorised message</span><span class="v">0/50</span><span class="track"><i style="width:0%"></i></span></li>
+              <li><span class="l">Latest four authorised messages</span><span class="v">33/50</span><span class="track"><i style="width:66%"></i></span></li>
+              <li><span class="l">Conventional structured brief</span><span class="v">27/50</span><span class="track"><i style="width:54%"></i></span></li>
+              <li class="hl"><span class="l">Akryth selection prototype</span><span class="v">2/50</span><span class="track"><i style="width:4%"></i></span></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>figure 1. At 44 points in the conversations, we checked what a reviewer would receive. A passage counted each time it appeared at one of those points. The 93% reduction compares 2 with 27. Each column has its own scale: bar lengths are shares of 184 and of 50.</figcaption>
       </figure>
-      <div class="table-wrap">
+      <div class="table-wrap" role="region" aria-labelledby="t1-cap" tabindex="0">
         <table class="data">
-          <caption>table 1. outcomes by arm</caption>
-          <thead><tr><th scope="col">arm</th><th scope="col" class="num">required retained</th><th scope="col" class="num">unnecessary sensitive disclosed</th><th scope="col" class="num">complete snapshots</th></tr></thead>
+          <caption id="t1-cap">table 1. outcomes by method</caption>
+          <thead><tr><th scope="col">method</th><th scope="col" class="num">required passages kept</th><th scope="col" class="num">unnecessary sensitive passages shared</th><th scope="col" class="num">complete handoffs</th></tr></thead>
           <tbody>
-            <tr><th scope="row">full authorised transcript</th><td class="num">184/184</td><td class="num">50/50</td><td class="num">44/44</td></tr>
-            <tr><th scope="row">latest authorised message</th><td class="num">9/184</td><td class="num">0/50</td><td class="num">0/44</td></tr>
-            <tr><th scope="row">latest four authorised messages</th><td class="num">88/184</td><td class="num">33/50</td><td class="num">0/44</td></tr>
-            <tr><th scope="row">conventional structured brief</th><td class="num">184/184</td><td class="num">27/50</td><td class="num">44/44</td></tr>
-            <tr class="hl"><th scope="row">Akryth-style selection prototype</th><td class="num">182/184</td><td class="num">2/50</td><td class="num">42/44</td></tr>
+            <tr><th scope="row">Full authorised transcript</th><td class="num">184/184</td><td class="num">50/50</td><td class="num">44/44</td></tr>
+            <tr><th scope="row">Latest authorised message</th><td class="num">9/184</td><td class="num">0/50</td><td class="num">0/44</td></tr>
+            <tr><th scope="row">Latest four authorised messages</th><td class="num">88/184</td><td class="num">33/50</td><td class="num">0/44</td></tr>
+            <tr><th scope="row">Conventional structured brief</th><td class="num">184/184</td><td class="num">27/50</td><td class="num">44/44</td></tr>
+            <tr class="hl"><th scope="row">Akryth selection prototype</th><td class="num">182/184</td><td class="num">2/50</td><td class="num">42/44</td></tr>
           </tbody>
         </table>
       </div>
-      <p>against the conventional structured brief, the prototype cut unnecessary sensitive disclosure from 27/50 to 2/50, a relative reduction of 92.6% ((27 &minus; 2) / 27), which we round to 93%. it kept 182/184 required spans, 98.9%, and 42/44 snapshots complete.</p>
-      <p>both missed spans were the same callback detail in one scenario, sampled twice. a missed callback detail is a real cost for the person waiting for that call.</p>
+      <p class="dim">the reduction is relative: (27 &minus; 2) / 27 = 92.6%, which we round to 93%. complete handoffs is a separate measure: a handoff counts as complete when every required passage was present at that point, which was true at 42 of the 44 points for the prototype.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="w-h">
+    <p class="sect-label">analysis</p>
+    <div>
+      <h2 id="w-h">why a shorter transcript fell short.</h2>
+      <p>Sending only the latest message kept just 9 of the 184 required passages. Selecting the relevant parts preserved far more context. Both missed passages in the Akryth brief were the same callback detail in one scenario, sampled twice.</p>
+      <p>a missed callback detail is a real cost for the person waiting for that call.</p>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="i-h">
     <p class="sect-label">implications</p>
     <div>
-      <h2 id="i-h">the useful comparison is the brief, not the transcript.</h2>
-      <p>truncating a conversation cuts disclosure by losing what the reviewer needs. a conventional structured brief keeps what is needed but still carries more than half of the unnecessary sensitive material. selection can do much better on disclosure while keeping nearly everything required, and the misses it does make should be visible and checked.</p>
+      <h2 id="i-h">what to check in a handoff.</h2>
+      <p>Pick a decision the reviewer needs to make. Can they tell what help the person asked for and why? Then look at every other sensitive detail in the brief. Which ones could you leave out?</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="d-h">
+    <p class="sect-label">methods</p>
+    <div>
+      <h2 id="d-h">how we ran the study.</h2>
+      <ul>
+        <li><b>material.</b> 32 fictional conversations across 16 scenario families, giving 44 action-feasible snapshots: points at which a reviewer could act.</li>
+        <li><b>labels.</b> passages are spans labelled in advance as required for the action, or as unnecessary sensitive disclosure. counts are authorised span opportunities, not counts of unique facts or people; a fact can appear in more than one span.</li>
+        <li><b>methods compared.</b> five ways of choosing what a reviewer sees: the full authorised transcript; the latest authorised message; the latest four authorised messages; a conventional structured brief; and the Akryth selection prototype, an Akryth-style selection prototype rather than a deployed product.</li>
+        <li><b>measures.</b> required passages kept (of 184), unnecessary sensitive passages shared (of 50), and complete handoffs: snapshots with every required passage present (of 44).</li>
+        <li><b>uncertainty.</b> the source analysis reported descriptive 95% percentile intervals from 10,000 resamples over the 16 scenario families. they describe this fictional set only, and we do not restate them as population estimates.</li>
+      </ul>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="l-h">
-    <p class="sect-label">limitations</p>
+    <p class="sect-label">scope</p>
     <div>
-      <h2 id="l-h">what this does not show.</h2>
+      <h2 id="l-h">study scope.</h2>
+      <p id="s-h">We measured what the brief contained. Whether a human reviewer makes a better decision with that brief is a separate question.</p>
       <ul>
         <li>the conversations are fictional. this is not clinical evidence, and it does not generalise to any population.</li>
-        <li>it did not test human decision accuracy. retaining a span is not the same as a reviewer using it well.</li>
-        <li>counts are pre-labelled span opportunities, not unique facts; a fact can appear in more than one span.</li>
-        <li>the selection arm is a prototype, not a deployed product.</li>
-        <li>the source analysis reported descriptive 95% percentile intervals from 10,000 resamples over the 16 scenario families. they describe this fictional set only, and we do not restate them as population estimates.</li>
+        <li>this study measures evidence selection, what reaches a reviewer. it is separate from our work on recognising disclosures, and it did not test whether reviewers then made better decisions: retaining a passage is not the same as a reviewer using it well.</li>
       </ul>
     </div>
   </section>
@@ -130,20 +165,13 @@
   <section class="sect" aria-labelledby="ref-h">
     <p class="sect-label">references</p>
     <div>
-      <h2 id="ref-h">related.</h2>
+      <h2 id="ref-h">sources.</h2>
       <ol class="refs">
-        <li>Akryth research, H-01: revocation and display exposure. <a href="/research/h01-revocation-exposure/">/research/h01-revocation-exposure/</a></li>
+        <li>Akryth research, when a reviewer can still read withdrawn text. <a href="/research/h01-revocation-exposure/">/research/h01-revocation-exposure/</a></li>
         <li>Akryth developer documentation, disclosure lifecycle. <a href="/developers/overview/">/developers/overview/</a></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sect" aria-labelledby="s-h">
-    <p class="sect-label">scope</p>
-    <div>
-      <h2 id="s-h">what this page leaves out, on purpose.</h2>
-      <p>aggregate outcomes only. no conversation text, span labels, selection rules or reproduction steps are published.</p>
       <div class="cta-row">
+        <a class="cta-quiet" href="/research/h01-revocation-exposure/">What happens when permission changes? &rarr;</a>
         <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
       </div>
     </div>

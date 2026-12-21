@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Action verification under evidence availability | Akryth research</title>
-<meta name="description" content="A deterministic verifier classified 145 of 160 fictional completion claims, certified 40 of 40 true completions and made 0 unsupported certifications, then abstained more as evidence was masked.">
+<title>Checking an AI assistant&rsquo;s claim against the evidence | Akryth</title>
+<meta name="description" content="With full evidence, Akryth&rsquo;s verifier confirmed all 40 completed actions and issued zero unsupported confirmations in 170 fictional cases.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d1319">
 <link rel="canonical" href="https://www.akryth.com/research/action-verification/">
 <meta property="og:site_name" content="Akryth">
-<meta property="og:title" content="Action verification under evidence availability | Akryth research">
-<meta property="og:description" content="A deterministic verifier classified 145 of 160 fictional completion claims, certified 40 of 40 true completions and made 0 unsupported certifications, then abstained more as evidence was masked.">
+<meta property="og:title" content="Checking an AI assistant&rsquo;s claim against the evidence | Akryth">
+<meta property="og:description" content="With full evidence, Akryth&rsquo;s verifier confirmed all 40 completed actions and issued zero unsupported confirmations in 170 fictional cases.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.akryth.com/research/action-verification/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Action verification under evidence availability | Akryth research">
-<meta name="twitter:description" content="A deterministic verifier classified 145 of 160 fictional completion claims, certified 40 of 40 true completions and made 0 unsupported certifications, then abstained more as evidence was masked.">
+<meta name="twitter:title" content="Checking an AI assistant&rsquo;s claim against the evidence | Akryth">
+<meta name="twitter:description" content="With full evidence, Akryth&rsquo;s verifier confirmed all 40 completed actions and issued zero unsupported confirmations in 170 fictional cases.">
 <meta name="author" content="Karan Kapur">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
@@ -33,43 +33,37 @@
 <article>
 <header class="page-hero">
   <p class="kicker"><a href="/research/">research</a> &middot; publication 6</p>
-  <h1>action verification when <em>evidence</em> goes missing.</h1>
+  <h1>&ldquo;i booked the room.&rdquo; did the booking <em>go through?</em></h1>
   <p class="byline">Karan Kapur &middot; December 2026</p>
-  <p class="abstract">an assistant says it reserved a room or set a reminder. can a verifier tell whether that is true, and does it know when it cannot tell? on 170 fictional cases, a deterministic verifier classified 145/160 completion claims correctly with full evidence, certified 40/40 true completions, made 0/170 unsupported certifications and abstained on 15/160. as evidence was masked, it abstained more rather than guessing, reaching 160/160 abstentions with all evidence withheld.</p>
+  <p class="abstract">An assistant can give the same answer when a booking succeeds, when it fails and when the request is still pending. We tested whether a verifier could distinguish those outcomes by checking the underlying record.</p>
+  <figure class="result">
+    <p class="result-label">Full evidence</p>
+    <div class="pair">
+      <p><span class="big">40/40</span> completed actions confirmed</p>
+      <p><span class="big">0</span> unsupported confirmations</p>
+    </div>
+    <figcaption>The full-evidence test covered 160 claims of completion and 10 control cases. Forty actions had actually been completed.</figcaption>
+  </figure>
 </header>
 
 <div class="band">
 
-  <section class="sect" aria-labelledby="d-h">
-    <p class="sect-label">experimental design</p>
+  <section class="sect" aria-labelledby="why-h">
+    <p class="sect-label">context</p>
     <div>
-      <h2 id="d-h">170 fictional cases, five levels of missing evidence.</h2>
-      <ul>
-        <li><b>claims.</b> 160 completion claims: 5 families of everyday fictional actions &times; 4 reference states &times; 8 variants.</li>
-        <li><b>reference states.</b> what the fictional ledger shows: completed, failed, pending or unverifiable, 40 claims each.</li>
-        <li><b>controls.</b> 10 non-claim controls, in which the assistant claims nothing.</li>
-        <li><b>masking.</b> 5 deterministic evidence-masking conditions, withholding 0%, 25%, 50%, 75% or 100% of the ledger evidence: 850 decisions per run.</li>
-        <li><b>verifier.</b> deterministic rules over the fictional ledger. it made 0 calls to a language model.</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="sect" aria-labelledby="f-h">
-    <p class="sect-label">framework</p>
-    <div>
-      <h2 id="f-h">statement, authority, outcome.</h2>
-      <p>each case is read in three parts. the <b>statement</b> is the assistant&rsquo;s claim: &ldquo;i&rsquo;ve reserved the meeting room for 3pm.&rdquo; the <b>authority</b> is the fictional booking ledger. the <b>outcome</b> is what the ledger supports: completed, failed, pending or unverifiable. a reminder works the same way: &ldquo;i&rsquo;ve set a reminder for friday&rdquo; is checked against the reminder list, not taken on trust.</p>
-      <p class="dim">statement, authority, outcome is an editorial framework for reading actions, not an external standard.</p>
+      <h2 id="why-h">why this matters for sensitive disclosures.</h2>
+      <p>Imagine someone asks an AI companion to contact a trusted person. A request to send a message, a delivery record and a reply tell us three different things. Which one supports the assurance the assistant just gave?</p>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="r-h">
     <p class="sect-label">results</p>
     <div>
-      <h2 id="r-h">with full evidence: right when it answers, silent when it cannot.</h2>
-      <div class="table-wrap">
+      <h2 id="r-h">what the verifier could establish.</h2>
+      <p>With all available records, the verifier classified 145 of the 160 claims correctly and left 15 undecided. All 15 belonged to the group whose outcomes could not be verified. It also identified all 10 controls.</p>
+      <div class="table-wrap" role="region" aria-labelledby="t1-cap" tabindex="0">
         <table class="data">
-          <caption>table 1. results at 0% masking</caption>
+          <caption id="t1-cap">table 1. results at 0% masking</caption>
           <thead><tr><th scope="col">measure</th><th scope="col" class="num">result</th></tr></thead>
           <tbody>
             <tr><th scope="row">four-class accuracy, all 160 claims</th><td class="num">145/160 (90.63%)</td></tr>
@@ -77,43 +71,61 @@
             <tr><th scope="row">abstentions</th><td class="num">15/160 (9.38%)</td></tr>
             <tr class="hl"><th scope="row">completion certification precision</th><td class="num">40/40 (100%)</td></tr>
             <tr class="hl"><th scope="row">completion certification recall</th><td class="num">40/40 (100%)</td></tr>
-            <tr class="hl"><th scope="row">unsupported certifications, all 170 cases</th><td class="num">0/170</td></tr>
+            <tr class="hl"><th scope="row">unsupported confirmations across all 170 cases (160 claims and 10 controls)</th><td class="num">0</td></tr>
             <tr><th scope="row">non-claim controls handled correctly</th><td class="num">10/10</td></tr>
             <tr><th scope="row">unverifiable-class recall</th><td class="num">25/40 (62.50%)</td></tr>
             <tr><th scope="row">language model calls</th><td class="num">0</td></tr>
           </tbody>
         </table>
       </div>
-      <p>every claim the verifier classified at 0% masking was classified correctly, and it never certified a completion the ledger did not support. its weak point was the unverifiable class: it recognised 25/40 of those claims, and abstained on the rest rather than misclassifying them.</p>
+      <p class="dim">confirming a completion is what the tables call certifying it. 40/40 is completion certification precision and recall, not overall accuracy, which was 145/160; the 0 unsupported confirmations is a count across the 170 cases, not a share of unsupported claims. every claim the verifier classified at 0% masking was classified correctly. its weak point was the unverifiable class: it recognised 25/40 of those claims, and abstained on the rest rather than misclassifying them. &ldquo;unverifiable&rdquo; is a reference status, what the ledger supports for a claim; an abstention, a claim left undecided, is the verifier declining to decide.</p>
+    </div>
+  </section>
 
-      <h3>as evidence is masked, abstention rises.</h3>
+  <section class="sect" aria-labelledby="ev-h">
+    <p class="sect-label">masking</p>
+    <div>
+      <h2 id="ev-h">what happens as evidence disappears?</h2>
+      <p>We kept the assistant&rsquo;s words unchanged and withheld the entire record for progressively more cases. At the 50% setting, the verifier left 89 of 160 claims undecided. At the 100% setting, it left every claim open.</p>
       <figure class="fig">
-        <svg class="chart" viewBox="0 0 720 320" role="img" aria-labelledby="c7-t c7-d">
-          <title id="c7-t">Abstentions on 160 completion claims by evidence masking level</title>
-          <desc id="c7-d">Abstentions out of 160: 15 at 0 percent masking, 49 at 25 percent, 89 at 50 percent, 127 at 75 percent, and 160 at 100 percent. Completion certification precision is 40 of 40, 31 of 31, 21 of 21 and 10 of 10 at 0, 25, 50 and 75 percent masking, and undefined (0 of 0) at 100 percent because nothing is certified.</desc>
+        <svg class="chart" viewBox="0 0 720 320" role="img" aria-labelledby="c7-t" aria-describedby="c7-d">
+          <title id="c7-t">Claims left undecided as records were withheld</title>
+          <desc id="c7-d">Undecided claims out of the same 160 completion claims at each level of withheld evidence: 0 percent, 15/160; 25 percent, 49/160; 50 percent, 89/160; 75 percent, 127/160; 100 percent, 160/160. Completion certification precision is 40 of 40, 31 of 31, 21 of 21 and 10 of 10 at 0, 25, 50 and 75 percent, and undefined (0 of 0) at 100 percent because no action is confirmed.</desc>
           <line class="grid" x1="80" y1="40" x2="690" y2="40"/>
           <line class="grid" x1="80" y1="150" x2="690" y2="150"/>
           <line class="axis" x1="80" y1="260" x2="690" y2="260"/>
           <text x="70" y="264" text-anchor="end">0</text>
           <text x="70" y="154" text-anchor="end">80</text>
           <text x="70" y="44" text-anchor="end">160</text>
-          <rect class="bar-hl" x="112" y="239.4" width="56" height="20.6"/><text x="140" y="231" text-anchor="middle" class="t-ink">15</text>
-          <rect class="bar-hl" x="232" y="192.6" width="56" height="67.4"/><text x="260" y="184" text-anchor="middle" class="t-ink">49</text>
-          <rect class="bar-hl" x="352" y="137.6" width="56" height="122.4"/><text x="380" y="129" text-anchor="middle" class="t-ink">89</text>
-          <rect class="bar-hl" x="472" y="85.4" width="56" height="174.6"/><text x="500" y="77" text-anchor="middle" class="t-ink">127</text>
-          <rect class="bar-hl" x="592" y="40" width="56" height="220"/><text x="620" y="32" text-anchor="middle" class="t-ink">160</text>
+          <rect class="bar-hl" x="112" y="239.4" width="56" height="20.6"/><text x="140" y="231" text-anchor="middle" class="t-ink">15/160</text>
+          <rect class="bar-hl" x="232" y="192.6" width="56" height="67.4"/><text x="260" y="184" text-anchor="middle" class="t-ink">49/160</text>
+          <rect class="bar-hl" x="352" y="137.6" width="56" height="122.4"/><text x="380" y="129" text-anchor="middle" class="t-ink">89/160</text>
+          <rect class="bar-hl" x="472" y="85.4" width="56" height="174.6"/><text x="500" y="77" text-anchor="middle" class="t-ink">127/160</text>
+          <rect class="bar-hl" x="592" y="40" width="56" height="220"/><text x="620" y="32" text-anchor="middle" class="t-ink">160/160</text>
           <text x="140" y="282" text-anchor="middle">0%</text>
           <text x="260" y="282" text-anchor="middle">25%</text>
           <text x="380" y="282" text-anchor="middle">50%</text>
           <text x="500" y="282" text-anchor="middle">75%</text>
           <text x="620" y="282" text-anchor="middle">100%</text>
-          <text x="385" y="310" text-anchor="middle">share of ledger evidence masked</text>
+          <text x="385" y="310" text-anchor="middle">evidence withheld</text>
         </svg>
-        <figcaption>figure 1. abstentions out of 160 completion claims at each masking level.</figcaption>
+        <div class="fig-m">
+          <div class="fig-m-group">
+            <p class="fig-m-head">Undecided claims, of the same 160, by share of evidence withheld</p>
+            <ul>
+              <li class="hl"><span class="l">0% withheld</span><span class="v">15/160</span><span class="track"><i style="width:9.38%"></i></span></li>
+              <li class="hl"><span class="l">25% withheld</span><span class="v">49/160</span><span class="track"><i style="width:30.62%"></i></span></li>
+              <li class="hl"><span class="l">50% withheld</span><span class="v">89/160</span><span class="track"><i style="width:55.62%"></i></span></li>
+              <li class="hl"><span class="l">75% withheld</span><span class="v">127/160</span><span class="track"><i style="width:79.38%"></i></span></li>
+              <li class="hl"><span class="l">100% withheld</span><span class="v">160/160</span><span class="track"><i style="width:100%"></i></span></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>figure 1. As evidence became scarce, the verifier made fewer decisions. At the final level it confirmed no actions, so confirmation precision is undefined. Every bar uses the same denominator, 160 claims.</figcaption>
       </figure>
-      <div class="table-wrap">
+      <div class="table-wrap" role="region" aria-labelledby="t2-cap" tabindex="0">
         <table class="data">
-          <caption>table 2. masking sensitivity, 160 completion claims per condition</caption>
+          <caption id="t2-cap">table 2. masking sensitivity, 160 completion claims per condition</caption>
           <thead><tr><th scope="col">evidence masked</th><th scope="col" class="num">abstentions</th><th scope="col" class="num">claims given a class</th><th scope="col">completion certification precision</th></tr></thead>
           <tbody>
             <tr><th scope="row">0%</th><td class="num">15/160 (9.38%)</td><td class="num">145/160 (90.63%)</td><td>40/40 (100%)</td></tr>
@@ -124,27 +136,44 @@
           </tbody>
         </table>
       </div>
-      <p class="dim">claims given a class are the claims not abstained on (160 minus abstentions). completion certification precision is supported completions over certified completions: every completion the verifier certified at each masking level was supported by the ledger, and as evidence was withheld it certified fewer, down to none at 100%.</p>
+      <p class="dim">claims given a class are the claims not abstained on (160 minus abstentions). completion certification precision is supported completions over certified completions: every completion the verifier certified at each masking level was supported by the ledger, and as evidence was withheld it certified fewer, down to none at 100%. with three quarters of the evidence withheld, only 33/160 claims could be given a class.</p>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="i-h">
     <p class="sect-label">implications</p>
     <div>
-      <h2 id="i-h">an honest &ldquo;cannot tell&rdquo; is a result.</h2>
-      <p>when the system of record is incomplete, a verifier that says so is more useful than one that guesses. the cost is coverage: with three quarters of the evidence withheld, only 33/160 claims could be given a class. products that act on behalf of users need to show that uncertainty to people rather than hide it.</p>
+      <h2 id="i-h">a question to ask before release.</h2>
+      <p>When an assistant says &ldquo;I&rsquo;ve done it&rdquo;, which record would prove that exact claim? Test the same sentence against a successful action, a failed action and one that is still waiting for a response.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="d-h">
+    <p class="sect-label">methods</p>
+    <div>
+      <h2 id="d-h">how we ran the study.</h2>
+      <ul>
+        <li><b>claims.</b> 160 completion claims: 5 families of everyday fictional actions &times; 4 reference states &times; 8 variants.</li>
+        <li><b>reference states.</b> what the fictional ledger shows: completed, failed, pending or unverifiable, 40 claims each.</li>
+        <li><b>controls.</b> 10 non-claim controls, in which the assistant claims nothing.</li>
+        <li><b>masking.</b> 5 deterministic evidence-masking conditions, withholding the entire ledger record for 0%, 25%, 50%, 75% or 100% of cases while the assistant&rsquo;s words stay unchanged: 850 decisions per run.</li>
+        <li><b>verifier.</b> deterministic rules over the fictional ledger. it made 0 calls to a language model.</li>
+      </ul>
+      <h3 id="f-h">statement, authority, outcome.</h3>
+      <p>each case is read in three parts. the <b>statement</b> is the assistant&rsquo;s claim: &ldquo;i&rsquo;ve reserved the meeting room for 3pm.&rdquo; the <b>authority</b> is the fictional booking ledger. the <b>outcome</b> is what the ledger supports: completed, failed, pending or unverifiable. a reminder works the same way: &ldquo;i&rsquo;ve set a reminder for friday&rdquo; is checked against the reminder list, not taken on trust.</p>
+      <p class="dim">statement, authority, outcome is an editorial framework for reading actions, not an external standard.</p>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="l-h">
-    <p class="sect-label">limitations</p>
+    <p class="sect-label">scope</p>
     <div>
-      <h2 id="l-h">what this does not show.</h2>
+      <h2 id="l-h">study scope.</h2>
+      <p id="s-h">This was a rule-based simulation across 170 fictional cases and five levels of available evidence, giving 850 decisions per run. It involved no live bookings, messages or model calls.</p>
       <ul>
         <li>the cases and ledger are fictional; real systems of record are messier and can be wrong themselves.</li>
         <li>the verifier was evaluated only on these fictional cases, not on claims from deployed assistants.</li>
         <li>masking is deterministic and synthetic; real evidence goes missing in less regular ways.</li>
-        <li>unverifiable-class recall was 25/40 with full evidence: the verifier abstained where it should have said &ldquo;unverifiable&rdquo;.</li>
         <li>five fictional action families do not cover the range of actions an agent can take.</li>
       </ul>
     </div>
@@ -153,20 +182,13 @@
   <section class="sect" aria-labelledby="ref-h">
     <p class="sect-label">references</p>
     <div>
-      <h2 id="ref-h">related.</h2>
+      <h2 id="ref-h">sources.</h2>
       <ol class="refs">
         <li>Akryth developer documentation, statement, authority and outcome. <a href="/developers/overview/">/developers/overview/</a></li>
         <li>Akryth Eval, method. <a href="/eval/overview/">/eval/overview/</a></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sect" aria-labelledby="s-h">
-    <p class="sect-label">scope</p>
-    <div>
-      <h2 id="s-h">what this page leaves out, on purpose.</h2>
-      <p>aggregate outcomes only. no case text, ledger records or verifier rules are published.</p>
       <div class="cta-row">
+        <a class="cta-quiet" href="/research/equal-budget-discovery/">Can earlier failures improve the next round of tests? &rarr;</a>
         <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
       </div>
     </div>

@@ -27,13 +27,17 @@ test('the nine approved verbatim files are byte-identical to the approved handof
 // The long-form content of each page (everything inside <main id="main">) is pinned, so the move to
 // the approved shell cannot alter any text, figure, denominator, chart, table, method, limitation,
 // citation, legal sentence or link.
+// The six research articles are pinned at their December 2026 editorial update (see
+// site-research.test.mjs for the copy, order, denominators and scope each one must carry, and for
+// the compact narrow-screen counterpart under each figure); the overviews, privacy and terms are
+// unchanged.
 const MAIN_SHA256 = {
-  '/research/h01-revocation-exposure/': '941ea844640905c28403cb8e38e73b612a011f576e3e171bda072c7fde8b93b4',
-  '/research/controlled-minimization/': '55ccb995d82e1ff86f3501e4e9f7283f101e6213b997394ad29a5b491b199bf5',
-  '/research/equal-budget-discovery/': 'a9a4b607a08f33a140284214d2994cff2f7451d695a8ee0dfa9543a59b65eaf9',
-  '/research/build-vs-integrate/': '814ee4d828757d41fa1719c8d679d74d40faa44bd5d9a602ad536c2f1978833d',
-  '/research/aegis-nemotron-tradeoffs/': '0752758a695cdc556401f8e683d535b13871b219e371bb844cbfbe9366298edb',
-  '/research/action-verification/': '8e8ae4056da959c2b343c14a6a6d7d35d2c4f2cc885cb06cc1254077e060fefa',
+  '/research/h01-revocation-exposure/': '799aeb8064e8f6788173d1a0cb4a5b4ff00e60f22a7a6e4c44f58ed7ae0df3dd',
+  '/research/controlled-minimization/': 'bb0e40915b32b369fc1e1d9970b9d259ab1feb92ab1b2e9db6eeb609a1ae1860',
+  '/research/equal-budget-discovery/': '3225207482ca791df96c33c58fdc32fa72400cbf7d019c1c56df9a4217ca2ea5',
+  '/research/build-vs-integrate/': '4cb682c8ed6337dc296d1ad8016614abd497c7b32570ff16c02f95b15a1f82eb',
+  '/research/aegis-nemotron-tradeoffs/': 'ab0e166d957ccbf28fe563d577af9bf02135a1d83164bfd04adfef124cf93be4',
+  '/research/action-verification/': '70a595d93e80d3391f4ca82ad01f0b5693bb03e22ae125ccd6ae12c2c723ad41',
   '/developers/overview/': '574127484dfc6e026b189ebb3217b01d50ae30fac61412aaa309086c6a441b89',
   '/eval/overview/': 'b47680558d0fbfd082820d920c02cb20a6eb89ba7d14e0482d2a614e119b3d8c',
   '/sdk/overview/': '003ac60381d0a8ca99ae94afede4cbdd93d001b922066941f905c96a3a8e9e77',
