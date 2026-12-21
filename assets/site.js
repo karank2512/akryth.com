@@ -1,5 +1,32 @@
 /* akryth: progressive enhancement only. every page reads fully without this file. */
 
+/* small-screen menu, the same behavior as app.js on the approved routes: the button toggles the
+   navigation, Escape closes it and returns focus to the button, and any other click closes it */
+(() => {
+  const nav = document.querySelector('#navigation');
+  const button = document.querySelector('#menu');
+  if (!nav || !button) return;
+  const menu = (open) => { nav.classList.toggle('open', open); button.setAttribute('aria-expanded', open); };
+  button.onclick = () => menu(!nav.classList.contains('open'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const open = nav.classList.contains('open');
+    menu(false);
+    if (open) button.focus();
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#menu')) menu(false); });
+})();
+
+/* compact header, the same as the approved routes: past 48px of scroll the fixed header takes its
+   compact height and blurred ground; back at the top it is clear again */
+(() => {
+  const head = document.querySelector('body > header');
+  if (!head) return;
+  const sync = () => head.classList.toggle('compact', window.scrollY > 48);
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+})();
+
 /* gentle reveal: only sections that start below the fold wait for the reader; nothing hijacks scroll */
 (() => {
   const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

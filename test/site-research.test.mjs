@@ -2,16 +2,26 @@
 // Pure ASCII (non-ASCII via escapes).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARTICLES, read, ids, textOf } from './lib/site.mjs';
+import { ARTICLES, read, ids, textOf, loadApp } from './lib/site.mjs';
 
 const arts = ARTICLES.map((a) => ({ ...a, html: read(a.file) }));
 const flat = (h) => textOf(h).replace(/\s+/g, ' ');
 
-test('research index lists all six publications and the held-studies note', () => {
-  const idx = read('research/index.html');
-  for (const a of ARTICLES) assert.ok(idx.includes(`<a href="${a.path}">`), a.path);
-  assert.match(flat(idx), /other studies remain unpublished until their frozen sources are verified and archived/);
-  assert.ok(idx.includes('<a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>'));
+test('research landing lists all six publications, with and without scripts, and the held-studies note stays published', () => {
+  const view = loadApp().pages.research();
+  const linked = [...view.matchAll(/<a class="textlink" href="([^"]+)">Read the study<\/a>/g)].map((m) => m[1]);
+  assert.deepEqual([...linked].sort(), ARTICLES.map((a) => a.path).sort());
+  const fallback = read('research/index.html').match(/<noscript>([\s\S]*?)<\/noscript>/)[1];
+  for (const a of ARTICLES) assert.ok(fallback.includes(`<a class="devrow" href="${a.path}">`), a.path);
+  assert.match(read('README.md'), /Other studies remain unpublished until their frozen sources are verified\./);
+});
+
+test('study reference lists cite the detailed documentation, not the landing pages', () => {
+  const cites = { 'action-verification': ['/developers/overview/', '/eval/overview/'], 'build-vs-integrate': ['/sdk/overview/', '/developers/overview/'], 'controlled-minimization': ['/developers/overview/'], 'equal-budget-discovery': ['/eval/overview/'] };
+  for (const [slug, paths] of Object.entries(cites)) {
+    const h = arts.find((a) => a.path.includes(slug)).html;
+    for (const p of paths) assert.ok(h.includes(`<a href="${p}">${p}</a></li>`), `${slug} ${p}`);
+  }
 });
 
 test('every article has author, date, abstract, design, results, implications, limitations, references, scope and the call to action', () => {

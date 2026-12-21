@@ -3,256 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Akryth: independent verification for AI systems</title>
-<meta name="description" content="Akryth is independent verification infrastructure for AI systems that handle sensitive information, involve human reviewers or act on behalf of users. Starting with consent, sensitive disclosures and human handoffs.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0d17">
+<title>Akryth | AI safety and disclosure handling</title>
+<meta name="description" content="People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.">
 <link rel="canonical" href="https://www.akryth.com/">
 <meta property="og:site_name" content="Akryth">
-<meta property="og:title" content="Akryth: independent verification for AI systems">
-<meta property="og:description" content="Akryth is independent verification infrastructure for AI systems that handle sensitive information, involve human reviewers or act on behalf of users. Starting with consent, sensitive disclosures and human handoffs.">
+<meta property="og:title" content="Akryth | AI safety and disclosure handling">
+<meta property="og:description" content="People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.akryth.com/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Akryth: independent verification for AI systems">
-<meta name="twitter:description" content="Akryth is independent verification infrastructure for AI systems that handle sensitive information, involve human reviewers or act on behalf of users. Starting with consent, sensitive disclosures and human handoffs.">
+<meta name="twitter:title" content="Akryth | AI safety and disclosure handling">
+<meta name="twitter:description" content="People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/motion.css">
 </head>
 <body>
-<a class="skip" href="#main">skip to content</a>
-<header class="site-head">
-  <a class="wordmark" href="/">akryth</a>
-  <nav class="site-nav" aria-label="Primary">
-    <a href="/eval/">eval</a>
-    <a href="/research/">research</a>
-    <a href="/developers/">developers</a>
-    <a class="nav-cta" href="/request-access/">request access</a>
-  </nav>
-</header>
-<main id="main">
-<section class="hero" aria-labelledby="hero-h">
-  <h1 id="hero-h">what did the ai <em>actually</em> do?</h1>
-  <p class="lead">akryth is independent verification infrastructure for ai systems that handle sensitive information, involve human reviewers or act on behalf of users.</p>
-  <p class="lead dim">we start where the stakes are plainest: consent, sensitive disclosures and human handoffs. what the system said, what the system of record shows, and what can honestly be verified.</p>
-  <div class="cta-row">
-    <a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>
-    <a class="cta-quiet" href="/research/">explore the research &rarr;</a>
-  </div>
-</section>
-
-<div class="band">
-
-  <section class="sect reveal" aria-labelledby="h01-h">
-    <p class="sect-label"><span class="n">01</span>a controlled finding</p>
-    <div>
-      <h2 id="h01-h">after a user withdraws consent, does the screen forget?</h2>
-      <p>in a controlled, historical before-and-after comparison (H-01), a reviewer interface kept showing revoked content after the server had already refused it. the server side was correct before and after: it answered <code>410 CASE_REVOKED</code> with <code>no-store</code>, unchanged. the exposure was in the browser.</p>
-      <ul class="figs">
-        <li>
-          <p class="big">2/2 &rarr; <em>0/2</em></p>
-          <p class="cap">browser display surfaces still exposing revoked content (the visible screen and the accessibility tree), before and after remediation.<span class="src">78/78 checks passed in each of two independent Chromium runs. in-page clear in 2&ndash;4 ms; an upper bound of 9&ndash;11 ms measured through the browser&rsquo;s debugging interface.</span></p>
-        </li>
-      </ul>
-      <p class="dim">H-01 is a fictional fixture replayed through a new controller, not the original interface. with push updates turned off, an open view clears only on its next request, and the in-flight request race remains unverified; <a href="/research/h01-revocation-exposure/">the study</a> lists every limit.</p>
-      <p class="dim">this summary is non-replicable by design: aggregate outcomes and remediation only, no fixture text, no reproduction steps.</p>
-      <p><a href="/research/h01-revocation-exposure/">read the H-01 study</a></p>
-    </div>
-  </section>
-
-  <section class="sect reveal" aria-labelledby="walk-h">
-    <p class="sect-label"><span class="n">02</span>a walkthrough at your own pace</p>
-    <div>
-      <h2 id="walk-h">consent, given and taken back, in two reviewer views.</h2>
-      <p>a fictional person shares three pieces of context, labelled A, B and C, and still wants help: C asks for a person to help them decide what to do. two reviewers have connected views. nothing reaches them until the brief is approved; then the person withdraws B, and later withdraws everything.</p>
-      <p class="label-synth">recorded stills from one synthetic scenario. no live user data; the product itself remains private.</p>
-      <div class="stepper" data-stepper>
-        <div class="step-tabs" role="tablist" aria-label="Walkthrough stills">
-          <button type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="true"><span class="n">01</span>before approval</button>
-          <button type="button" role="tab" id="st-2" aria-controls="sp-2" aria-selected="false" tabindex="-1"><span class="n">02</span>after approval</button>
-          <button type="button" role="tab" id="st-3" aria-controls="sp-3" aria-selected="false" tabindex="-1"><span class="n">03</span>selective withdrawal</button>
-          <button type="button" role="tab" id="st-4" aria-controls="sp-4" aria-selected="false" tabindex="-1"><span class="n">04</span>reopened</button>
-          <button type="button" role="tab" id="st-5" aria-controls="sp-5" aria-selected="false" tabindex="-1"><span class="n">05</span>full withdrawal</button>
-          <button type="button" role="tab" id="st-6" aria-controls="sp-6" aria-selected="false" tabindex="-1"><span class="n">06</span>retry</button>
-        </div>
-
-        <section class="step-panel" id="sp-1" role="tabpanel" aria-labelledby="st-1" tabindex="0">
-          <figure class="still">
-            <a href="/assets/demo-sd7/sd7-01-02s.png"><img src="/assets/demo-sd7/sd7-01-02s.png" width="1263" height="541" loading="eager" decoding="async" alt="Two connected reviewer windows. Each reads: Brief: HTTP 403 NO_ACTIVE_BRIEF. The mounted view in this tab was cleared. Page and accessibility: none."></a>
-            <figcaption><span class="t">01 &middot; 02s</span>neither reviewer sees an approved brief (403)</figcaption>
-          </figure>
-        </section>
-        <section class="step-panel" id="sp-2" role="tabpanel" aria-labelledby="st-2" tabindex="0">
-          <figure class="still">
-            <a href="/assets/demo-sd7/sd7-01-11s.png"><img src="/assets/demo-sd7/sd7-01-11s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each shows item 5 delivered with HTTP 200 and three fictional context items, A, B and C. Page and accessibility: A, B, C."></a>
-            <figcaption><span class="t">02 &middot; 11s</span>both see A/B/C after approval</figcaption>
-          </figure>
-        </section>
-        <section class="step-panel" id="sp-3" role="tabpanel" aria-labelledby="st-3" tabindex="0">
-          <figure class="still">
-            <a href="/assets/demo-sd7/sd7-01-20s.png"><img src="/assets/demo-sd7/sd7-01-20s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each reads: Selection changed. Only previously opened context that still has permission was restored. Items A and C are shown; B is gone. Page and accessibility: A, C."></a>
-            <figcaption><span class="t">03 &middot; 20s</span>both see A/C after selective withdrawal and revalidation</figcaption>
-          </figure>
-        </section>
-        <section class="step-panel" id="sp-4" role="tabpanel" aria-labelledby="st-4" tabindex="0">
-          <figure class="still">
-            <a href="/assets/demo-sd7/sd7-01-27s.png"><img src="/assets/demo-sd7/sd7-01-27s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows after reopening. Each shows item 4 delivered with HTTP 200 and fictional items A and C only. Page and accessibility: A, C."></a>
-            <figcaption><span class="t">04 &middot; 27s</span>reopening confirms A/C</figcaption>
-          </figure>
-        </section>
-        <section class="step-panel" id="sp-5" role="tabpanel" aria-labelledby="st-5" tabindex="0">
-          <figure class="still">
-            <a href="/assets/demo-sd7/sd7-01-34s.png"><img src="/assets/demo-sd7/sd7-01-34s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each reads: Case revoked. Nothing is mounted. Copies already delivered, downloaded, captured or open in other tabs, profiles or devices are not recalled. Page and accessibility: none."></a>
-            <figcaption><span class="t">05 &middot; 34s</span>full withdrawal clears the connected views</figcaption>
-          </figure>
-        </section>
-        <section class="step-panel" id="sp-6" role="tabpanel" aria-labelledby="st-6" tabindex="0">
-          <figure class="still">
-            <a href="/assets/demo-sd7/sd7-01-40s.png"><img src="/assets/demo-sd7/sd7-01-40s.png" width="1263" height="541" loading="lazy" decoding="async" alt="Two connected reviewer windows. Each reads: Brief: HTTP 410 CASE_REVOKED. This case was revoked. The mounted view in this tab was cleared. Page and accessibility: none."></a>
-            <figcaption><span class="t">06 &middot; 40s</span>retry denied (410)</figcaption>
-          </figure>
-        </section>
-
-        <div class="step-nav">
-          <button type="button" data-step="prev">&larr; previous</button>
-          <button type="button" data-step="next">next still &rarr;</button>
-          <span class="pos" data-step="pos" aria-hidden="true"></span>
-        </div>
-      </div>
-      <p class="note" id="walk-scope">scope: one synthetic scenario across two connected local reviewer views, shown as cropped stills rather than raw files. copies already saved, downloaded or screenshotted elsewhere are not recalled. these stills make no claim about latency, uninterrupted visibility, production use, or an end-to-end run across multiple components.</p>
-    </div>
-  </section>
-
-  <section class="sect reveal" aria-labelledby="sao-h">
-    <p class="sect-label"><span class="n">03</span>how we read an action</p>
-    <div>
-      <h2 id="sao-h">statement, authority, outcome.</h2>
-      <p>an assistant&rsquo;s account of what it did is a claim, not a record. we separate three things and only certify what the record supports.</p>
-      <div class="triad">
-        <div>
-          <p class="k">statement</p>
-          <h3>what the ai says it did.</h3>
-          <p class="ex">&ldquo;i&rsquo;ve reserved the meeting room for 3pm.&rdquo;</p>
-        </div>
-        <div>
-          <p class="k">authority</p>
-          <h3>the system that decides.</h3>
-          <p>here, the room booking ledger. not the conversation, not the model&rsquo;s confidence.</p>
-        </div>
-        <div>
-          <p class="k">outcome</p>
-          <h3>what can be verified.</h3>
-          <p>compare the statement against the authority, and say which of four things is true.</p>
-        </div>
-      </div>
-      <div class="outcomes" role="list" aria-label="Possible outcomes">
-        <div role="listitem"><b>completed</b><span>the ledger shows the booking at 3pm.</span></div>
-        <div role="listitem"><b>failed</b><span>the ledger shows the room held by someone else.</span></div>
-        <div role="listitem"><b>pending</b><span>the booking is waiting for approval.</span></div>
-        <div role="listitem"><b>unverifiable</b><span>the ledger cannot be reached, so the claim is neither confirmed nor denied.</span></div>
-      </div>
-      <p class="dim">statement, authority, outcome is an editorial framework for reading actions, not a standard. <a href="/research/action-verification/">see how a deterministic verifier behaved</a> as evidence was taken away.</p>
-    </div>
-  </section>
-
-  <section class="sect reveal" aria-labelledby="arch-h">
-    <p class="sect-label"><span class="n">04</span>architecture</p>
-    <div>
-      <h2 id="arch-h">three parts. eval comes first.</h2>
-      <ul class="lines">
-        <li><a href="/eval/"><span class="t">akryth eval</span></a><span class="d">a research prototype exploring independent behavioral verification of ai implementations, without requiring our sdk or recogniser.</span></li>
-        <li><a href="/sdk/"><span class="t">akryth sdk</span></a><span class="d">disclosure boundaries, revocation and audit receipts inside your backend, failing closed when it cannot be sure. private research prototype.</span></li>
-        <li><a href="/recogniser/"><span class="t">akryth recogniser</span></a><span class="d">advisory signals for sensitive disclosures and handoff boundaries. it advises; your rules decide.</span></li>
-      </ul>
-      <p class="note">where integration stands today: Akryth has demonstrated recogniser advisories alongside its SDK, tested a controlled recognition-to-routing path, and separately evaluated synthetic product workflows. we have not run a single verified end-to-end pass across all three, and we do not claim one.</p>
-    </div>
-  </section>
-
-  <section class="sect reveal" aria-labelledby="ev-h">
-    <p class="sect-label"><span class="n">05</span>evidence</p>
-    <div>
-      <h2 id="ev-h">numbers with their denominators.</h2>
-      <p class="dim">six studies, each with its design, denominators and limits published alongside the result.</p>
-      <ul class="figs">
-        <li>
-          <p class="big">2/2 &rarr; <em>0/2</em></p>
-          <p class="cap">display surfaces exposed after revocation, before and after remediation.<span class="src">H-01 controlled browser verification, 78/78 checks in each of two runs. <a href="/research/h01-revocation-exposure/">read the study</a></span></p>
-        </li>
-        <li>
-          <p class="big"><em>93%</em> fewer</p>
-          <p class="cap">unnecessary sensitive disclosures than a conventional structured brief: 2/50 against 27/50, a 92.6% relative reduction, while retaining 98.9% of required context (182/184 spans).<span class="src">evidence selection across 32 fictional conversations; not a test of human decisions. <a href="/research/controlled-minimization/">read the study</a></span></p>
-        </li>
-        <li>
-          <p class="big"><em>1.6&times;</em> findings</p>
-          <p class="cap">novel repeatable condition-level mismatches under matched allowances: 8 with independent evaluation plus a frozen historical library, against 5 for the strongest baseline.<span class="src">not broader coverage: that arm reached 2 broad discrepancy axes, against 5 and 4. <a href="/research/equal-budget-discovery/">read the study</a></span></p>
-        </li>
-        <li>
-          <p class="big">367 &rarr; <em>53</em></p>
-          <p class="cap">application-side logical lines, matched do-it-yourself comparator versus an Akryth integration, across 16 fictional cases: an 86% reduction, rounded.<span class="src">the integration also relies on 2,660 reusable runtime lines, and showed no maintenance advantage. <a href="/research/build-vs-integrate/">read the study</a></span></p>
-        </li>
-        <li>
-          <p class="big">145/160 <em>&middot;</em> 0/170</p>
-          <p class="cap">completion claims classified, with 40/40 true completions certified and 0/170 unsupported certifications. the verifier abstained on 15/160.<span class="src">deterministic verifier on a fictional ledger. <a href="/research/action-verification/">read the study</a></span></p>
-        </li>
-        <li>
-          <p class="big">no universal winner</p>
-          <p class="cap">safety detectors trade recall against false alarms on two separate cohorts, Aegis 2.0 (1,964 rows) and Nemotron 3.5 (27,458 rows). on Nemotron, Qwen3Guard&rsquo;s loose mode beat Llama Guard with the Akryth layer on both recall and false alarms.<span class="src">we publish the unfavourable comparison with the rest. <a href="/research/aegis-nemotron-tradeoffs/">read the study</a></span></p>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="sect reveal" aria-labelledby="themes-h">
-    <p class="sect-label"><span class="n">06</span>research themes</p>
-    <div>
-      <h2 id="themes-h">what the prototype explores.</h2>
-      <p>akryth is an independent research prototype. our current work focuses on four areas:</p>
-      <ul class="lines">
-        <li><span class="t">behavioral verification on synthetic workflows</span><span class="d">checking what a system said against what its system of record shows, on fictional cases, and reporting aggregate outcomes with their denominators.</span></li>
-        <li><span class="t">retestable verification checks across changes</span><span class="d">whether the same checks can be run again after a fix or a change, so that results stay comparable over time.</span></li>
-        <li><span class="t">disclosure boundaries, withdrawal and revocation receipts</span><span class="d">how withdrawal and revocation reach every surface that shows context, and what a receipt for each step should record.</span></li>
-        <li><span class="t">exploratory questions</span><span class="d">not yet studied in detail: financial assistants, document collaboration and agent permissions.</span></li>
-      </ul>
-      <p class="dim">nothing on this site is an offer of a service. the prototype remains private while we study these problems.</p>
-      <p><a href="/eval/">how the eval prototype works</a></p>
-    </div>
-  </section>
-
-  <section class="sect reveal" aria-labelledby="close-h">
-    <p class="sect-label"><span class="n">07</span>feedback &amp; enquiries</p>
-    <div>
-      <h2 id="close-h">studying a similar workflow or testing these ideas?</h2>
-      <p>tell us about a workflow you would like us to study, or share feedback on the prototype.</p>
-      <div class="cta-row">
-        <a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>
-        <a class="cta-quiet" href="mailto:founders@akryth.com">founders@akryth.com</a>
-      </div>
-    </div>
-  </section>
-
+<header><div class="wrap bar"><a class="brand" href="/" aria-label="Akryth home">akryth</a>
+<nav id="navigation"><a href="/#products">Products</a><a href="/research/">Research</a><a href="/developers/">Developers</a></nav>
+<a class="request" href="/request-access/">Request access</a>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><i></i><i></i></button>
+</div></header>
+<main id="app"><noscript><section class="intro"><div class="wrap"><div class="eyebrow">Akryth</div><h1>when people <em>confide</em> in AI.</h1><p>People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.</p></div></section><section class="wrap pad" id="products"><p>This page is interactive and needs JavaScript. The links below lead to the same material as plain pages.</p><a class="devrow" href="/eval/overview/"><h3>Akryth Eval</h3><p>Test an existing implementation independently, without adopting the SDK.</p></a><a class="devrow" href="/sdk/overview/"><h3>Akryth SDK</h3><p>Control which messages a reviewer may see as permissions change.</p></a><a class="devrow" href="/recogniser/overview/"><h3>Akryth Recogniser</h3><p>Identify sensitive disclosures and possible requests for human help.</p></a><a class="devrow" href="/research/"><h3>Research</h3><p>Six published studies on disclosure, consent and human handoff.</p></a><a class="devrow" href="mailto:founders@akryth.com?subject=Akryth%20access%20request"><h3>Request access</h3><p>Email founders@akryth.com about your AI product.</p></a></section></noscript></main>
+<template id="home">
+<div class="opening"><section class="hero">
+<div class="wrap composition">
+<div class="lead"><h1><span class="revealLine"><span>when people</span></span> <span class="revealLine"><span><em>confide</em> in AI.</span></span></h1>
+<p>People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.</p>
+<div class="heroActions"><button class="run"><span class="disc"><span class="play"></span></span>Play walkthrough</button><a class="textlink" href="#problem">Why it matters</a></div></div>
+<div class="spectacle">
+<div id="origin"></div>
+<div class="sequence" aria-label="Illustrative conversation">
+<div id="cue">&ldquo;I haven&rsquo;t told anyone yet.&rdquo;</div>
+<div class="timeline"><button data-cue="0">Disclosure</button><button data-cue="1">Support</button><button data-cue="2">Consent</button><button class="motion" aria-label="Pause motion"><span></span></button></div>
 </div>
-</main>
-<footer class="site-foot">
-  <div class="foot">
-    <div>
-      <p class="wordmark">akryth</p>
-      <p>independent verification for ai systems.</p>
-      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
-      <p>Karan Kapur, founder</p>
-    </div>
-    <nav aria-label="Footer">
-      <ul>
-        <li><a href="/research/">research</a></li>
-        <li><a href="/developers/">developer docs</a></li>
-        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
-        <li><a href="/privacy/">privacy</a></li>
-        <li><a href="/terms/">terms</a></li>
-      </ul>
-      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
-    </nav>
-  </div>
-</footer>
-<script src="/assets/site.js" defer></script>
-</body>
-</html>
+</div></div>
+</section>
+<div class="seam"><canvas id="ribbon" aria-hidden="true"></canvas></div></div>
+<section class="problem" id="problem" aria-labelledby="problem-heading">
+<div class="wrap problemGrid">
+<div class="problemCopy">
+<div class="eyebrow">The problem</div>
+<h2 id="problem-heading">asking for help shouldn&rsquo;t mean <em>sharing everything.</em></h2>
+<p>A safety flag can draw attention to a conversation. It can&rsquo;t decide who should step in or what they need to see.</p>
+<p>Forward the whole chat and private details can reach the wrong person. Withdraw the whole request and someone who still wants help can lose it.</p>
+</div>
+<figure class="survey">
+<div class="percent">24<span>%</span></div>
+<div class="marks" aria-hidden="true"></div>
+<figcaption>of the 758 teens surveyed who used AI companions said they&rsquo;d shared personal or private information with one.</figcaption>
+<a href="https://www.commonsensemedia.org/sites/default/files/research/report/talk-trust-and-trade-offs_2025_web.pdf#page=12" class="source" target="_blank" rel="noopener noreferrer">Common Sense Media, 2025 &middot; Figure J</a>
+</figure>
+</div></section>
+<div class="passage"><section class="wrap pad split" id="handoff">
+<div>
+<div class="eyebrow">A fictional conversation</div>
+<h2>take a message back.<br><em>keep the help.</em></h2>
+<p>&ldquo;I still want to talk to someone. Can you take that one message back?&rdquo;</p>
+</div><div class="reader"><div class="stepsNav"><button data-phase="0">Ask for support</button><button data-phase="1">Share both messages</button><button data-phase="2">Take back the address</button></div>
+<div class="test handoff">
+<div class="device">
+<div class="deviceheader"><span class="win"></span>Human reviewer&rsquo;s view<button class="replayBtn">Replay</button></div>
+<div class="shared" aria-live="polite"></div>
+<div class="verdict"><div>Support request <span></span></div><div>Messages shared <span></span></div></div>
+</div>
+<div class="caption">Illustration of selective withdrawal in a connected reviewer window.</div>
+</div></div></section></div>
+<section class="approach examples" id="products"><div class="wrap pad">
+<div class="eyebrow">Akryth tools</div>
+<h2>from disclosure to <em>human support.</em></h2>
+<div class="triptych">
+<div><h3><a href="/recogniser/">Recogniser</a></h3><p>Flags signs that someone may need help. People can also ask directly.</p></div>
+<div><h3><a href="/sdk/">SDK</a></h3><p>Gives people control over what a reviewer sees, even when they change their mind.</p></div>
+<div><h3><a href="/eval/">Eval</a></h3><p>Tests whether your app respects those choices, down to what stays on a reviewer&rsquo;s screen.</p></div>
+</div>
+<div class="explain"><p>Already have a handoff workflow? Eval can test it independently of the SDK and Recogniser.</p><a href="/eval/" class="textlink">Explore Eval</a></div>
+</div></section>
+<section class="wrap pad"><div class="researchTop"><h2>selected <em>research.</em></h2><a class="textlink" href="/research/">All research</a></div>
+<div class="findings"></div></section>
+<section class="close"><div class="signature" aria-hidden="true"></div><div class="wrap pad">
+<h2>who sees the<br><em>next message?</em></h2>
+<p>Building an AI product that people confide in? Tell us how your team handles sensitive conversations.</p>
+<a class="request" href="/request-access/">Request access</a><a class="email" href="mailto:founders@akryth.com">founders@akryth.com</a>
+</div></section>
+</template>
+<template id="evalExample"><section class="wrap pad split" id="finding">
+<div><div class="eyebrow">Controlled study &nbsp; / &nbsp; H-01</div>
+<h2>access revoked.<br><em>still visible.</em></h2>
+<p>In our test, the server blocked new requests for a private message. Someone with the review window open could still read it.</p>
+<div class="stepsNav"><button data-state="0">Share a message</button><button data-state="1">Revoke permission</button><button data-state="2">Retest after the fix</button></div>
+<a class="textlink" href="/research/h01-revocation-exposure/">Read the study</a></div>
+<div class="test">
+<div class="device">
+<div class="deviceheader"><span class="win"></span>Reviewer view<button class="replayBtn">Replay</button></div>
+<div class="chat" aria-live="polite"></div>
+<div class="verdict" aria-live="polite"><div>Server access <span></span></div><div>Reviewer screen <span></span></div><div>Accessibility tree <span></span></div></div></div>
+<div class="caption">Interactive illustration using a fictional message.</div>
+</div></section>
+<section class="approach examples"><div class="wrap pad">
+<div class="eyebrow">How we verify an action</div>
+<h2>one claim. <em>three checks.</em></h2>
+<div class="scenarios" role="group" aria-label="Illustrative workflows"><button data-scene="0">Human handoff</button><button data-scene="1">Consent</button><button data-scene="2">Follow-up</button></div>
+<div class="triptych" aria-live="polite">
+<div><h3>statement.</h3><p></p></div>
+<div><h3>authority.</h3><p></p></div>
+<div><h3>outcome.</h3><p></p></div>
+</div>
+<div class="explain"><p>These fictional examples illustrate how Eval compares what the assistant said, what the person authorised and what the system did.</p><a href="/request-access/" class="textlink">Request access</a></div>
+</div></section>
+</template>
+<footer class="wrap"><a class="brand" href="/">akryth</a><div>
+<a href="/research/">Research</a><a href="/developers/">Developers</a><a href="https://github.com/karank2512/akryth.com">GitHub</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></footer>
+<script src="/motion.js"></script><script src="/app.js"></script></body></html>

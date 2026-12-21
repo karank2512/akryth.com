@@ -17,6 +17,13 @@ test('privacy states there are no forms, no server-side collection and no tracki
   assert.match(privacy, /no web submission forms, no server-side form collection and no submission tracking/);
   assert.match(privacy, /sets no cookies, runs no analytics scripts and uses no browser storage/);
   assert.match(privacy, /hosting provider, which may keep normal request logs/);
+  assert.match(privacy, /its pages load only files from this site: pages, stylesheets, scripts that run the animations and fictional interactive examples, self-hosted fonts and images/);
+  assert.match(privacy, /run entirely in your browser; they send nothing about you/);
+  assert.doesNotMatch(privacy, /a small script for gentle reveals and the walkthrough|walkthrough on the home page only loads its images/);
+});
+
+test('privacy describes the request access page as it is: a mailto draft and a Copy address button', () => {
+  assert.match(privacy, /the request access page has no form\. its link opens your own email app with a draft message to founders@akryth\.com ?, and nothing is sent unless you send it yourself\. its copy address button only copies that address to your clipboard\./);
 });
 
 test('privacy explains email correspondence, its single purpose, and the reminder', () => {
@@ -36,6 +43,8 @@ test('terms reflect the retired demo and email-based access requests', () => {
   assert.match(terms, /nothing on this site is an offer of a service/);
   assert.doesNotMatch(terms, /early access/);
   assert.doesNotMatch(terms, /try the (synthetic|live) demo/);
+  assert.match(terms, /shows fictional, illustrative interactive examples/);
+  assert.doesNotMatch(terms, /recorded stills/);
 });
 
 test('reader-facing copy never spells out a retired route (the redirects live only in vercel.json)', () => {

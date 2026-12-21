@@ -1,206 +1,134 @@
-// Home page: immediate first paint, honest copy, user-paced walkthrough of six approved stills,
-// and every headline number linked to its study. Pure ASCII (non-ASCII via escapes).
+// Home page (approved front end): exact copy, the two line profiles and their three quotes, the cited
+// survey figure, the handoff with selective withdrawal, the three tools, selected research and the
+// closing invitation. Pure ASCII (non-ASCII via escapes).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { read, exists, pngSize, textOf } from './lib/site.mjs';
+import { read, templateHTML, textOf, loadApp, htmlFiles } from './lib/site.mjs';
+import { boot } from './lib/router.mjs';
 
 const html = read('index.html');
-const css = read('assets/site.css');
-const js = read('assets/site.js');
-const text = textOf(html).replace(/\s+/g, ' ');
+const home = templateHTML(html, 'home');
+const evalExample = templateHTML(html, 'evalExample');
+const app = read('app.js');
+const text = textOf(home).replace(/\s+/g, ' ');
+const A = loadApp();
 
-test('hero: the question, with actually in ember italic, and both calls to action', () => {
-  assert.ok(html.includes('<h1 id="hero-h">what did the ai <em>actually</em> do?</h1>'));
-  assert.match(css, /h1 em,h2 em\{font-style:italic;color:var\(--ember\)\}/);
-  assert.match(css, /--ember:#c96f4a/);
-  const hero = html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
-  assert.match(hero, /independent verification infrastructure for ai systems that handle sensitive information, involve human reviewers or act on behalf of users/);
-  assert.match(hero, /consent, sensitive disclosures and human handoffs/);
-  assert.ok(hero.includes('<a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>'));
-  assert.ok(hero.includes('<a class="cta-quiet" href="/research/">explore the research &rarr;</a>'));
-  assert.doesNotMatch(hero, /reveal/, 'hero is never hidden behind a reveal');
+test('hero: the approved headline, lead and both actions', () => {
+  assert.ok(home.includes('<h1><span class="revealLine"><span>when people</span></span> <span class="revealLine"><span><em>confide</em> in AI.</span></span></h1>'));
+  assert.ok(home.includes('<p>People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.</p>'));
+  assert.ok(home.includes('<div class="heroActions"><button class="run"><span class="disc"><span class="play"></span></span>Play walkthrough</button><a class="textlink" href="#problem">Why it matters</a></div>'));
+  assert.equal((home.match(/<h1>/g) || []).length, 1);
 });
 
-test('first paint needs no script: no intro curtain, no sticky scroll void, no scroll hijacking', () => {
-  assert.doesNotMatch(html, /class="loader"|class="bars"|intro-mark|<canvas/);
-  assert.doesNotMatch(css, /position:\s*sticky|\.loader|calc\(\d+ \* 100svh\)/);
-  assert.doesNotMatch(js, /scrollTo|addEventListener\('scroll'|preventDefault\(\);\s*scroll/);
-  assert.match(css, /\.reveal\.pending\{opacity:0/);
-  assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\.reveal,\.reveal\.pending\{transition:none;opacity:1;transform:none\}/);
-  assert.match(css, /font-display:swap/);
-  assert.doesNotMatch(css, /font-display:block/);
+test('two line profiles on one canvas, a strand between them, and three quote states with pause control', () => {
+  assert.ok(home.includes('<div class="seam"><canvas id="ribbon" aria-hidden="true"></canvas></div>'));
+  assert.ok(home.includes('<div id="cue">&ldquo;I haven&rsquo;t told anyone yet.&rdquo;</div>'));
+  assert.ok(home.includes('<div class="timeline"><button data-cue="0">Disclosure</button><button data-cue="1">Support</button><button data-cue="2">Consent</button><button class="motion" aria-label="Pause motion"><span></span></button></div>'));
+  assert.ok(app.includes("const labels=['\u201cI haven\u2019t told anyone yet.\u201d','\u201cCan I talk to a person?\u201d','\u201cPlease leave my address out.\u201d'];"));
+  assert.ok(app.includes("for(let side=-1;side<=1;side+=2){"), 'one pass per profile');
+  assert.ok(app.includes('// A fine strand between the two voices changes rhythm with the conversation.'));
+  assert.ok(app.includes("button.setAttribute('aria-label',paused?'Play motion':'Pause motion')"));
+  assert.ok(app.includes("const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;"));
+  for (const f of ['style.css', 'motion.css']) assert.match(read(f), /prefers-reduced-motion:reduce/, f);
 });
 
-test('palette and type tokens are the Akryth originals', () => {
-  for (const t of ['--bg:#0a0d17', '--bg-elev:rgba(20,24,38,.55)', '--ink:#dfe4f0', '--soft:#a9b0ca', '--warm:#eec9ac', '--ember:#c96f4a', '--sky-cta:#f2b08e', '--hair:rgba(223,228,240,.15)', '--hair-hi:rgba(223,228,240,.36)', '--serif:"EB Garamond","Times New Roman",Georgia,serif', '--gutter:clamp(20px,4.4vw,72px)']) {
-    assert.ok(css.includes(t), t);
-  }
-  assert.match(css, /\.wordmark\{font:400 26px\/1 var\(--serif\)/);
-  assert.match(css, /\.wordmark\{font-size:23px/);
+test('the problem: approved copy and the cited survey figure with its denominator and source', () => {
+  assert.ok(home.includes('<h2 id="problem-heading">asking for help shouldn&rsquo;t mean <em>sharing everything.</em></h2>'));
+  assert.match(text, /A safety flag can draw attention to a conversation\. It can\u2019t decide who should step in or what they need to see\./);
+  assert.match(text, /Forward the whole chat and private details can reach the wrong person\. Withdraw the whole request and someone who still wants help can lose it\./);
+  assert.ok(home.includes('<div class="percent">24<span>%</span></div>'));
+  assert.ok(home.includes('<figcaption>of the 758 teens surveyed who used AI companions said they&rsquo;d shared personal or private information with one.</figcaption>'));
+  assert.ok(home.includes('<a href="https://www.commonsensemedia.org/sites/default/files/research/report/talk-trust-and-trade-offs_2025_web.pdf#page=12" class="source" target="_blank" rel="noopener noreferrer">Common Sense Media, 2025 &middot; Figure J</a>'));
 });
 
-test('mobile grids cannot be widened by charts or code: single columns use minmax(0,1fr)', () => {
-  assert.doesNotMatch(css, /grid-template-columns:1fr[;}]/);
-  assert.match(css, /figure\.fig\{[^}]*overflow-x:auto/);
-  assert.match(css, /\.table-wrap\{[^}]*overflow-x:auto[^}]*scrollbar-color:var\(--hair-hi\) transparent/);
+test('handoff: a fictional conversation, three steps, two shared messages, then one retained with the address withdrawn', () => {
+  assert.ok(home.includes('<div class="eyebrow">A fictional conversation</div>'));
+  assert.ok(home.includes('<h2>take a message back.<br><em>keep the help.</em></h2>'));
+  assert.ok(home.includes('<div class="stepsNav"><button data-phase="0">Ask for support</button><button data-phase="1">Share both messages</button><button data-phase="2">Take back the address</button></div>'));
+  assert.ok(home.includes('<div class="caption">Illustration of selective withdrawal in a connected reviewer window.</div>'));
+  assert.ok(app.includes("const messages=[[],['Could I speak to someone today?','I\u2019m staying at 14 Willow Lane.'],['Could I speak to someone today?']][step];"));
+  assert.ok(app.includes("body.innerHTML='<div class=\"awaiting\">Waiting for permission to share</div>'"));
+  assert.ok(app.includes("body.insertAdjacentHTML('beforeend','<div class=\"removed\">One message withdrawn</div>')"));
+  assert.ok(app.includes("values[0].textContent=step?'Active':'Requested';values[1].textContent=messages.length+' of 2';"));
 });
 
-test('small screens: charts scale to the column, tables tighten, the wordmark is a full tap target', () => {
-  assert.match(css, /\.chart\{display:block;width:100%;[^}]*height:auto/);
-  assert.doesNotMatch(css, /\.chart\{[^}]*min-width/, 'no fixed chart width that would clip at 390px');
-  assert.match(css, /@media \(max-width:599px\)\{\.chart text\{font-size:17px\}/);
-  assert.match(css, /@media \(max-width:599px\)\{\.data\{font-size:15px\}\.data th,\.data td\{padding:8px 10px 8px 0\}\}/);
-  assert.match(css, /\.wordmark\{font-size:23px;[^}]*display:inline-flex;align-items:center;min-height:44px\}/);
-  assert.match(css, /\.hero\{padding:clamp\(64px,13vh,160px\) var\(--gutter\) clamp\(56px,12vh,148px\)\}/);
+test('three tools, each linking to its canonical page, and Eval offered on its own', () => {
+  const tools = [...home.matchAll(/<div><h3><a href="([^"]+)">([^<]+)<\/a><\/h3><p>([^<]+)<\/p><\/div>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(tools, [['/recogniser/', 'Recogniser'], ['/sdk/', 'SDK'], ['/eval/', 'Eval']]);
+  assert.ok(home.includes('<h2>from disclosure to <em>human support.</em></h2>'));
+  assert.ok(home.includes('<div class="explain"><p>Already have a handoff workflow? Eval can test it independently of the SDK and Recogniser.</p><a href="/eval/" class="textlink">Explore Eval</a></div>'));
+  assert.ok(read('motion.js').includes("$$('#products .triptych>div').forEach((el,i)=>{el.insertAdjacentHTML('afterbegin',diagram(i))"), 'line illustrations for the three tools');
 });
 
-test('sections run in the agreed order, in normal document flow', () => {
-  const order = ['h01-h', 'walk-h', 'sao-h', 'arch-h', 'ev-h', 'themes-h', 'close-h'].map((id) => html.indexOf(`id="${id}"`));
-  assert.ok(order.every((i) => i > 0), 'all sections present');
+test('selected research shows three studies and links to all research', () => {
+  assert.ok(home.includes('<section class="wrap pad"><div class="researchTop"><h2>selected <em>research.</em></h2><a class="textlink" href="/research/">All research</a></div>\n<div class="findings"></div></section>'));
+  const b = boot('/');
+  assert.equal(b.log.findings.innerHTML, A.rows());
+  const slugs = [...A.rows().matchAll(/href="\/research\/([^/]+)\/"/g)].map((m) => m[1]);
+  assert.deepEqual(slugs, ['controlled-minimization', 'equal-budget-discovery', 'build-vs-integrate']);
+});
+
+test('closing invitation: request access and the founders address', () => {
+  assert.ok(home.includes('<h2>who sees the<br><em>next message?</em></h2>'));
+  assert.ok(home.includes('<p>Building an AI product that people confide in? Tell us how your team handles sensitive conversations.</p>'));
+  assert.ok(home.includes('<a class="request" href="/request-access/">Request access</a><a class="email" href="mailto:founders@akryth.com">founders@akryth.com</a>'));
+});
+
+test('sections run in the approved order', () => {
+  const order = ['class="opening"', 'id="problem"', 'class="passage"', 'id="products"', 'class="researchTop"', 'class="close"'].map((n) => home.indexOf(n));
+  assert.ok(order.every((i) => i >= 0), 'all sections present');
   assert.deepEqual([...order].sort((a, b) => a - b), order);
 });
 
-const STILLS = [
-  ['02s', 'neither reviewer sees an approved brief (403)'],
-  ['11s', 'both see A/B/C after approval'],
-  ['20s', 'both see A/C after selective withdrawal and revalidation'],
-  ['27s', 'reopening confirms A/C'],
-  ['34s', 'full withdrawal clears the connected views'],
-  ['40s', 'retry denied (410)'],
-];
-
-test('walkthrough shows the six approved stills in order with their exact captions', () => {
-  const imgs = [...html.matchAll(/<img src="\/assets\/demo-sd7\/sd7-01-(\d\ds)\.png"[^>]*><\/a>\s*<figcaption><span class="t">[^<]*<\/span>([^<]+)<\/figcaption>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(imgs, STILLS);
-  for (const [t] of STILLS) {
-    const size = pngSize(`assets/demo-sd7/sd7-01-${t}.png`);
-    assert.deepEqual(size, { width: 1263, height: 541 }, t);
-  }
-  assert.equal(exists('assets/demo-sd7'), true);
-  for (const [t] of STILLS) assert.ok(html.includes(`<a href="/assets/demo-sd7/sd7-01-${t}.png"><img src="/assets/demo-sd7/sd7-01-${t}.png"`), `${t} full-size link`);
+test('Eval example: H-01 states, the three checks and fictional labels', () => {
+  assert.ok(evalExample.includes('<h2>access revoked.<br><em>still visible.</em></h2>'));
+  assert.ok(evalExample.includes('<div class="stepsNav"><button data-state="0">Share a message</button><button data-state="1">Revoke permission</button><button data-state="2">Retest after the fix</button></div>'));
+  assert.ok(evalExample.includes('<div class="verdict" aria-live="polite"><div>Server access <span></span></div><div>Reviewer screen <span></span></div><div>Accessibility tree <span></span></div></div>'));
+  assert.ok(app.includes("const results=[['Allowed','Visible','Visible'],['Revoked','Exposed','Exposed'],['Revoked','Cleared','Cleared']][i];"));
+  assert.ok(evalExample.includes('<div class="caption">Interactive illustration using a fictional message.</div>'));
+  assert.ok(evalExample.includes('<h2>one claim. <em>three checks.</em></h2>'));
+  assert.ok(evalExample.includes('These fictional examples illustrate how Eval compares what the assistant said, what the person authorised and what the system did.'));
+  for (const s of ['The reviewer received the entire chat.', 'The address stayed visible in an open review window.', 'The system queued the message. Delivery is still unconfirmed.']) assert.ok(app.includes(s), s);
 });
 
-test('walkthrough carries the mandatory scope note and synthetic label', () => {
-  assert.match(text, /scope: one synthetic scenario across two connected local reviewer views, shown as cropped stills rather than raw files/);
-  assert.match(text, /copies already saved, downloaded or screenshotted elsewhere are not recalled/);
-  assert.match(text, /no claim about latency, uninterrupted visibility, production use, or an end-to-end run across multiple components/);
-  assert.match(text, /recorded stills from one synthetic scenario\. no live user data; the product itself remains private\./);
-});
-
-test('integration status is stated honestly, with no end-to-end claim', () => {
-  assert.ok(text.includes('Akryth has demonstrated recogniser advisories alongside its SDK, tested a controlled recognition-to-routing path, and separately evaluated synthetic product workflows.'));
-  assert.match(text, /we have not run a single verified end-to-end pass across all three, and we do not claim one/);
-  assert.doesNotMatch(text, /verified end-to-end (run|pass) (shows|showed|proves|confirmed)/i);
-  assert.ok(html.indexOf('href="/eval/"><span class="t">akryth eval') < html.indexOf('href="/sdk/"><span class="t">akryth sdk'), 'eval first');
-  assert.ok(text.includes('a research prototype exploring independent behavioral verification of ai implementations, without requiring our sdk or recogniser.'));
-  assert.ok(text.includes('failing closed when it cannot be sure. private research prototype.'));
-  assert.doesNotMatch(text, /we test what your system actually does|private early access/);
-});
-
-test('every headline number links to its study with its denominator', () => {
-  const ev = html.match(/<section class="sect reveal" aria-labelledby="ev-h">[\s\S]*?<\/section>/)[0];
-  const items = [...ev.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
-  const want = [
-    ['2/2 &rarr; <em>0/2</em>', '78/78', '/research/h01-revocation-exposure/'],
-    ['<em>93%</em> fewer', '2/50 against 27/50', '/research/controlled-minimization/'],
-    ['<em>1.6&times;</em> findings', '8 with independent evaluation', '/research/equal-budget-discovery/'],
-    ['367 &rarr; <em>53</em>', '2,660 reusable runtime lines', '/research/build-vs-integrate/'],
-    ['145/160', '0/170 unsupported certifications', '/research/action-verification/'],
-    ['no universal winner', '27,458 rows', '/research/aegis-nemotron-tradeoffs/'],
+// Integration status must stay honest: Akryth has not made a single verified end-to-end run across
+// the Recogniser, SDK and Eval, so no page, rendered view, script or README may claim one.
+test('no verified end-to-end or full-stack integration claim anywhere; every mention says it has not been made', () => {
+  const sources = [
+    ...htmlFiles().map((f) => [f, textOf(read(f))]),
+    ...Object.entries(A.pages).map(([k, fn]) => [`view ${k}`, textOf(fn())]),
+    ['rows', textOf(A.rows(true))],
+    ['app.js', app],
+    ['README.md', read('README.md')],
   ];
-  assert.equal(items.length, want.length);
-  want.forEach(([big, denom, href], i) => {
-    assert.ok(items[i].includes(big), big);
-    assert.ok(items[i].includes(denom), denom);
-    assert.ok(items[i].includes(`href="${href}"`), href);
-  });
-  assert.match(ev, /98\.9% of required context \(182\/184 spans\)/);
-  assert.match(ev, /not broader coverage/);
-  assert.match(ev, /under matched allowances/);
-  assert.doesNotMatch(html, /equal budgets/);
+  const mention = /end[- ]to[- ]end|full[- ]stack|fully integrated|integrated (across|with all)|single verified run/i;
+  const negated = /has not been made|have not (run|made)|not claimed|do not claim|does not claim|no claim|is not claimed|\bopen:/i;
+  const AFFIRM = [
+    /verified end[- ]to[- ]end (run|pass|integration|flow)s? (shows|showed|proves|proved|confirms|confirmed|demonstrates|demonstrated|passed|succeeded)/i,
+    /\b(we|akryth) (have|has) (run|made|completed|verified|demonstrated) (a|an|the) (single )?(verified )?end[- ]to[- ]end/i,
+    /\b(fully|end[- ]to[- ]end|full[- ]stack) (integrated|verified|validated)\b/i,
+    /full[- ]stack integration/i,
+    /\bproduction[- ]ready\b/i,
+  ];
+  let mentions = 0;
+  for (const [name, raw] of sources) {
+    const flat = raw.replace(/\s+/g, ' ');
+    for (const re of AFFIRM) assert.doesNotMatch(flat, re, `${name}: ${re}`);
+    for (const sentence of flat.split(/(?<=[.!?])\s+/)) {
+      if (!mention.test(sentence)) continue;
+      mentions += 1;
+      assert.match(sentence, negated, `${name}: "${sentence.trim()}" mentions end-to-end integration without saying it has not been made`);
+    }
+  }
+  assert.ok(mentions >= 4, `found ${mentions} honest mentions`);
+  assert.ok(read('README.md').replace(/\s+/g, ' ').includes('A single verified end-to-end run across Recogniser, SDK and Eval has not been made, and is not claimed.'));
+  assert.ok(read('sdk/overview/index.html').includes('a single verified end-to-end run across recogniser, sdk and eval has not been made.'));
+  assert.ok(read('recogniser/overview/index.html').includes('we do not claim a single verified end-to-end run across recogniser, sdk and eval.'));
+  assert.ok(read('eval/overview/index.html').includes('<li><span class="t">open: end-to-end runs</span><span class="d">a single verified run across recogniser, sdk and eval has not been made.</span></li>'));
 });
 
-test('H-01 summary labels the external timing as an upper bound and states the fixture and open limits', () => {
-  assert.ok(text.includes('an upper bound of 9\u201311 ms measured through the browser\u2019s debugging interface'));
-  assert.ok(text.includes('H-01 is a fictional fixture replayed through a new controller, not the original interface'));
-  assert.ok(text.includes('with push updates turned off, an open view clears only on its next request'));
-  assert.ok(text.includes('the in-flight request race remains unverified'));
-});
-
-test('research themes: four factual prototype themes, no offer of a service', () => {
-  const sect = html.match(/<section class="sect reveal" aria-labelledby="themes-h">[\s\S]*?<\/section>/)[0];
-  assert.ok(sect.includes('<p class="sect-label"><span class="n">06</span>research themes</p>'));
-  assert.ok(sect.includes('<h2 id="themes-h">what the prototype explores.</h2>'));
-  assert.ok(sect.includes('<p>akryth is an independent research prototype. our current work focuses on four areas:</p>'));
-  const themes = [...sect.matchAll(/<li><span class="t">([^<]+)<\/span>/g)].map((m) => m[1]);
-  assert.deepEqual(themes, ['behavioral verification on synthetic workflows', 'retestable verification checks across changes', 'disclosure boundaries, withdrawal and revocation receipts', 'exploratory questions']);
-  assert.ok(sect.includes('not yet studied in detail: financial assistants, document collaboration and agent permissions.'));
-  assert.ok(sect.includes('<p class="dim">nothing on this site is an offer of a service. the prototype remains private while we study these problems.</p>'));
-  assert.ok(sect.includes('<a href="/eval/">how the eval prototype works</a>'));
-  assert.doesNotMatch(sect, /paid|pric|pilot|design partner|enterprise|recurring|engagement|roadmap|free|fee|customers|limited spots/i);
-});
-
-test('closing section invites prototype feedback and research enquiries by email', () => {
-  const sect = html.match(/<section class="sect reveal" aria-labelledby="close-h">[\s\S]*?<\/section>/)[0];
-  assert.ok(sect.includes('<p class="sect-label"><span class="n">07</span>feedback &amp; enquiries</p>'));
-  assert.ok(sect.includes('<h2 id="close-h">studying a similar workflow or testing these ideas?</h2>'));
-  assert.ok(sect.includes('<p>tell us about a workflow you would like us to study, or share feedback on the prototype.</p>'));
-  assert.ok(sect.includes('<a class="cta" href="/request-access/">share feedback or enquire &rarr;</a>'));
-  assert.ok(sect.includes('<a class="cta-quiet" href="mailto:founders@akryth.com">founders@akryth.com</a>'));
-  assert.doesNotMatch(sect, /early access|request access &rarr;/);
-});
-
-// ---------- walkthrough behavior (site.js in a small fake DOM) ----------
-function fakeEl(extra = {}) {
-  const attrs = {};
-  const handlers = {};
-  return {
-    hidden: false, disabled: false, tabIndex: 0, textContent: '', focused: 0,
-    classList: { set: new Set(), add(c) { this.set.add(c); }, remove(c) { this.set.delete(c); } },
-    setAttribute(k, v) { attrs[k] = String(v); }, getAttribute(k) { return attrs[k]; },
-    addEventListener(t, fn) { handlers[t] = fn; }, fire(t, e = {}) { handlers[t]({ preventDefault() {}, ...e }); },
-    focus() { this.focused += 1; }, ...extra,
-  };
-}
-
-function boot() {
-  const tabs = Array.from({ length: 6 }, () => fakeEl());
-  const panels = Array.from({ length: 6 }, () => fakeEl());
-  const prev = fakeEl(), next = fakeEl(), pos = fakeEl();
-  const root = fakeEl({
-    querySelectorAll: (sel) => (sel === '[role="tab"]' ? tabs : sel === '[role="tabpanel"]' ? panels : []),
-    querySelector: (sel) => ({ '[data-step="prev"]': prev, '[data-step="next"]': next, '[data-step="pos"]': pos })[sel],
-  });
-  const document = { querySelectorAll: (sel) => (sel === '[data-stepper]' ? [root] : []) };
-  const window = { matchMedia: () => ({ matches: true }) };
-  vm.runInNewContext(js, { window, document, matchMedia: window.matchMedia, innerHeight: 800, setTimeout: () => 0 });
-  return { root, tabs, panels, prev, next, pos };
-}
-
-test('walkthrough is user paced: one still at a time, buttons and arrow keys, no autoplay', () => {
-  const { root, tabs, panels, prev, next, pos } = boot();
-  assert.ok(root.classList.set.has('is-live'));
-  const shown = () => panels.map((p) => !p.hidden);
-  assert.deepEqual(shown(), [true, false, false, false, false, false]);
-  assert.equal(prev.disabled, true);
-  assert.equal(pos.textContent, '1 of 6');
-  next.fire('click');
-  assert.deepEqual(shown(), [false, true, false, false, false, false]);
-  assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
-  tabs[1].fire('keydown', { key: 'End' });
-  assert.deepEqual(shown(), [false, false, false, false, false, true]);
-  assert.equal(next.disabled, true);
-  assert.equal(tabs[5].focused, 1);
-  tabs[5].fire('keydown', { key: 'ArrowRight' });
-  assert.equal(pos.textContent, '1 of 6', 'arrow keys wrap');
-  assert.doesNotMatch(js, /setInterval|\.play\(/);
-  assert.doesNotMatch(html, /\sautoplay\b/);
-});
-
-test('without the script every still and caption is still in the page', () => {
-  assert.equal((html.match(/role="tabpanel"/g) || []).length, 6);
-  assert.doesNotMatch(html, /role="tabpanel"[^>]*\shidden/);
-  assert.match(css, /\.step-tabs\{display:none;/);
-  assert.match(css, /\.stepper\.is-live \.step-tabs\{display:grid\}/);
+test('the home view is the home template, rendered before first paint by a blocking script', () => {
+  assert.equal(A.pages.home(), home);
+  assert.doesNotMatch(html, /<script[^>]*\s(defer|async)/);
+  assert.match(html, /<main id="app"><noscript>[\s\S]*?<\/noscript><\/main>\n<template id="home">/);
 });

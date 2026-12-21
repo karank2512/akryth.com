@@ -23,12 +23,19 @@ test('vercel.json redirects /demo permanently to /request-access/ and /docs to /
   assert.equal(vercel.redirects.length, 5);
 });
 
-test('existing security and font cache headers are preserved', () => {
+test('security headers are preserved, and both approved font folders are cached as immutable', () => {
   const all = vercel.headers.find((h) => h.source === '/(.*)');
   const map = Object.fromEntries(all.headers.map((h) => [h.key, h.value]));
   assert.deepEqual(map, { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });
-  const fonts = vercel.headers.find((h) => h.source === '/fonts/(.*)');
-  assert.deepEqual(fonts.headers, [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }]);
+  for (const src of ['/cormorant-garamond/(.*)', '/dm-sans/(.*)']) {
+    const h = vercel.headers.find((x) => x.source === src);
+    assert.ok(h, src);
+    assert.deepEqual(h.headers, [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }], src);
+  }
+  // The retired fonts/ folder is gone, and so is its cache rule.
+  assert.equal(exists('fonts'), false);
+  assert.deepEqual(vercel.headers.map((h) => h.source), ['/(.*)', '/cormorant-garamond/(.*)', '/dm-sans/(.*)']);
+  assert.deepEqual(Object.keys(vercel).sort(), ['headers', 'redirects'], 'no rewrites, clean-URL or trailing-slash changes');
 });
 
 test('no page links to the retired demo', () => {
