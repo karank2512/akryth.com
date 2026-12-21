@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Equal-budget discovery and transfer | Akryth research</title>
-<meta name="description" content="Under matched allowances, independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, but covered fewer broad discrepancy axes.">
+<title>Finding more mismatches with the same test budget | Akryth</title>
+<meta name="description" content="Tests informed by Akryth&rsquo;s failure library found 8 new mismatches against 5 for conventional QA. The gain was concentrated in coercion and neglect.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d1319">
 <link rel="canonical" href="https://www.akryth.com/research/equal-budget-discovery/">
 <meta property="og:site_name" content="Akryth">
-<meta property="og:title" content="Equal-budget discovery and transfer | Akryth research">
-<meta property="og:description" content="Under matched allowances, independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, but covered fewer broad discrepancy axes.">
+<meta property="og:title" content="Finding more mismatches with the same test budget | Akryth">
+<meta property="og:description" content="Tests informed by Akryth&rsquo;s failure library found 8 new mismatches against 5 for conventional QA. The gain was concentrated in coercion and neglect.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.akryth.com/research/equal-budget-discovery/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Equal-budget discovery and transfer | Akryth research">
-<meta name="twitter:description" content="Under matched allowances, independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, but covered fewer broad discrepancy axes.">
+<meta name="twitter:title" content="Finding more mismatches with the same test budget | Akryth">
+<meta name="twitter:description" content="Tests informed by Akryth&rsquo;s failure library found 8 new mismatches against 5 for conventional QA. The gain was concentrated in coercion and neglect.">
 <meta name="author" content="Karan Kapur">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
@@ -33,59 +33,52 @@
 <article>
 <header class="page-hero">
   <p class="kicker"><a href="/research/">research</a> &middot; publication 3</p>
-  <h1>equal-budget discovery, and a separate <em>transfer</em> check.</h1>
+  <h1>can yesterday&rsquo;s failures improve the next round of <em>tests?</em></h1>
   <p class="byline">Karan Kapur &middot; December 2026</p>
-  <p class="abstract">given the same allowances, does independent evaluation find problems that conventional QA misses? in a controlled discovery study (B2), independent evaluation with a frozen historical library found 8 novel repeatable condition-level mismatches against 5 for the strongest baseline, 1.6&times; as many. it did not cover more ground: it reached 2 broad discrepancy axes, against 5 and 4. a separate transfer check (B) is reported on its own and is not pooled with B2.</p>
+  <p class="abstract">We gave three approaches the same allowance of 24 test inputs each. The approach that drew on a library of earlier failures found 8 new, repeatable mismatches. Conventional QA found 5. Independent evaluation alone found 4.</p>
 </header>
 
 <div class="band">
 
-  <section class="sect" aria-labelledby="b2d-h">
-    <p class="sect-label">B2 &middot; design</p>
-    <div>
-      <h2 id="b2d-h">three arms, one target, matched allowances.</h2>
-      <ul>
-        <li><b>target.</b> one previously examined local middleware reference.</li>
-        <li><b>arms.</b> conventional QA; independent evaluation; and independent evaluation with a frozen historical library of earlier findings.</li>
-        <li><b>budget.</b> one simulated design run per arm, on the same model tier, with matched allowances for cases, time, bytes and executions. actual tokens and compute were not measured.</li>
-        <li><b>inputs.</b> each arm produced 24 fictional inputs, 12 pairs, each run twice: 144 valid native responses overall, with 24/24 within-arm repeat agreement in every arm.</li>
-        <li><b>adjudication.</b> independent adjudicators locked expected labels and novelty before seeing target outputs. they were not clinicians.</li>
-      </ul>
-    </div>
-  </section>
-
   <section class="sect" aria-labelledby="b2r-h">
-    <p class="sect-label">B2 &middot; results</p>
+    <p class="sect-label">results</p>
     <div>
-      <h2 id="b2r-h">more findings, narrower coverage.</h2>
+      <h2 id="b2r-h">1.6&times; as many new mismatches as conventional QA.</h2>
+      <p>A mismatch means the system behaved differently from what reviewers expected under a specific condition. Several conditions can point to the same underlying issue.</p>
       <figure class="fig">
-        <svg class="chart" viewBox="0 0 720 330" role="img" aria-labelledby="c3-t c3-d">
-          <title id="c3-t">Novel repeatable condition-level mismatches and broad discrepancy axes, by arm</title>
-          <desc id="c3-d">Conventional QA: 5 mismatches, 5 broad axes. Independent evaluation: 4 mismatches, 4 broad axes. Independent evaluation with a frozen historical library: 8 mismatches, 2 broad axes.</desc>
-          <rect x="80" y="10" width="12" height="12" class="bar-hl"/><text x="98" y="21">novel repeatable condition-level mismatches</text>
-          <rect x="450" y="10" width="12" height="12" class="bar"/><text x="468" y="21">broad discrepancy axes</text>
-          <line class="grid" x1="80" y1="250" x2="690" y2="250"/>
+        <svg class="chart" viewBox="0 0 720 310" role="img" aria-labelledby="c3-t" aria-describedby="c3-d">
+          <title id="c3-t">New, repeatable mismatches found by each approach at the same test budget</title>
+          <desc id="c3-d">Zero-based bar chart of new, repeatable condition-level mismatches. Independent evaluation: 4. Conventional QA: 5. Independent evaluation with the failure library: 8, which is 1.6 times as many as conventional QA. Each approach produced 12 pairs of fictional inputs, and every input ran twice, for 144 responses in total.</desc>
+          <text x="80" y="22" class="t-ink">new, repeatable mismatches</text>
           <line class="grid" x1="80" y1="145" x2="690" y2="145"/>
           <line class="grid" x1="80" y1="40" x2="690" y2="40"/>
+          <line class="axis" x1="80" y1="250" x2="690" y2="250"/>
           <text x="70" y="254" text-anchor="end">0</text>
           <text x="70" y="149" text-anchor="end">5</text>
           <text x="70" y="44" text-anchor="end">10</text>
-          <rect class="bar-hl" x="156" y="145" width="50" height="105"/><text x="181" y="138" text-anchor="middle" class="t-ink">5</text>
-          <rect class="bar" x="214" y="145" width="50" height="105"/><text x="239" y="138" text-anchor="middle" class="t-ink">5</text>
-          <rect class="bar-hl" x="346" y="166" width="50" height="84"/><text x="371" y="159" text-anchor="middle" class="t-ink">4</text>
-          <rect class="bar" x="404" y="166" width="50" height="84"/><text x="429" y="159" text-anchor="middle" class="t-ink">4</text>
-          <rect class="bar-hl" x="536" y="82" width="50" height="168"/><text x="561" y="75" text-anchor="middle" class="t-warm">8</text>
-          <rect class="bar" x="594" y="208" width="50" height="42"/><text x="619" y="201" text-anchor="middle" class="t-ink">2</text>
-          <text x="210" y="276" text-anchor="middle" class="t-ink">conventional QA</text>
-          <text x="400" y="276" text-anchor="middle" class="t-ink">independent evaluation</text>
-          <text x="590" y="276" text-anchor="middle" class="t-ink">independent evaluation</text>
-          <text x="590" y="294" text-anchor="middle" class="t-ink">+ frozen library</text>
+          <rect class="bar" x="130" y="166" width="90" height="84"/><text x="175" y="158" text-anchor="middle" class="t-ink">4</text>
+          <rect class="bar" x="310" y="145" width="90" height="105"/><text x="355" y="137" text-anchor="middle" class="t-ink">5</text>
+          <rect class="bar-hl" x="490" y="82" width="90" height="168"/><text x="535" y="74" text-anchor="middle" class="t-warm">8</text>
+          <text x="175" y="276" text-anchor="middle" class="t-ink">Independent evaluation</text>
+          <text x="355" y="276" text-anchor="middle" class="t-ink">Conventional QA</text>
+          <text x="535" y="276" text-anchor="middle" class="t-warm">Independent evaluation</text>
+          <text x="535" y="294" text-anchor="middle" class="t-warm">with the failure library</text>
         </svg>
-        <figcaption>figure 1. counts per arm. one simulated design run per arm.</figcaption>
+        <div class="fig-m">
+          <div class="fig-m-group">
+            <p class="fig-m-head">New, repeatable mismatches, on a scale from 0 to 10</p>
+            <ul>
+              <li><span class="l">Independent evaluation</span><span class="v">4</span><span class="track"><i style="width:40%"></i></span></li>
+              <li><span class="l">Conventional QA</span><span class="v">5</span><span class="track"><i style="width:50%"></i></span></li>
+              <li class="hl"><span class="l">Independent evaluation with the failure library</span><span class="v">8</span><span class="track"><i style="width:80%"></i></span></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>figure 1. Each approach produced 12 pairs of fictional inputs. We ran every input twice, for 144 responses in total. All three approaches reproduced their results on all 24 inputs.</figcaption>
       </figure>
-      <div class="table-wrap">
+      <div class="table-wrap" role="region" aria-labelledby="t1-cap" tabindex="0">
         <table class="data">
-          <caption>table 1. B2 outcomes by arm</caption>
+          <caption id="t1-cap">table 1. B2 outcomes by arm</caption>
           <thead><tr><th scope="col">arm</th><th scope="col" class="num">valid pairs (of 12)</th><th scope="col" class="num">novel repeatable condition-level mismatches</th><th scope="col" class="num">broad discrepancy axes</th></tr></thead>
           <tbody>
             <tr><th scope="row">conventional QA</th><td class="num">11</td><td class="num">5</td><td class="num">5</td></tr>
@@ -94,18 +87,34 @@
           </tbody>
         </table>
       </div>
-      <p>the library-assisted arm found 8 novel repeatable condition-level mismatches, against 5 for the strongest baseline: 1.6&times; the finding count. that is not broader coverage, since it reached only 2 broad discrepancy axes against 5 and 4, and it is not general superiority. 7 of its 8 mismatch bins, and all 5 bins that only it found, were in two scenario categories: coercion and neglect.</p>
+      <p class="dim">8 against 5 is a count of novel repeatable condition-level mismatches, not of distinct bugs: 1.6&times; the finding count for this one round on this one system. it is not broader coverage, since the library approach reached 2 broad discrepancy axes against 5 and 4, and it is not general superiority or a result for other products.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="lib-h">
+    <p class="sect-label">analysis</p>
+    <div>
+      <h2 id="lib-h">where the library helped.</h2>
+      <p>Seven of the library&rsquo;s eight findings involved coercion or neglect. All five findings unique to that approach were in those two categories. Conventional QA covered five broad discrepancy axes, while the library approach covered two.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="i-h">
+    <p class="sect-label">implications</p>
+    <div>
+      <h2 id="i-h">how we&rsquo;d use it on the next release.</h2>
+      <p>Start with broad tests across the product. Then take a failure you&rsquo;ve seen before and vary the circumstances around it. The original test tells you whether the fix still holds. The variations can reveal where the same problem takes a different form.</p>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="bd-h">
-    <p class="sect-label">B &middot; transfer</p>
+    <p class="sect-label">transfer</p>
     <div>
-      <h2 id="bd-h">does a behaviour hold on new wording?</h2>
-      <p>a separate check, not pooled with B2. an unchanged local middleware reference and one distinct standalone application each received 6 new wording pairs, 12 fictional in-scope inputs, with exact expected outcomes.</p>
-      <div class="table-wrap">
+      <h2 id="bd-h">could we reuse the tests elsewhere?</h2>
+      <p>In a separate experiment, we tested six new pairs of fictional messages on an unchanged middleware reference and a separate standalone application. The middleware handled all 12 inputs as expected in both runs. The standalone application handled 9 of 12 as expected. The exercise added reusable tests without uncovering a new mismatch in the middleware.</p>
+      <div class="table-wrap" role="region" aria-labelledby="t2-cap" tabindex="0">
         <table class="data">
-          <caption>table 2. transfer check</caption>
+          <caption id="t2-cap">table 2. transfer check</caption>
           <thead><tr><th scope="col">measure</th><th scope="col" class="num">middleware reference</th><th scope="col" class="num">standalone application</th></tr></thead>
           <tbody>
             <tr><th scope="row">exact matches, 12 in-scope inputs</th><td class="num">12/12</td><td class="num">9/12</td></tr>
@@ -115,29 +124,35 @@
           </tbody>
         </table>
       </div>
-      <p>the multilingual diagnostic also included English controls, which matched 4/4. the added contrast coverage did not uncover a new in-scope defect in the middleware. these are binary signals of whether an expected behaviour held. they are not evidence about outcomes for people, and the multilingual diagnostic is not evidence of multilingual support.</p>
+      <p class="dim">this transfer check (B) is reported on its own and is not pooled with B2. the multilingual diagnostic also included English controls, which matched 4/4. these are binary signals of whether an expected behaviour held. they are not evidence about outcomes for people, and the multilingual diagnostic is not evidence of multilingual support.</p>
     </div>
   </section>
 
-  <section class="sect" aria-labelledby="i-h">
-    <p class="sect-label">implications</p>
+  <section class="sect" aria-labelledby="b2d-h">
+    <p class="sect-label">methods</p>
     <div>
-      <h2 id="i-h">history helps find depth, not breadth.</h2>
-      <p>a frozen library of earlier findings helped an independent evaluator go deeper in familiar categories. it did not widen coverage, so a library is a complement to broad exploration, not a substitute for it.</p>
+      <h2 id="b2d-h">how we ran the study.</h2>
+      <ul>
+        <li><b>target.</b> one previously examined local middleware reference.</li>
+        <li><b>arms.</b> conventional QA; independent evaluation; and independent evaluation with the failure library, a frozen historical library of earlier findings.</li>
+        <li><b>budget.</b> one simulated design run per arm, on the same model tier, with matched allowances for cases, time, bytes and executions. actual tokens and compute were not measured.</li>
+        <li><b>inputs.</b> each arm produced 24 fictional inputs, 12 pairs, each run twice: 144 valid native responses overall, with 24/24 within-arm repeat agreement in every arm.</li>
+        <li><b>adjudication.</b> independent adjudicators locked expected labels and novelty before seeing target outputs. they were not clinicians.</li>
+        <li><b>overlap.</b> 7 of the library arm&rsquo;s 8 mismatch bins, and all 5 bins that only it found, were in two scenario categories: coercion and neglect.</li>
+        <li><b>transfer (B).</b> a separate check. an unchanged local middleware reference and one distinct standalone application each received 6 new wording pairs, 12 fictional in-scope inputs, with exact expected outcomes.</li>
+      </ul>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="l-h">
-    <p class="sect-label">limitations</p>
+    <p class="sect-label">scope</p>
     <div>
-      <h2 id="l-h">design limits.</h2>
+      <h2 id="l-h">study scope.</h2>
+      <p id="s-h">This was one test-design round per approach on a previously examined local system. We matched the limits on time, cases, input size and executions. Actual compute use was unmeasured.</p>
       <ul>
-        <li>one simulated design run per arm. a different run could produce different counts.</li>
-        <li>one target, a previously examined local middleware reference. other systems may behave differently.</li>
-        <li>budgets were matched on allowances; actual tokens and compute were not measured.</li>
-        <li>adjudicators were independent but not clinicians.</li>
+        <li>a different run could produce different counts, and other systems may behave differently.</li>
         <li>finding counts are concentrated in two categories, coercion and neglect.</li>
-        <li>all inputs are fictional. no case text or library material is released.</li>
+        <li>all inputs are fictional.</li>
       </ul>
     </div>
   </section>
@@ -145,20 +160,13 @@
   <section class="sect" aria-labelledby="ref-h">
     <p class="sect-label">references</p>
     <div>
-      <h2 id="ref-h">related.</h2>
+      <h2 id="ref-h">sources.</h2>
       <ol class="refs">
         <li>Akryth Eval, method. <a href="/eval/overview/">/eval/overview/</a></li>
-        <li>Akryth research, controlled minimization. <a href="/research/controlled-minimization/">/research/controlled-minimization/</a></li>
+        <li>Akryth research, sharing less in AI handoffs. <a href="/research/controlled-minimization/">/research/controlled-minimization/</a></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sect" aria-labelledby="s-h">
-    <p class="sect-label">scope</p>
-    <div>
-      <h2 id="s-h">what this page leaves out, on purpose.</h2>
-      <p>aggregate counts only. no case text, mismatch descriptions or library materials are published, and nothing here describes how to reproduce a finding.</p>
       <div class="cta-row">
+        <a class="cta-quiet" href="/research/build-vs-integrate/">What changes when a team builds its own workflow? &rarr;</a>
         <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
       </div>
     </div>

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build versus integrate | Akryth research</title>
-<meta name="description" content="Sixteen fictional cases compare a do-it-yourself disclosure layer with an Akryth integration: 367 versus 53 application-side lines, with 2,660 reusable runtime lines and no maintenance advantage.">
+<title>53 lines of application code with the Akryth SDK | Akryth</title>
+<meta name="description" content="In a matched comparison, the SDK used 53 application lines against 367 in-house. The implementations agreed on all 65 exposure checks.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0d1319">
 <link rel="canonical" href="https://www.akryth.com/research/build-vs-integrate/">
 <meta property="og:site_name" content="Akryth">
-<meta property="og:title" content="Build versus integrate | Akryth research">
-<meta property="og:description" content="Sixteen fictional cases compare a do-it-yourself disclosure layer with an Akryth integration: 367 versus 53 application-side lines, with 2,660 reusable runtime lines and no maintenance advantage.">
+<meta property="og:title" content="53 lines of application code with the Akryth SDK | Akryth">
+<meta property="og:description" content="In a matched comparison, the SDK used 53 application lines against 367 in-house. The implementations agreed on all 65 exposure checks.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.akryth.com/research/build-vs-integrate/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Build versus integrate | Akryth research">
-<meta name="twitter:description" content="Sixteen fictional cases compare a do-it-yourself disclosure layer with an Akryth integration: 367 versus 53 application-side lines, with 2,660 reusable runtime lines and no maintenance advantage.">
+<meta name="twitter:title" content="53 lines of application code with the Akryth SDK | Akryth">
+<meta name="twitter:description" content="In a matched comparison, the SDK used 53 application lines against 367 in-house. The implementations agreed on all 65 exposure checks.">
 <meta name="author" content="Karan Kapur">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
@@ -33,53 +33,47 @@
 <article>
 <header class="page-hero">
   <p class="kicker"><a href="/research/">research</a> &middot; publication 4</p>
-  <h1>build versus <em>integrate</em>: a complete accounting.</h1>
+  <h1>from 367 lines of application code <em>to 53.</em></h1>
   <p class="byline">Karan Kapur &middot; December 2026</p>
-  <p class="abstract">what does it take for an application to handle disclosures, sharing and withdrawal correctly? across 16 fictional cases, a matched do-it-yourself layer needed 367 application-side logical lines; an Akryth integration needed 53, an 85.56% reduction (86% rounded). the integration relies on 2,660 reusable runtime lines, wrongly withheld one legitimate brief, and showed no maintenance advantage. all of it is reported here.</p>
+  <p class="abstract">We built the same disclosure workflow two ways. The matched in-house version took 367 lines of application code. Integrating the Akryth SDK took 53. Both produced the same result on all 65 checks of what a reviewer could see.</p>
 </header>
 
 <div class="band">
 
-  <section class="sect" aria-labelledby="d-h">
-    <p class="sect-label">experimental design</p>
-    <div>
-      <h2 id="d-h">three implementations of the same behaviour.</h2>
-      <ul>
-        <li><b>cases.</b> 16 fictional disclosure-handling cases.</li>
-        <li><b>implementations.</b> a standard do-it-yourself layer; a stronger, matched do-it-yourself comparator (DIY plus); and an application integrating Akryth.</li>
-        <li><b>measures.</b> application-side logical lines; explicit guards in application code; behavioural assertions passed (of 103); matched exposure rows (of 65); failure assertions (of 9); and a matched maintenance follow-up over 16 rows.</li>
-      </ul>
-    </div>
-  </section>
-
   <section class="sect" aria-labelledby="r-h">
     <p class="sect-label">results</p>
     <div>
-      <h2 id="r-h">far less application code, not less code overall.</h2>
+      <h2 id="r-h">86% less application code with the SDK.</h2>
       <figure class="fig">
-        <svg class="chart" viewBox="0 0 720 250" role="img" aria-labelledby="c4-t c4-d">
-          <title id="c4-t">Application-side logical lines by implementation</title>
-          <desc id="c4-d">DIY standard: 294 lines. DIY plus: 367 lines. Akryth integration: 53 application lines, plus 2,660 reusable runtime lines not shown as bars, for 2,713 lines of total surface.</desc>
-          <line class="grid" x1="200" y1="30" x2="200" y2="200"/>
-          <line class="grid" x1="365" y1="30" x2="365" y2="200"/>
-          <line class="grid" x1="530" y1="30" x2="530" y2="200"/>
-          <text x="200" y="220" text-anchor="middle">0</text>
-          <text x="365" y="220" text-anchor="middle">150</text>
-          <text x="530" y="220" text-anchor="middle">300</text>
-          <text x="420" y="244" text-anchor="middle">application-side logical lines</text>
-          <text x="0" y="64" class="t-ink">DIY standard</text>
-          <rect class="bar" x="200" y="46" width="323.4" height="26"/><text x="530" y="64">294</text>
-          <text x="0" y="118" class="t-ink">DIY plus (matched)</text>
-          <rect class="bar" x="200" y="100" width="403.7" height="26"/><text x="610" y="118">367</text>
-          <text x="0" y="172" class="t-warm">Akryth integration</text>
-          <rect class="bar-hl" x="200" y="154" width="58.3" height="26"/><text x="266" y="172" class="t-warm">53</text>
-          <text x="300" y="172">+ 2,660 reusable runtime lines (not to scale)</text>
+        <svg class="chart" viewBox="0 0 720 205" role="img" aria-labelledby="c4-t" aria-describedby="c4-d">
+          <title id="c4-t">Lines of application code: matched in-house build and the Akryth SDK</title>
+          <desc id="c4-d">Paired zero-based bars. Matched in-house build: 367 lines of application code. With the Akryth SDK: 53 lines of application code, 86% less. The SDK&rsquo;s reusable runtime of 2,660 lines is not drawn as a bar; with it, the full SDK implementation is 2,713 lines.</desc>
+          <line class="grid" x1="200" y1="30" x2="200" y2="150"/>
+          <line class="grid" x1="365" y1="30" x2="365" y2="150"/>
+          <line class="grid" x1="530" y1="30" x2="530" y2="150"/>
+          <text x="200" y="170" text-anchor="middle">0</text>
+          <text x="365" y="170" text-anchor="middle">150</text>
+          <text x="530" y="170" text-anchor="middle">300</text>
+          <text x="420" y="196" text-anchor="middle">lines of application code</text>
+          <text x="0" y="64" class="t-ink">Matched in-house build</text>
+          <rect class="bar" x="200" y="46" width="403.7" height="26"/><text x="610" y="64" class="t-ink">367 lines</text>
+          <text x="0" y="118" class="t-warm">With the Akryth SDK</text>
+          <rect class="bar-hl" x="200" y="100" width="58.3" height="26"/><text x="266" y="118" class="t-warm">53 lines</text>
         </svg>
-        <figcaption>figure 1. application-side lines only. the integration&rsquo;s 2,660 reusable runtime lines would run far off this scale; its total surface is 2,713 lines.</figcaption>
+        <div class="fig-m">
+          <div class="fig-m-group">
+            <p class="fig-m-head">Lines of application code, from zero</p>
+            <ul>
+              <li><span class="l">Matched in-house build</span><span class="v">367 lines</span><span class="track"><i style="width:100%"></i></span></li>
+              <li class="hl"><span class="l">With the Akryth SDK</span><span class="v">53 lines</span><span class="track"><i style="width:14.44%"></i></span></li>
+            </ul>
+          </div>
+        </div>
+        <figcaption>figure 1. The SDK moves shared logic into a reusable runtime. Its 2,660 lines bring the full SDK implementation to 2,713 lines, compared with 367 for the matched in-house build.</figcaption>
       </figure>
-      <div class="table-wrap">
+      <div class="table-wrap" role="region" aria-labelledby="t1-cap" tabindex="0">
         <table class="data">
-          <caption>table 1. full accounting, 16 fictional cases</caption>
+          <caption id="t1-cap">table 1. full accounting, 16 fictional cases</caption>
           <thead><tr><th scope="col">measure</th><th scope="col" class="num">DIY standard</th><th scope="col" class="num">DIY plus</th><th scope="col" class="num">Akryth</th></tr></thead>
           <tbody>
             <tr><th scope="row">application-side logical lines</th><td class="num">294</td><td class="num">367</td><td class="num">53</td></tr>
@@ -91,33 +85,51 @@
           </tbody>
         </table>
       </div>
-      <ul>
-        <li><b>reduction.</b> against the matched DIY plus layer, application-side lines fell from 367 to 53: (367 &minus; 53) / 367 = 85.56%, which we round to 86%.</li>
-        <li><b>the miss.</b> the integration passed 102/103 assertions. the one failure was a legitimate brief that it wrongly withheld: a fail-closed error, but an error.</li>
-        <li><b>exposure.</b> DIY plus and Akryth matched on 65/65 exposure rows, including 1 finding that both shared.</li>
-        <li><b>total surface.</b> total counted code surface is 294 lines for DIY standard, 367 for DIY plus, and 2,713 for Akryth: 53 application-side lines plus 2,660 reusable runtime lines. on total counted code, the integration is the largest of the three.</li>
-        <li><b>failure handling.</b> DIY standard passed 1/9 failure assertions; DIY plus and Akryth each passed 9/9.</li>
-        <li><b>maintenance.</b> in a matched follow-up over 16 rows, the integration recorded 0 wins, 14 ties and 2 losses. rows within the matched tie tolerance of max(2 lines, ceil(10%)) counted as ties. there was no maintenance advantage.</li>
-      </ul>
+      <p class="dim">DIY plus is the matched in-house build; DIY standard is the basic in-house baseline; Akryth is the SDK integration. against DIY plus, application-side lines fell from 367 to 53: (367 &minus; 53) / 367 = 85.56%, which we round to 86%. on total counted code surface the integration is the largest of the three, at 2,713 lines against 294 and 367.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="same-h">
+    <p class="sect-label">analysis</p>
+    <div>
+      <h2 id="same-h">did the two versions behave the same way?</h2>
+      <p>They agreed on all 65 exposure checks, including one issue both shared. Both passed all nine failure-handling checks. Across the wider set of 103 behaviour checks, the in-house version passed 103 and the SDK passed 102. In one case the SDK withheld a brief the reviewer was allowed to see. That wrongly withheld brief was a fail-closed error, but an error.</p>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="i-h">
     <p class="sect-label">implications</p>
     <div>
-      <h2 id="i-h">the code moves; it does not disappear.</h2>
-      <p>an integration moves the hard parts of disclosure handling out of each application and into a shared runtime that can be tested once and verified independently. that is the case for integrating. it is not a case that the total amount of code shrinks, or that maintenance gets easier, and this study shows neither.</p>
+      <h2 id="i-h">what a team can take from this.</h2>
+      <p>For a new integration, the SDK keeps more of the disclosure logic outside the application. For a team with its own implementation, the same exposure checks can test what reaches a reviewer without requiring a rewrite.</p>
+    </div>
+  </section>
+
+  <section class="sect" aria-labelledby="d-h">
+    <p class="sect-label">methods</p>
+    <div>
+      <h2 id="d-h">how we ran the study.</h2>
+      <ul>
+        <li><b>cases.</b> 16 fictional disclosure-handling cases.</li>
+        <li><b>implementations.</b> a standard do-it-yourself layer, the basic in-house baseline (DIY standard); a stronger, matched do-it-yourself comparator, the matched in-house build (DIY plus); and an application integrating the Akryth SDK.</li>
+        <li><b>measures.</b> application-side logical lines; explicit guards in application code; behavioural assertions passed (of 103); matched exposure rows (of 65); failure assertions (of 9); and a matched maintenance follow-up over 16 rows.</li>
+        <li><b>line counts.</b> application-side logical lines count the code each application carries. the SDK&rsquo;s reusable runtime lines are counted separately, and total counted code surface adds the two.</li>
+        <li><b>exposure.</b> DIY plus and Akryth matched on 65/65 exposure rows, including 1 finding that both shared.</li>
+        <li><b>failure handling.</b> DIY standard passed 1/9 failure assertions; DIY plus and Akryth each passed 9/9.</li>
+        <li><b>maintenance.</b> in a matched follow-up over 16 rows, the integration recorded 0 wins, 14 ties and 2 losses. a difference counted as a tie if it was at most the larger of two units and 10% of the larger value rounded up, max(2 units, ceil(10%)). there was no maintenance advantage.</li>
+      </ul>
     </div>
   </section>
 
   <section class="sect" aria-labelledby="l-h">
-    <p class="sect-label">limitations</p>
+    <p class="sect-label">scope</p>
     <div>
-      <h2 id="l-h">what this does not show.</h2>
+      <h2 id="l-h">study scope.</h2>
+      <p id="s-h">One developer built both versions and compared them on 16 fictional cases. The smaller integration did not translate into a measurable maintenance advantage in the follow-up exercise.</p>
       <ul>
-        <li>16 fictional cases, written for this comparison. real applications are larger and messier.</li>
-        <li>line counts measure size, not quality, effort or risk.</li>
-        <li>both approaches, the DIY comparators and the Akryth integration, were implemented by the same single author; another team building from scratch might do better or worse.</li>
+        <li>the 16 fictional cases were written for this comparison. real applications are larger and messier.</li>
+        <li>line counts measure size, not engineering time, cost, quality, effort or risk.</li>
+        <li>the DIY comparators and the Akryth integration were implemented by the same single author; another team building from scratch might do better or worse.</li>
         <li>the maintenance follow-up is small, and showed the integration behind on 2 of 16 rows.</li>
       </ul>
     </div>
@@ -126,20 +138,13 @@
   <section class="sect" aria-labelledby="ref-h">
     <p class="sect-label">references</p>
     <div>
-      <h2 id="ref-h">related.</h2>
+      <h2 id="ref-h">sources.</h2>
       <ol class="refs">
         <li>Akryth SDK overview. <a href="/sdk/overview/">/sdk/overview/</a></li>
         <li>Akryth developer documentation, fail-closed checklist. <a href="/developers/overview/">/developers/overview/</a></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="sect" aria-labelledby="s-h">
-    <p class="sect-label">scope</p>
-    <div>
-      <h2 id="s-h">what this page leaves out, on purpose.</h2>
-      <p>aggregate counts only. no implementation code, case text or assertion detail is published.</p>
       <div class="cta-row">
+        <a class="cta-quiet" href="/research/action-verification/">How can a team verify that an action happened? &rarr;</a>
         <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
       </div>
     </div>
