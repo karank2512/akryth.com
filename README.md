@@ -10,11 +10,11 @@ Akryth is an independent research prototype. This repository is the public
 website, [www.akryth.com](https://www.akryth.com/), which documents the model
 and publishes verified research. The prototype itself is private.
 
-**[Research enquiries & prototype feedback](https://www.akryth.com/request-access/)** - or email founders@akryth.com.
+**[Request access](https://www.akryth.com/request-access/)** - or email founders@akryth.com.
 
-- [Synthetic sample report](https://www.akryth.com/eval/): what an Akryth Eval
-  report looks like, on an illustrative fictional workflow.
-- [Developer documentation](https://www.akryth.com/developers/): statement,
+- [Akryth Eval](https://www.akryth.com/eval/) and its
+  [technical overview and synthetic sample report](https://www.akryth.com/eval/overview/).
+- [Developer documentation](https://www.akryth.com/developers/overview/): statement,
   authority and outcome, the disclosure lifecycle, withdrawal and receipts.
 
 ---
@@ -68,24 +68,51 @@ run across Recogniser, SDK and Eval has not been made, and is not claimed.
 
 - **[Akryth Eval](https://www.akryth.com/eval/)** - a research prototype for
   independent behavioral verification of AI implementations: scope, fictional
-  cases, run, verify, report, retest.
+  cases, run, verify, report, retest
+  ([overview](https://www.akryth.com/eval/overview/)).
 - **[Akryth SDK](https://www.akryth.com/sdk/)** - `@akryth/disclosure-sdk`,
-  part of the private research prototype, not published publicly.
+  part of the private research prototype, not published publicly
+  ([overview](https://www.akryth.com/sdk/overview/)).
 - **[Akryth Recogniser](https://www.akryth.com/recogniser/)** - advisory
-  signals; never autonomous enforcement without explicit host rules.
+  signals; never autonomous enforcement without explicit host rules
+  ([overview](https://www.akryth.com/recogniser/overview/)).
 
 Nothing in this repository or on the site is an offer of a service.
 
-## Walkthrough
+## Site
 
-The home page has a user-paced walkthrough of six recorded stills from one
-synthetic scenario across two connected local reviewer views: no brief before
-approval (403), context A/B/C after approval, A/C after selective
-withdrawal and on reopening, cleared views after full withdrawal, and a denied
-retry (410). It contains no live user data. Copies already saved or
-screenshotted elsewhere are not recalled, and the stills make no claim about
-latency, uninterrupted visibility, production use or an end-to-end run across
-components.
+The landing pages share one approved static front end: `style.css` and
+`motion.css` (loaded in that order), `motion.js` and `app.js` (loaded in that
+order), and two self-hosted font families. Each route has its own HTML entry
+point with its own title, description, canonical URL and social metadata, so
+direct loads, refreshes and back and forward navigation all work. `app.js`
+renders the page for the current path, moves between these routes with the
+History API and keeps the older hash addresses working: `/#eval` opens
+`/eval/` and `/#access` opens `/request-access/`; `/#products`, `/#problem`
+and `/#handoff` scroll to their sections on the home page; `/eval/#finding`
+opens the H-01 finding section on `/eval/`, and `/#finding` on `/` falls back
+to `#handoff`. Each entry point also carries a short no-script fallback with
+plain links, and the home fallback keeps a `#products` target so `/#products`
+resolves without scripts too.
+
+| Route | Page |
+| --- | --- |
+| `/` | home |
+| `/eval/` | Akryth Eval, with interactive fictional examples |
+| `/sdk/` | Akryth SDK, with a fictional withdrawal walkthrough |
+| `/recogniser/` | Akryth Recogniser |
+| `/developers/` | developer landing page |
+| `/research/` | the six studies, each with an expandable summary |
+| `/request-access/` | an email link and a Copy address button, no form |
+
+The earlier detailed pages remain available as plain documents at
+`/eval/overview/`, `/sdk/overview/`, `/recogniser/overview/` and
+`/developers/overview/`, alongside the six research articles, `/privacy/` and
+`/terms/`. These twelve pages share the approved header, footer, palette and
+typefaces: each loads `style.css` and then `assets/site.css`, which styles the
+long-form content, and `assets/site.js`, which runs the small-screen menu. All
+interactive examples use fictional messages and run in the browser; they send
+nothing.
 
 ## Research
 
@@ -114,16 +141,20 @@ cd akryth.com
 npm test
 ```
 
-To preview the pages locally, serve the folder with any static file server,
-for example `python3 -m http.server 8080`, and open http://localhost:8080/.
+To preview the pages locally, serve the repository root with any static file
+server, for example `python3 -m http.server 8080 --bind 127.0.0.1`, and open
+http://127.0.0.1:8080/. Opening an HTML file directly from disk does not work,
+because pages use root-relative paths for styles, scripts and fonts.
 
 ## Public interfaces
 
 - Static pages only. No forms, no server-side form collection, no submission
   tracking, no cookies, no analytics, no third-party requests.
-- Research enquiries and prototype feedback use a plain
-  `mailto:founders@akryth.com` link.
-- `vercel.json` sets security headers, long-lived font caching and permanent
+- Access requests, research enquiries and prototype feedback use a plain
+  `mailto:founders@akryth.com` link. The Copy address button on
+  `/request-access/` only copies the address to the clipboard.
+- `vercel.json` sets security headers, long-lived font caching for both font
+  folders and permanent
   (308) redirects from retired routes to `/request-access/` and
   `/developers/`. The retired interactive walkthrough remains in Git history.
 - `robots.txt` and `sitemap.xml` list every public page.
@@ -131,16 +162,24 @@ for example `python3 -m http.server 8080`, and open http://localhost:8080/.
 ## Repository structure
 
 ```
-index.html                  home
-request-access/             research enquiries and feedback (mailto only)
-eval/ sdk/ recogniser/      prototype component pages
-developers/                 developer documentation
-research/                   research index and six articles
+index.html                  home (approved front end)
+eval/ sdk/ recogniser/      component landing pages (approved front end)
+developers/                 developer landing page (approved front end)
+research/index.html         research landing page (approved front end)
+request-access/             access requests by email (mailto only, no form)
+style.css motion.css        approved styles; motion.css loads after style.css
+motion.js app.js            scroll choreography, then routes and examples
+cormorant-garamond/         Cormorant Garamond (SIL OFL, see OFL.txt)
+dm-sans/                    DM Sans (SIL OFL, see OFL.txt)
+eval/overview/ sdk/overview/ recogniser/overview/ developers/overview/
+                            detailed technical overviews
+research/<study>/           six research articles
 privacy/ terms/             plain-language drafts
-assets/site.css             shared styles
-assets/site.js              reveals and the walkthrough (progressive enhancement)
-assets/demo-sd7/            six approved walkthrough stills
-fonts/                      self-hosted EB Garamond (SIL OFL, see fonts/OFL.txt)
+assets/site.css             long-form styles for the overview, research and
+                            legal pages, loaded after style.css
+assets/site.js              small-screen menu and progressive enhancement for
+                            those pages
+assets/demo-sd7/            six recorded walkthrough stills (kept, unlinked)
 favicon.svg robots.txt sitemap.xml vercel.json
 test/                       node --test suites, no dependencies
 ```
@@ -156,7 +195,8 @@ test/                       node --test suites, no dependencies
 
 ## License and contact
 
-No license has been granted for the site's code or content yet. The EB Garamond
-fonts are distributed under the SIL Open Font License (`fonts/OFL.txt`).
+No license has been granted for the site's code or content yet. The fonts are
+distributed under the SIL Open Font License: Cormorant Garamond
+(`cormorant-garamond/OFL.txt`) and DM Sans (`dm-sans/OFL.txt`).
 
 Contact: founders@akryth.com. Founder: Karan Kapur.

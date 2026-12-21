@@ -2,29 +2,76 @@
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, dirname } from 'node:path';
+import vm from 'node:vm';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const ORIGIN = 'https://www.akryth.com';
 
+// app: one of the seven routes rendered by the approved front end (style.css, motion.css, motion.js, app.js).
+// The other twelve are plain documents in the same approved shell: style.css, then assets/site.css.
+// active: which top navigation link a document page marks as its section.
 export const PAGES = [
-  { path: '/', file: 'index.html' },
-  { path: '/request-access/', file: 'request-access/index.html' },
-  { path: '/eval/', file: 'eval/index.html' },
-  { path: '/sdk/', file: 'sdk/index.html' },
-  { path: '/recogniser/', file: 'recogniser/index.html' },
-  { path: '/developers/', file: 'developers/index.html' },
-  { path: '/research/', file: 'research/index.html' },
-  { path: '/research/h01-revocation-exposure/', file: 'research/h01-revocation-exposure/index.html', article: true },
-  { path: '/research/controlled-minimization/', file: 'research/controlled-minimization/index.html', article: true },
-  { path: '/research/equal-budget-discovery/', file: 'research/equal-budget-discovery/index.html', article: true },
-  { path: '/research/build-vs-integrate/', file: 'research/build-vs-integrate/index.html', article: true },
-  { path: '/research/aegis-nemotron-tradeoffs/', file: 'research/aegis-nemotron-tradeoffs/index.html', article: true },
-  { path: '/research/action-verification/', file: 'research/action-verification/index.html', article: true },
+  { path: '/', file: 'index.html', app: 'home' },
+  { path: '/request-access/', file: 'request-access/index.html', app: 'access' },
+  { path: '/eval/', file: 'eval/index.html', app: 'eval' },
+  { path: '/sdk/', file: 'sdk/index.html', app: 'sdk' },
+  { path: '/recogniser/', file: 'recogniser/index.html', app: 'recogniser' },
+  { path: '/developers/', file: 'developers/index.html', app: 'developers' },
+  { path: '/research/', file: 'research/index.html', app: 'research' },
+  { path: '/eval/overview/', file: 'eval/overview/index.html', active: 'products' },
+  { path: '/sdk/overview/', file: 'sdk/overview/index.html', active: 'products' },
+  { path: '/recogniser/overview/', file: 'recogniser/overview/index.html', active: 'products' },
+  { path: '/developers/overview/', file: 'developers/overview/index.html', active: 'developers' },
+  { path: '/research/h01-revocation-exposure/', file: 'research/h01-revocation-exposure/index.html', article: true, active: 'research' },
+  { path: '/research/controlled-minimization/', file: 'research/controlled-minimization/index.html', article: true, active: 'research' },
+  { path: '/research/equal-budget-discovery/', file: 'research/equal-budget-discovery/index.html', article: true, active: 'research' },
+  { path: '/research/build-vs-integrate/', file: 'research/build-vs-integrate/index.html', article: true, active: 'research' },
+  { path: '/research/aegis-nemotron-tradeoffs/', file: 'research/aegis-nemotron-tradeoffs/index.html', article: true, active: 'research' },
+  { path: '/research/action-verification/', file: 'research/action-verification/index.html', article: true, active: 'research' },
   { path: '/privacy/', file: 'privacy/index.html' },
   { path: '/terms/', file: 'terms/index.html' },
 ];
 
 export const ARTICLES = PAGES.filter((p) => p.article);
+export const APP_PAGES = PAGES.filter((p) => p.app);
+export const DOC_PAGES = PAGES.filter((p) => !p.app);
+
+// Template content is inert until app.js clones it; noscript content shows only without scripts.
+export const withoutTemplates = (html) => html.replace(/<template\b[\s\S]*?<\/template>/g, '');
+export const withoutNoscript = (html) => html.replace(/<noscript>[\s\S]*?<\/noscript>/g, '');
+
+// The approved files that must stay byte-identical to the approved handoff.
+export const APPROVED_SHA256 = {
+  'style.css': '383554b11dba4bc2fe43ee81f23b599abb13250a4330c199de22492e90e2ae19',
+  'motion.css': 'c450cd427940f85e39cefa24ecf91401330e5fdb525beba14191a84c72aedf14',
+  'motion.js': '62681a84b79241e0b0680e641574400aa2f3b92b472f4eab72e87582ce890e48',
+  'cormorant-garamond/CormorantGaramond_400Regular.ttf': '7b99138ffa3baab8616d8491dc6d75961c5ae568b206c5031fbc7bb127385428',
+  'cormorant-garamond/CormorantGaramond_400Regular_Italic.ttf': '64af109bd58506885c366991e35904180112c7e3359bd9ad9945202bfeb949d3',
+  'cormorant-garamond/OFL.txt': '60700d351cac4650c51f3f9db318d2a420f8b45052dba2715eb5fec41f0f6956',
+  'dm-sans/DMSans_400Regular.ttf': '20ccb90498d8ca511bb0be31a74eccd5f29fbe1161852ef72781b703929e98ec',
+  'dm-sans/DMSans_400Regular_Italic.ttf': '2677138afc090d2b5e401bb107347601bb7eb015853be564c4cbfdf021de690a',
+  'dm-sans/OFL.txt': '9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1',
+};
+
+// The approved header and footer, shared by all nineteen pages. Document pages mark their section in the
+// top navigation (Products by colour only; Research and Developers also with aria-current).
+const NAV = { products: ['/#products', 'Products'], research: ['/research/', 'Research'], developers: ['/developers/', 'Developers'] };
+export function approvedHeader(active = null) {
+  const links = Object.entries(NAV).map(([key, [href, label]]) => {
+    const on = key !== active ? '' : key === 'products' ? ' class="active"' : ' class="active" aria-current="true"';
+    return `<a href="${href}"${on}>${label}</a>`;
+  }).join('');
+  return '<header><div class="wrap bar"><a class="brand" href="/" aria-label="Akryth home">akryth</a>\n'
+    + `<nav id="navigation">${links}</nav>\n`
+    + '<a class="request" href="/request-access/">Request access</a>\n'
+    + '<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><i></i><i></i></button>\n'
+    + '</div></header>\n';
+}
+export const APPROVED_FOOTER = '<footer class="wrap"><a class="brand" href="/">akryth</a><div>\n'
+  + '<a href="/research/">Research</a><a href="/developers/">Developers</a><a href="https://github.com/karank2512/akryth.com">GitHub</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></footer>\n';
+
+// Anchor hrefs (not link, script or img) in an HTML fragment.
+export const anchorHrefs = (html) => [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map((m) => m[1]);
 
 export const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 export const exists = (rel) => existsSync(join(ROOT, rel));
@@ -82,4 +129,21 @@ export function pngSize(rel) {
   const sig = b.subarray(0, 8).toString('hex');
   if (sig !== '89504e470d0a1a0a') return null;
   return { width: b.readUInt32BE(16), height: b.readUInt32BE(20) };
+}
+
+export function templateHTML(html, id) {
+  const m = html.match(new RegExp(`<template id="${id}">([\\s\\S]*?)</template>`));
+  return m ? m[1] : null;
+}
+
+// Evaluate the data and page builders of app.js (everything before it touches the live document),
+// with the two templates taken from index.html.
+export function loadApp() {
+  const src = readFileSync(join(ROOT, 'app.js'), 'utf8');
+  const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const cut = src.indexOf("const app=$('#app')");
+  if (cut < 0) throw new Error('app.js: app root not found');
+  const tpl = { '#home': templateHTML(index, 'home'), '#evalExample': templateHTML(index, 'evalExample') };
+  const document = { querySelector: (s) => (s in tpl ? { innerHTML: tpl[s] } : null), querySelectorAll: () => [] };
+  return vm.runInNewContext(`${src.slice(0, cut)};({studies,rows,pages,paths,anchors,meta,pageFor,walkthrough,base})`, { document });
 }

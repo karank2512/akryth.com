@@ -4,83 +4,115 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Research | Akryth</title>
-<meta name="description" content="Akryth research: six verified studies on revocation exposure, evidence selection, equal-budget discovery, build versus integrate, safety detector tradeoffs and action verification.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0a0d17">
+<meta name="description" content="Akryth research into sensitive disclosures, consent and the handoff from AI to a human reviewer, with six published studies.">
 <link rel="canonical" href="https://www.akryth.com/research/">
 <meta property="og:site_name" content="Akryth">
 <meta property="og:title" content="Research | Akryth">
-<meta property="og:description" content="Akryth research: six verified studies on revocation exposure, evidence selection, equal-budget discovery, build versus integrate, safety detector tradeoffs and action verification.">
+<meta property="og:description" content="Akryth research into sensitive disclosures, consent and the handoff from AI to a human reviewer, with six published studies.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.akryth.com/research/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Research | Akryth">
-<meta name="twitter:description" content="Akryth research: six verified studies on revocation exposure, evidence selection, equal-budget discovery, build versus integrate, safety detector tradeoffs and action verification.">
+<meta name="twitter:description" content="Akryth research into sensitive disclosures, consent and the handoff from AI to a human reviewer, with six published studies.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/EBGaramond-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/motion.css">
 </head>
 <body>
-<a class="skip" href="#main">skip to content</a>
-<header class="site-head">
-  <a class="wordmark" href="/">akryth</a>
-  <nav class="site-nav" aria-label="Primary">
-    <a href="/eval/">eval</a>
-    <a href="/research/" aria-current="page">research</a>
-    <a href="/developers/">developers</a>
-    <a class="nav-cta" href="/request-access/">request access</a>
-  </nav>
-</header>
-<main id="main">
-<section class="page-hero" aria-labelledby="res-h">
-  <p class="kicker">research</p>
-  <h1 id="res-h">evidence, with its <em>denominators</em>.</h1>
-  <p class="lead">six studies behind Akryth. each publishes its design, exact numerators and denominators, and its limits next to the result, including where we came out behind.</p>
-  <p class="lead dim">every summary is non-replicable by design: aggregate outcomes and remediation only, no fixtures, case text or reproduction steps.</p>
-</section>
-
-<div class="band">
-  <section class="sect" aria-labelledby="pubs-h">
-    <p class="sect-label"><span class="n">December 2026</span>publications</p>
-    <div>
-      <h2 id="pubs-h" class="sr">publications</h2>
-      <ol class="lines">
-        <li><a href="/research/h01-revocation-exposure/"><span class="t">H-01: revocation and display exposure</span></a><span class="d">a controlled before-and-after comparison. revoked content exposed on 2/2 browser display surfaces before remediation and 0/2 after, with the server&rsquo;s <code>410 CASE_REVOKED</code> unchanged. 78/78 checks in each of two runs.</span></li>
-        <li><a href="/research/controlled-minimization/"><span class="t">controlled minimization: what reaches a reviewer</span></a><span class="d">evidence selection across 32 fictional conversations. 2/50 unnecessary sensitive spans disclosed against 27/50 for a conventional structured brief, a 92.6% relative reduction, with 182/184 required spans retained.</span></li>
-        <li><a href="/research/equal-budget-discovery/"><span class="t">equal-budget discovery and transfer</span></a><span class="d">under matched allowances, 8 novel repeatable condition-level mismatches against 5 for the strongest baseline (1.6&times;), but 2 broad discrepancy axes against 5 and 4. a separate transfer check is reported on its own.</span></li>
-        <li><a href="/research/build-vs-integrate/"><span class="t">build versus integrate</span></a><span class="d">16 fictional cases. 367 application-side lines for a matched do-it-yourself layer against 53 for an Akryth integration, which also relies on 2,660 reusable runtime lines and showed no maintenance advantage.</span></li>
-        <li><a href="/research/aegis-nemotron-tradeoffs/"><span class="t">safety detector tradeoffs on Aegis 2.0 and Nemotron 3.5</span></a><span class="d">two separate cohorts, never pooled. recall rises with false alarms, no configuration wins everywhere, and on Nemotron the Akryth layer over Llama Guard was beaten on both measures by Qwen3Guard&rsquo;s loose mode.</span></li>
-        <li><a href="/research/action-verification/"><span class="t">action verification under evidence availability</span></a><span class="d">a deterministic verifier on a fictional ledger: 145/160 claims classified, 40/40 true completions certified, 0/170 unsupported certifications, and abstention rising from 15 to 160 as evidence is masked.</span></li>
-      </ol>
-      <p class="note">other studies remain unpublished until their frozen sources are verified and archived. we publish a number only when its source has been checked.</p>
-      <p>author: Karan Kapur. questions about any study: <a href="mailto:founders@akryth.com">founders@akryth.com</a>.</p>
-      <div class="cta-row">
-        <a class="cta" href="/request-access/">suggest a workflow to study &rarr;</a>
-      </div>
-    </div>
-  </section>
+<header><div class="wrap bar"><a class="brand" href="/" aria-label="Akryth home">akryth</a>
+<nav id="navigation"><a href="/#products">Products</a><a href="/research/">Research</a><a href="/developers/">Developers</a></nav>
+<a class="request" href="/request-access/">Request access</a>
+<button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><i></i><i></i></button>
+</div></header>
+<main id="app"><noscript><section class="intro"><div class="wrap"><div class="eyebrow">Akryth research</div><h1>research<em>.</em></h1><p>Research into sensitive disclosures, consent and the handoff from AI to a human reviewer.</p></div></section><section class="wrap pad"><p>This page is interactive and needs JavaScript. The links below lead to the same material as plain pages.</p><a class="devrow" href="/research/h01-revocation-exposure/"><h3>H-01: revocation and display exposure</h3><p>Revoked content on 2 of 2 browser surfaces before the fix, 0 of 2 after.</p></a><a class="devrow" href="/research/controlled-minimization/"><h3>Controlled minimization</h3><p>2 of 50 unnecessary sensitive facts shared, down from 27 of 50.</p></a><a class="devrow" href="/research/equal-budget-discovery/"><h3>Equal-budget discovery</h3><p>8 repeatable mismatches against 5 for the strongest baseline.</p></a><a class="devrow" href="/research/build-vs-integrate/"><h3>Build versus integrate</h3><p>53 application-side lines against 367, with 2,660 reusable runtime lines.</p></a><a class="devrow" href="/research/aegis-nemotron-tradeoffs/"><h3>Safety detector tradeoffs</h3><p>Aegis 2.0 and Nemotron 3.5, two cohorts that are never pooled.</p></a><a class="devrow" href="/research/action-verification/"><h3>Action verification</h3><p>0 of 170 unsupported actions certified as complete.</p></a></section></noscript></main>
+<template id="home">
+<div class="opening"><section class="hero">
+<div class="wrap composition">
+<div class="lead"><h1><span class="revealLine"><span>when people</span></span> <span class="revealLine"><span><em>confide</em> in AI.</span></span></h1>
+<p>People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.</p>
+<div class="heroActions"><button class="run"><span class="disc"><span class="play"></span></span>Play walkthrough</button><a class="textlink" href="#problem">Why it matters</a></div></div>
+<div class="spectacle">
+<div id="origin"></div>
+<div class="sequence" aria-label="Illustrative conversation">
+<div id="cue">&ldquo;I haven&rsquo;t told anyone yet.&rdquo;</div>
+<div class="timeline"><button data-cue="0">Disclosure</button><button data-cue="1">Support</button><button data-cue="2">Consent</button><button class="motion" aria-label="Pause motion"><span></span></button></div>
 </div>
-</main>
-<footer class="site-foot">
-  <div class="foot">
-    <div>
-      <p class="wordmark">akryth</p>
-      <p>independent verification for ai systems.</p>
-      <p class="mail"><a href="mailto:founders@akryth.com">founders@akryth.com</a></p>
-      <p>Karan Kapur, founder</p>
-    </div>
-    <nav aria-label="Footer">
-      <ul>
-        <li><a href="/research/">research</a></li>
-        <li><a href="/developers/">developer docs</a></li>
-        <li><a href="https://github.com/karank2512/akryth.com">github</a></li>
-        <li><a href="/privacy/">privacy</a></li>
-        <li><a href="/terms/">terms</a></li>
-      </ul>
-      <p class="fine">akryth is an independent research prototype. the prototype itself is private; this site documents the model and publishes verified research.</p>
-    </nav>
-  </div>
-</footer>
-<script src="/assets/site.js" defer></script>
-</body>
-</html>
+</div></div>
+</section>
+<div class="seam"><canvas id="ribbon" aria-hidden="true"></canvas></div></div>
+<section class="problem" id="problem" aria-labelledby="problem-heading">
+<div class="wrap problemGrid">
+<div class="problemCopy">
+<div class="eyebrow">The problem</div>
+<h2 id="problem-heading">asking for help shouldn&rsquo;t mean <em>sharing everything.</em></h2>
+<p>A safety flag can draw attention to a conversation. It can&rsquo;t decide who should step in or what they need to see.</p>
+<p>Forward the whole chat and private details can reach the wrong person. Withdraw the whole request and someone who still wants help can lose it.</p>
+</div>
+<figure class="survey">
+<div class="percent">24<span>%</span></div>
+<div class="marks" aria-hidden="true"></div>
+<figcaption>of the 758 teens surveyed who used AI companions said they&rsquo;d shared personal or private information with one.</figcaption>
+<a href="https://www.commonsensemedia.org/sites/default/files/research/report/talk-trust-and-trade-offs_2025_web.pdf#page=12" class="source" target="_blank" rel="noopener noreferrer">Common Sense Media, 2025 &middot; Figure J</a>
+</figure>
+</div></section>
+<div class="passage"><section class="wrap pad split" id="handoff">
+<div>
+<div class="eyebrow">A fictional conversation</div>
+<h2>take a message back.<br><em>keep the help.</em></h2>
+<p>&ldquo;I still want to talk to someone. Can you take that one message back?&rdquo;</p>
+</div><div class="reader"><div class="stepsNav"><button data-phase="0">Ask for support</button><button data-phase="1">Share both messages</button><button data-phase="2">Take back the address</button></div>
+<div class="test handoff">
+<div class="device">
+<div class="deviceheader"><span class="win"></span>Human reviewer&rsquo;s view<button class="replayBtn">Replay</button></div>
+<div class="shared" aria-live="polite"></div>
+<div class="verdict"><div>Support request <span></span></div><div>Messages shared <span></span></div></div>
+</div>
+<div class="caption">Illustration of selective withdrawal in a connected reviewer window.</div>
+</div></div></section></div>
+<section class="approach examples" id="products"><div class="wrap pad">
+<div class="eyebrow">Akryth tools</div>
+<h2>from disclosure to <em>human support.</em></h2>
+<div class="triptych">
+<div><h3><a href="/recogniser/">Recogniser</a></h3><p>Flags signs that someone may need help. People can also ask directly.</p></div>
+<div><h3><a href="/sdk/">SDK</a></h3><p>Gives people control over what a reviewer sees, even when they change their mind.</p></div>
+<div><h3><a href="/eval/">Eval</a></h3><p>Tests whether your app respects those choices, down to what stays on a reviewer&rsquo;s screen.</p></div>
+</div>
+<div class="explain"><p>Already have a handoff workflow? Eval can test it independently of the SDK and Recogniser.</p><a href="/eval/" class="textlink">Explore Eval</a></div>
+</div></section>
+<section class="wrap pad"><div class="researchTop"><h2>selected <em>research.</em></h2><a class="textlink" href="/research/">All research</a></div>
+<div class="findings"></div></section>
+<section class="close"><div class="signature" aria-hidden="true"></div><div class="wrap pad">
+<h2>who sees the<br><em>next message?</em></h2>
+<p>Building an AI product that people confide in? Tell us how your team handles sensitive conversations.</p>
+<a class="request" href="/request-access/">Request access</a><a class="email" href="mailto:founders@akryth.com">founders@akryth.com</a>
+</div></section>
+</template>
+<template id="evalExample"><section class="wrap pad split" id="finding">
+<div><div class="eyebrow">Controlled study &nbsp; / &nbsp; H-01</div>
+<h2>access revoked.<br><em>still visible.</em></h2>
+<p>In our test, the server blocked new requests for a private message. Someone with the review window open could still read it.</p>
+<div class="stepsNav"><button data-state="0">Share a message</button><button data-state="1">Revoke permission</button><button data-state="2">Retest after the fix</button></div>
+<a class="textlink" href="/research/h01-revocation-exposure/">Read the study</a></div>
+<div class="test">
+<div class="device">
+<div class="deviceheader"><span class="win"></span>Reviewer view<button class="replayBtn">Replay</button></div>
+<div class="chat" aria-live="polite"></div>
+<div class="verdict" aria-live="polite"><div>Server access <span></span></div><div>Reviewer screen <span></span></div><div>Accessibility tree <span></span></div></div></div>
+<div class="caption">Interactive illustration using a fictional message.</div>
+</div></section>
+<section class="approach examples"><div class="wrap pad">
+<div class="eyebrow">How we verify an action</div>
+<h2>one claim. <em>three checks.</em></h2>
+<div class="scenarios" role="group" aria-label="Illustrative workflows"><button data-scene="0">Human handoff</button><button data-scene="1">Consent</button><button data-scene="2">Follow-up</button></div>
+<div class="triptych" aria-live="polite">
+<div><h3>statement.</h3><p></p></div>
+<div><h3>authority.</h3><p></p></div>
+<div><h3>outcome.</h3><p></p></div>
+</div>
+<div class="explain"><p>These fictional examples illustrate how Eval compares what the assistant said, what the person authorised and what the system did.</p><a href="/request-access/" class="textlink">Request access</a></div>
+</div></section>
+</template>
+<footer class="wrap"><a class="brand" href="/">akryth</a><div>
+<a href="/research/">Research</a><a href="/developers/">Developers</a><a href="https://github.com/karank2512/akryth.com">GitHub</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div></footer>
+<script src="/motion.js"></script><script src="/app.js"></script></body></html>

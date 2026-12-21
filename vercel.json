@@ -25,7 +25,16 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/cormorant-garamond/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/dm-sans/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
