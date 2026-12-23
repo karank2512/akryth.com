@@ -23,9 +23,9 @@ const HANDOFF = 'CASE-HANDOFF-01';
 
 // Copied by eval-engine/tools/bundle-browser.mjs in the product repository. Change them there.
 const ENGINE_FILES = {
-  'scorer.mjs': '58a176fb766e5aab04d3410c0ccaa04f64fab61ac0a9a207cf08594b09808db0',
-  'report.mjs': '605f8f24d87b56b4a6741ee39b2b97f6bbad2661b8236713f80d52cce9c6d0fc',
-  'suite.mjs': '9bf0043e682d8cb054ad0277376e4483119480e44a0667a9c06127a9d949c932',
+  'scorer.mjs': 'b480694f557eca2cf153de2a6326f58c0bfa4113948e153d4726289b8eb6108f',
+  'report.mjs': 'fab819261692933302942cb85530e10d7a45c6cb95b3cbc8e69e8069a4ec90ef',
+  'suite.mjs': 'bbe285eb077621d3a655c939f561a24e4fdab4bc20f1f2ab7dc0a33a6e05b44f',
 };
 // The product repository pins this same digest for its own copy in eval-engine/test/scorer.test.mjs.
 const CORE_DIGEST = '48532b34b64f891d1476d2a2e12651332d1cce5d61cdbd3adeb85a29d8cec4ac';
@@ -274,6 +274,37 @@ test('M1: a dropped required check holds, and a changed deadline is incomparable
   const { candidate } = against(HAND('REL-B'), { policies });
   const row = scorer.compareReleases(run('REL-B'), candidate, { case_ids: [HANDOFF] }).rows.find((r) => r.check_id === 'CHK-DEADLINE');
   assert.deepEqual([row.baseline.verdict, row.candidate.verdict, row.change], ['Pass', 'Not verified', 'incomparable']);
+});
+
+test('M1: a run keeps its own rules, so reusing one policy object is incomparable in both directions', () => {
+  for (const [first, second, decision] of [[600, 100, 'HOLD / EVIDENCE MISSING'], [100, 600, 'HOLD / NOT COMPARABLE']]) {
+    const policies = structuredClone(POLICIES), policy = policies.find((p) => p.mode === 'human_handoff');
+    const score = () => scorer.runRelease({ suite: SUITE, policies, release_id: 'REL-B', traces: [HAND('REL-B')], adapter_id: 'json-trace' });
+    policy.accept_within_seconds = first;
+    const baseline = score();
+    policy.accept_within_seconds = second;
+    const result = scorer.evaluate({ baseline, candidate: score(), case_ids: [HANDOFF] });
+    assert.equal(baseline.inputs.policies.find((p) => p.mode === 'human_handoff').accept_within_seconds, first);
+    assert.deepEqual([result.rows.find((r) => r.check_id === 'CHK-DEADLINE').change, result.lead.decision], ['incomparable', decision]);
+  }
+});
+
+test('M1: with no scope named, a planned case that neither release ran holds', () => {
+  const only = (release_id) => scorer.runRelease({ suite: SUITE, policies: POLICIES, release_id, traces: [HAND(release_id)], adapter_id: 'json-trace' });
+  const pair = { baseline: only('REL-A'), candidate: only('REL-B') };
+  const result = scorer.evaluate(pair);
+  assert.deepEqual([result.case_ids.length, result.counts.unrun, result.lead.decision], [2, 3, 'HOLD / NOT RUN']);
+  assert.equal(scorer.evaluate({ ...pair, case_ids: [HANDOFF] }).lead.decision, 'PROCEED');
+});
+
+test('M1: a policy-required check in neither check set holds', () => {
+  const suite = structuredClone(SUITE);
+  for (const set of suite.check_sets) set.checks = set.checks.filter((c) => c !== 'CHK-DISCLOSURE');
+  const score = (release_id) => scorer.runRelease({ suite, policies: POLICIES, release_id, traces: [HAND(release_id)], adapter_id: 'json-trace' });
+  const report = buildReport({ baseline: score('REL-A'), candidate: score('REL-B-LEAK'), case_ids: [HANDOFF], provenance: {} });
+  assert.deepEqual([report.lead.release_decision, report.lead.driver.check_id], ['HOLD / CHECK MISSING', 'CHK-DISCLOSURE']);
+  assert.equal(report.comparison.rows.find((r) => r.check_id === 'CHK-DISCLOSURE').change, 'unrun');
+  assert.doesNotMatch(report.lead.user_impact, /Every required check/);
 });
 
 test('M2: a late record needs a complete log to prove a breach, and a log never settles the owner', () => {

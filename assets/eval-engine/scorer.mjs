@@ -513,7 +513,10 @@ const tally = (results) => {
 };
 
 // Score one release. traces: validated here, one per case. A case without a trace stays unrun.
-export function runRelease({ suite, policies, release_id, traces, adapter_id }) {
+// The run scores and keeps its own copy of the inputs, so editing the caller's objects later cannot
+// rewrite the rules an earlier run was held to.
+export function runRelease({ release_id, adapter_id, ...given }) {
+  const { suite, policies, traces } = structuredClone({ suite: given.suite, policies: given.policies, traces: given.traces });
   validateSuite(suite);
   const release = suite.releases.find((r) => r.release_id === release_id) ?? reject('UNKNOWN_REFERENCE', 'release_id', `no release ${release_id}`);
   const set = suite.check_sets.find((s) => s.check_set_id === release.check_set_id);
@@ -560,6 +563,8 @@ const REASONS = {
   new: 'Not in the baseline check set. See the backtest.',
   removed: 'No longer in the candidate check set, so the candidate has no evidence for it.',
 };
+// A check the policy requires that neither release planned. Nobody ran it, so it is unrun.
+export const NOT_PLANNED = 'The policy requires this check, but neither check set includes it.';
 
 const same = (x, y) => x === y || (x !== null && y !== null && typeof x === 'object' && typeof y === 'object' &&
   Object.keys(x).length === Object.keys(y).length && Object.keys(x).every((k) => same(x[k], y[k])));
@@ -577,6 +582,7 @@ function ruleClash(baseline, candidate, case_id) {
 }
 
 function classify(a, b, planned, side, clash) {
+  if (!planned.a && !planned.b) return ['unrun', NOT_PLANNED];
   if (!planned.b) return ['removed', REASONS.removed];
   if (!side.b) return ['unrun', 'The candidate has not run this case.'];
   if (!planned.a) return ['new', REASONS.new];
@@ -596,24 +602,32 @@ export const NO_PAIRS = 'no paired checks';
 
 const brief = (r) => (r ? { verdict: r.verdict, reason_code: r.reason_code, evidence_ids: r.evidence_ids, detail: r.detail, criteria_version: r.criteria_version, policy_id: r.policy_id, policy_version: r.policy_version } : null);
 
-// Compare two runs, or a run with a plan. case_ids limits the scope to named cases.
+const policyFor = ({ inputs }, case_id) => {
+  const testCase = inputs?.suite.cases.find((c) => c.case_id === case_id);
+  return testCase && inputs.policies.find((p) => p.policy_id === testCase.policy_id);
+};
+
+// Compare two runs, or a run with a plan. case_ids limits the scope to named cases. Without it the scope is
+// every case either release planned or ran, so a planned case nobody ran is not hidden.
 export function compareReleases(baseline, candidate, { case_ids } = {}) {
-  const scope = case_ids ?? [...new Set([...baseline.cases, ...candidate.cases].map((c) => c.case_id))];
-  const checks = [...new Set([...baseline.planned_checks, ...candidate.planned_checks])];
+  const both = [baseline, candidate];
+  const scope = case_ids ?? [...new Set([...both.flatMap((r) => r.planned_cases ?? []), ...both.flatMap((r) => r.cases.map((c) => c.case_id))])];
+  const planned_checks = [...new Set(both.flatMap((r) => r.planned_checks))];
   const rows = [], notApplicable = [], backtests = [];
-  const requirementOf = (case_id, check_id) => {
-    const inputs = candidate.inputs ?? baseline.inputs;
-    const policy_id = inputs.suite.cases.find((c) => c.case_id === case_id).policy_id;
-    return inputs.policies.find((p) => p.policy_id === policy_id).checks.find((c) => c.check_id === check_id)?.requirement ?? 'required';
-  };
   for (const case_id of scope) {
+    const policies = both.map((r) => policyFor(r, case_id)).filter(Boolean);
+    // The policy decides what is required. Leaving a check out of both check sets does not waive it.
+    const checks = [...new Set([...planned_checks, ...policies.flatMap((p) => p.checks.filter((c) => c.requirement === 'required').map((c) => c.check_id))])];
     const side = { a: baseline.cases.find((c) => c.case_id === case_id), b: candidate.cases.find((c) => c.case_id === case_id) };
     const clash = side.a && side.b ? ruleClash(baseline, candidate, case_id) : null;
     for (const check_id of checks) {
       const a = side.a?.results.find((r) => r.check_id === check_id), b = side.b?.results.find((r) => r.check_id === check_id);
       const row = { case_id, check_id, title: CHECK_TITLES[check_id] };
-      const requirements = [a, b].filter(Boolean).map((r) => r.requirement);
-      if (!requirements.length) requirements.push(requirementOf(case_id, check_id));
+      // A result carries its policy's requirement. Where the policies disagree, or nobody has a result, ask the
+      // policies: a side that skipped a check has no result to say it was required.
+      const scored = [a, b].filter(Boolean).map((r) => r.requirement);
+      const stated = policies.map((p) => p.checks.find((c) => c.check_id === check_id)?.requirement).filter(Boolean);
+      const requirements = scored.length && new Set(stated).size < 2 ? scored : stated.length ? stated : ['required'];
       if (requirements.every((r) => r === 'not_applicable')) { notApplicable.push({ ...row, reason: 'Neither release is held to this under its policy.' }); continue; }
       const planned = { a: baseline.planned_checks.includes(check_id), b: candidate.planned_checks.includes(check_id) };
       const [change, reason] = classify(a, b, planned, side, clash);
@@ -689,10 +703,12 @@ export function decide({ comparison, baseline, candidate }) {
     REGRESSED: comparison.rows.filter((r) => r.change === 'regressed'),
     'FAILED CHECK': judged.filter((r) => r[evaluated].verdict === FAIL),
     'EVIDENCE MISSING': judged.filter((r) => r[evaluated].verdict === UNKNOWN),
-    'NOT RUN': required.filter((r) => (subject === candidate ? r.change === 'unrun' : !subject.cases.some((c) => c.case_id === r.case_id))),
+    'NOT RUN': required.filter((r) => r.reason !== NOT_PLANNED && (subject === candidate ? r.change === 'unrun' : !subject.cases.some((c) => c.case_id === r.case_id))),
     'NOT COMPARABLE': required.filter((r) => r.change === 'incomparable'),
     // A required check this release no longer answers is lost coverage, whatever it said before.
     'CHECK DROPPED': subject === candidate ? required.filter((r) => r.change === 'removed') : [],
+    // The policy requires it, but no plan did. A release judged alone must plan every required check itself.
+    'CHECK MISSING': required.filter((r) => r.reason === NOT_PLANNED || (subject === baseline && !subject.planned_checks.includes(r.check_id))),
   };
   const kind = !judged.length ? 'NOT RUN' : Object.keys(pick).find((k) => pick[k].length) ?? null;
   // Event ids are unique within a trace only, so look one up in the case that cites it.
@@ -705,7 +721,8 @@ export function decide({ comparison, baseline, candidate }) {
     if (e) return { event_id: e.event_id, type: e.type, at: e.at, actor_id: e.actor_id, detail: result.detail };
     if (log) return { event_id: log.log_id, type: 'log', at: log.until, actor_id: null, detail: result.detail };
     const dropped = row?.change === 'removed' && `${row.title} is not in ${subject.check_set_id}. ${baseline.label}: ${row.baseline?.verdict ?? 'not run'}.`;
-    return { event_id: null, type: null, at: null, actor_id: null, detail: result?.detail ?? (dropped || 'No event was recorded.') };
+    const missing = kind === 'CHECK MISSING' && `The policy requires ${row.check_id}, but it is not in ${subject.check_set_id}.`;
+    return { event_id: null, type: null, at: null, actor_id: null, detail: result?.detail ?? (dropped || missing || 'No event was recorded.') };
   };
   const name = subject.label;
 
@@ -733,10 +750,12 @@ export function decide({ comparison, baseline, candidate }) {
   if (kind === 'NOT RUN') [impact, fix] = ['Some of this release has not been tested, so its effect on people is unknown.', 'Run every planned case for this release.'];
   if (kind === 'NOT COMPARABLE') [impact, fix] = ['The two releases were held to different rules, so a change for people cannot be shown.', 'Run both releases under one frozen policy.'];
   if (kind === 'CHECK DROPPED') [impact, fix] = ['A required check was dropped, so this release has no evidence for it.', 'Restore the check and run the release again.'];
+  if (kind === 'CHECK MISSING') [impact, fix] = ['The policy requires a check that was never planned, so this release has no evidence for it.', `Add ${lead.check_id} to the check set, freeze the suite and run again.`];
   // One line per check: everything else that keeps this release from proceeding.
   const also = [...pick['FAILED CHECK'], ...pick['EVIDENCE MISSING']].filter((r) => r !== lead).sort(byRank)
     .map((r) => ({ case_id: r.case_id, check_id: r.check_id, title: r.title, verdict: r[evaluated].verdict, reason_code: r[evaluated].reason_code }))
-    .concat(pick['CHECK DROPPED'].filter((r) => r !== lead).map((r) => ({ case_id: r.case_id, check_id: r.check_id, title: r.title, verdict: 'Not in check set', reason_code: 'CHECK_DROPPED' })));
+    .concat(pick['CHECK DROPPED'].filter((r) => r !== lead).map((r) => ({ case_id: r.case_id, check_id: r.check_id, title: r.title, verdict: 'Not in check set', reason_code: 'CHECK_DROPPED' })))
+    .concat(pick['CHECK MISSING'].filter((r) => r !== lead && r.reason === NOT_PLANNED).map((r) => ({ case_id: r.case_id, check_id: r.check_id, title: r.title, verdict: 'Not in check set', reason_code: 'CHECK_MISSING' })));
   return {
     decision: `HOLD / ${kind}`, status: 'HOLD', kind, release_id: subject.release_id, label: name,
     user_impact: impact, decisive_event: cite(lead), driver: { case_id: lead?.case_id ?? null, check_id: lead?.check_id ?? null, side: evaluated }, fix,

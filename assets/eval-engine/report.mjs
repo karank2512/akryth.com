@@ -1,6 +1,6 @@
 // Report builder and its four renderers (HTML, JSON, CSV, Markdown). Pure functions, shared by the
 // CLI and the browser playground. Reports carry field labels and ids, never the text of a shared field.
-import { CHANGES, NO_PAIRS, evaluate } from './scorer.mjs';
+import { CHANGES, NOT_PLANNED, NO_PAIRS, evaluate } from './scorer.mjs';
 
 export const REPORT_SCHEMA = 'akryth-eval-report/1';
 export const LIMITS = Object.freeze([
@@ -80,6 +80,7 @@ export function sideText(row, side) {
   if (r) return verdictOf(r);
   if (row.change === 'removed' && side === 'candidate') return 'Not in check set';
   if (row.change === 'new' && side === 'baseline') return 'Not in check set';
+  if (row.reason === NOT_PLANNED) return 'Not in check set';
   return 'Not run';
 }
 
