@@ -14,6 +14,8 @@ and publishes verified research. The prototype itself is private.
 
 - [Akryth Eval](https://www.akryth.com/eval/) and its
   [technical overview and synthetic sample report](https://www.akryth.com/eval/overview/).
+- [Eval playground](https://www.akryth.com/eval/playground/): run a fictional
+  First Comparison in the browser.
 - [Developer documentation](https://www.akryth.com/developers/overview/): statement,
   authority and outcome, the disclosure lifecycle, withdrawal and receipts.
 
@@ -114,6 +116,13 @@ long-form content, and `assets/site.js`, which runs the small-screen menu. All
 interactive examples use fictional messages and run in the browser; they send
 nothing.
 
+`/eval/playground/` runs First Comparison: who took responsibility, when, and
+what could they see? It adds `assets/playground.css` and `assets/playground.js`
+to the document shell. The scorer, report code and frozen suite in
+`assets/eval-engine/` are unchanged copies of the prototype's files, pinned by
+hash in `test/site-playground.test.mjs`. Reports are built in the page and
+saved with a local download. A no-script table shows the same verdicts.
+
 ## Research
 
 Six studies, December 2026, by Karan Kapur. Each page publishes its design,
@@ -141,9 +150,14 @@ cd akryth.com
 npm test
 ```
 
-To preview the pages locally, serve the repository root with any static file
-server, for example `python3 -m http.server 8080 --bind 127.0.0.1`, and open
-http://127.0.0.1:8080/. Opening an HTML file directly from disk does not work,
+To preview the pages locally, run:
+
+```
+node serve-preview.mjs
+```
+
+It listens on 127.0.0.1 only, prints the playground address and follows the
+redirects in `vercel.json`. Opening an HTML file directly from disk does not work,
 because pages use root-relative paths for styles, scripts and fonts.
 
 ## Public interfaces
@@ -171,6 +185,7 @@ style.css motion.css        approved styles; motion.css loads after style.css
 motion.js app.js            scroll choreography, then routes and examples
 cormorant-garamond/         Cormorant Garamond (SIL OFL, see OFL.txt)
 dm-sans/                    DM Sans (SIL OFL, see OFL.txt)
+eval/playground/            First Comparison in the browser
 eval/overview/ sdk/overview/ recogniser/overview/ developers/overview/
                             detailed technical overviews
 research/<study>/           six research articles
@@ -179,8 +194,11 @@ assets/site.css             long-form styles for the overview, research and
                             legal pages, loaded after style.css
 assets/site.js              small-screen menu and progressive enhancement for
                             those pages
+assets/playground.*         the Eval playground page's styles and script
+assets/eval-engine/         scorer, report code and frozen suite (copied, pinned)
 assets/demo-sd7/            six recorded walkthrough stills (kept, unlinked)
 favicon.svg robots.txt sitemap.xml vercel.json
+serve-preview.mjs           local preview on 127.0.0.1
 test/                       node --test suites, no dependencies
 ```
 

@@ -8,7 +8,8 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const ORIGIN = 'https://www.akryth.com';
 
 // app: one of the seven routes rendered by the approved front end (style.css, motion.css, motion.js, app.js).
-// The other twelve are plain documents in the same approved shell: style.css, then assets/site.css.
+// Twelve are plain documents in the same approved shell: style.css, then assets/site.css.
+// tool: the Eval playground, a document page with its own style sheet and script (site-playground.test.mjs).
 // active: which top navigation link a document page marks as its section.
 export const PAGES = [
   { path: '/', file: 'index.html', app: 'home' },
@@ -19,6 +20,7 @@ export const PAGES = [
   { path: '/developers/', file: 'developers/index.html', app: 'developers' },
   { path: '/research/', file: 'research/index.html', app: 'research' },
   { path: '/eval/overview/', file: 'eval/overview/index.html', active: 'products' },
+  { path: '/eval/playground/', file: 'eval/playground/index.html', tool: true, active: 'products' },
   { path: '/sdk/overview/', file: 'sdk/overview/index.html', active: 'products' },
   { path: '/recogniser/overview/', file: 'recogniser/overview/index.html', active: 'products' },
   { path: '/developers/overview/', file: 'developers/overview/index.html', active: 'developers' },
@@ -34,7 +36,7 @@ export const PAGES = [
 
 export const ARTICLES = PAGES.filter((p) => p.article);
 export const APP_PAGES = PAGES.filter((p) => p.app);
-export const DOC_PAGES = PAGES.filter((p) => !p.app);
+export const DOC_PAGES = PAGES.filter((p) => !p.app && !p.tool);
 
 // Template content is inert until app.js clones it; noscript content shows only without scripts.
 export const withoutTemplates = (html) => html.replace(/<template\b[\s\S]*?<\/template>/g, '');
@@ -58,7 +60,7 @@ export const APPROVED_SHA256 = {
 export const ENGINE = 'handoff/three.min.js';
 export const ENGINE_SHA256 = '40e6b3ea91d55993b51240ecc01ab9c61c2664003d4188f9312aef197a791839';
 
-// The approved header and footer, shared by all nineteen pages. Document pages mark their section in the
+// The approved header and footer, shared by all twenty pages. Document pages mark their section in the
 // top navigation (Products by colour only; Research and Developers also with aria-current).
 const NAV = { products: ['/#products', 'Products'], research: ['/research/', 'Research'], developers: ['/developers/', 'Developers'] };
 export function approvedHeader(active = null) {
