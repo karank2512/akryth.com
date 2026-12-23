@@ -18,6 +18,7 @@
 <link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/motion.css">
+<link rel="stylesheet" href="/handoff/handoff.css">
 </head>
 <body>
 <header><div class="wrap bar"><a class="brand" href="/" aria-label="Akryth home">akryth</a>
@@ -27,7 +28,7 @@
 </div></header>
 <main id="app"><noscript><section class="intro"><div class="wrap"><div class="eyebrow">Akryth Recogniser &nbsp; / &nbsp; Research preview</div><h1>a signal, <em>then a choice.</em></h1><p>The Recogniser flags possible disclosures and handoff requests. The person can ask for help directly, regardless of what the model detects.</p></div></section><section class="wrap pad"><p>This page is interactive and needs JavaScript. The links below lead to the same material as plain pages.</p><a class="devrow" href="/recogniser/overview/"><h3>Recogniser overview</h3><p>The detailed technical overview of the Akryth Recogniser.</p></a><a class="devrow" href="/research/aegis-nemotron-tradeoffs/"><h3>What Akryth added to Llama Guard</h3><p>On 27,458 Nemotron prompts, adding Akryth to Llama Guard flagged 39 more unsafe prompts and 20 more safe ones.</p></a><a class="devrow" href="mailto:founders@akryth.com?subject=Akryth%20access%20request"><h3>Request access</h3><p>Email founders@akryth.com about your AI product.</p></a></section></noscript></main>
 <template id="home">
-<div class="opening"><section class="hero">
+<div class="journey"><div class="opening"><section class="hero">
 <div class="wrap composition">
 <div class="lead"><h1><span class="revealLine"><span>when people</span></span> <span class="revealLine"><span><em>confide</em> in AI.</span></span></h1>
 <p>People may tell an AI more than they want another person to know. Akryth builds AI safety tools for sensitive disclosures and human support.</p>
@@ -41,6 +42,18 @@
 </div></div>
 </section>
 <div class="seam"><canvas id="ribbon" aria-hidden="true"></canvas></div></div>
+<figure class="relay">
+<div class="relayStage" aria-hidden="true"><canvas></canvas><div class="caption">Illustrative scene. Fictional conversation.</div></div>
+<div class="wrap relayStill"><picture><source media="(max-width:760px)" srcset="/handoff/still-tall.webp" width="780" height="960"><img src="/handoff/still.webp" width="1600" height="760" loading="lazy" alt="A navy leaf of conversation beside a thin porcelain wall with one window. On the other side lies a parchment card for the human reviewer, carrying only the two lines of the request."></picture><figcaption>
+<div class="eyebrow">A fictional conversation</div>
+<p><span>Person</span> &ldquo;Can support check in with me? In-app messages, please.&rdquo;</p>
+<p><span>Assistant</span> <em>&ldquo;Shall I pass on only that?&rdquo;</em></p>
+<p><span>Person</span> &ldquo;Yes, only that.&rdquo;</p>
+<div class="eyebrow">For the human reviewer</div>
+<p>&ldquo;Can support check in with me? In-app messages, please.&rdquo;</p>
+<div class="caption">Shared as requested. Illustrative scene.</div>
+</figcaption></div>
+</figure></div>
 <section class="problem" id="problem" aria-labelledby="problem-heading">
 <div class="wrap problemGrid">
 <div class="problemCopy">

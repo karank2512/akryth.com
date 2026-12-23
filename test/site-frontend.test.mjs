@@ -182,7 +182,7 @@ test('style.css loads before motion.css, motion.js before app.js, and the displa
   for (const { path, html } of pages) {
     const head = html.slice(0, html.indexOf('</head>'));
     const sheets = [...head.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
-    assert.deepEqual(sheets, ['/style.css', '/motion.css'], path);
+    assert.deepEqual(sheets, ['/style.css', '/motion.css', '/handoff/handoff.css'], path);
     assert.ok(head.includes('<link rel="preload" href="/cormorant-garamond/CormorantGaramond_400Regular.ttf" as="font" crossorigin>'), path);
     assert.ok(head.indexOf('rel="preload"') < head.indexOf('href="/style.css"'), `${path} preload first`);
     const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
