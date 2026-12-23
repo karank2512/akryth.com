@@ -40,6 +40,7 @@
 .pg-options button:disabled{opacity:.5;cursor:default;color:var(--muted)}
 .pg-area .pg-decision{margin-top:.2rem;max-width:none;font:400 clamp(2.9rem,5.6vw,5.6rem)/1 var(--serif);letter-spacing:-.045em;color:var(--paper)}
 .pg-area .pg-decision.hold{color:var(--orange)}
+.pg-area .pg-decision+p{margin:1.1rem 0 .7rem}
 .pg-bench dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);margin:1.3rem 0 .9rem}
 .pg-bench dt,.pg-bench dd{margin:0;padding:.65rem 0;border-top:1px solid var(--line)}
 .pg-bench dd{color:var(--paper)}
@@ -62,6 +63,7 @@
 .pg-counts~.pg-small{margin-top:.5rem}
 .pg-counts li{padding-top:.6rem;border-top:1px solid var(--line)}
 .pg-counts b{display:block;font:400 1.9rem/1.1 var(--serif);color:var(--paper);font-variant-numeric:lining-nums}
+.pg-counts b.none{font-size:1.05rem;line-height:1.2}
 .pg-backtest{margin-top:2rem;padding-left:1.1rem;border-left:1px solid var(--orange)}
 .pg-backtest p{margin-top:.5rem}
 
@@ -79,6 +81,7 @@
 .pg-downloads{display:flex;flex-wrap:wrap;gap:0 1.8rem;margin-top:1rem}
 .pg-downloads button{min-height:44px;color:var(--paper);text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:1px;text-underline-offset:6px}
 .pg-downloads button:hover{color:var(--orange)}
+.pg-downloads button:disabled{opacity:.5;cursor:default;color:var(--muted);text-decoration-color:transparent}
 .pg-area noscript p{margin-top:1.4rem}
 .pg-area pre{white-space:pre-wrap;overflow-wrap:anywhere}
 

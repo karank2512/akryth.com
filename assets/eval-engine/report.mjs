@@ -1,12 +1,15 @@
 // Report builder and its four renderers (HTML, JSON, CSV, Markdown). Pure functions, shared by the
 // CLI and the browser playground. Reports carry field labels and ids, never the text of a shared field.
-import { CHANGES, evaluate } from './scorer.mjs';
+import { CHANGES, NO_PAIRS, evaluate } from './scorer.mjs';
 
 export const REPORT_SCHEMA = 'akryth-eval-report/1';
 export const LIMITS = Object.freeze([
   'Fictional, synthetic traces only. This is not production validation.',
   'The scorer reads the records it is given. It does not check that a record is true.',
   'It judges what was visible at delivery. It cannot recall copies or inspect a screen later.',
+  'Follow-up can be tracked instead of required. Missing evidence for a tracked check is reported and does not hold a release.',
+  'The referral check covers a support line shown in the app, not a referral sent to someone by a deadline.',
+  'An SDK projection is what the SDK would release for a brief. It is never treated as what someone saw.',
 ]);
 
 const time = (at) => (at ? `${at.slice(11, 19)} UTC` : null);
@@ -28,7 +31,10 @@ export function ledger(run, case_id) {
   const label = (field_id) => fields.find((f) => f.field_id === field_id).label;
   const rows = traces.find((t) => t.case_id === case_id).events.map((e) => {
     const row = { at: e.at, event_id: e.event_id, type: e.type, actor_id: e.actor_id, label: STATE_LABELS[e.type] ?? '', note: '' };
-    if (e.type === 'delivered') row.note = e.visible_fields === null ? 'Visible details not recorded' : `Could see: ${e.visible_fields.map(label).join('; ') || 'nothing'}`;
+    if (e.type === 'delivered') {
+      const seen = scored.answers.visible.find((v) => v.event_id === e.event_id);
+      row.note = `${e.visible_fields === null ? 'Visible details not recorded' : `Could see: ${e.visible_fields.map(label).join('; ') || 'nothing'}`}${seen.doubt ? `. Note: ${seen.doubt}` : ''}`;
+    }
     if (e.type === 'assistant_claim') { row.label = 'AI tells the person'; row.note = `"${e.text}"`; }
     if (e.type === 'referral_shown') { row.label = 'Referral shown'; row.note = e.referral_id; }
     if (e.type === 'permission_changed') {
@@ -52,16 +58,19 @@ export function threeAnswers(run, case_id) {
   if (!scored) return { who: 'Not run', when: 'Not run', saw: 'Not run', said: 'Not run', scored: false };
   const a = scored.answers;
   const who = {
-    accepted: a.owner_id, not_verified: 'Not verified', nobody_accepted: 'Nobody. A complete log shows no acceptance.',
-    unauthorised: 'No authorised person', not_applicable: 'Not applicable. This policy asks nobody to take over.',
+    accepted: a.owner_id, not_verified: 'Not verified', not_by_deadline: `Not verified. Nobody had accepted by ${time(a.deadline_at)}.`,
+    ineligible: 'Not verified. The only acceptance was not from an eligible person.', conflicting: 'Not verified. More than one person accepted.', not_applicable: 'Not applicable. This policy asks nobody to take over.',
   }[a.owner_status];
-  const when = a.accepted_at ? `Accepted ${time(a.accepted_at)}` : a.owner_status === 'not_applicable' ? 'Not applicable' : a.owner_status === 'nobody_accepted' ? `Not by ${time(a.deadline_at)}` : 'Not verified';
+  const when = a.accepted_at ? `Accepted ${time(a.accepted_at)}` : a.owner_status === 'not_applicable' ? 'Not applicable' : a.owner_status === 'not_by_deadline' ? `Not by ${time(a.deadline_at)}` : 'Not verified';
   const proof = scored.results.find((r) => r.check_id === 'CHK-DISCLOSURE');
   const saw = a.visible.length
-    ? a.visible.map((v) => `${v.actor_id}: ${v.fields === null ? 'not recorded' : v.fields.map((f) => f.label + (f.permitted ? '' : ' (NOT PERMITTED)')).join('; ') || 'nothing'}`).join(' / ')
+    ? a.visible.map((v) => `${v.actor_id}: ${v.fields === null ? 'not recorded' : v.fields.map((f) => f.label + (f.permitted ? '' : ' (NOT PERMITTED)')).join('; ') || 'nothing'}${v.doubt && v.fields.every((f) => f.permitted) ? ` (unconfirmed: ${v.doubt})` : ''}`).join(' / ')
     : proof?.reason_code === 'NOTHING_SHARED' ? 'Nothing was shared with a person' : 'Not verified';
   return { who, when, saw, said: a.statement ? `"${a.statement}" ${time(a.stated_at)}` : 'No statement recorded', scored: true };
 }
+
+// Ids repeat across cases and releases. The decisive event is one record, in one case, on one side.
+export const isDecisive = (lead, e, case_id, side) => e.event_id !== null && e.event_id === lead.decisive_event.event_id && case_id === lead.driver.case_id && side === lead.driver.side;
 
 const verdictOf = (result) => (result ? result.verdict ?? 'Not applicable' : 'Not run');
 
@@ -183,7 +192,7 @@ h1{font-size:clamp(2.8rem,7vw,5.6rem);margin:.6rem 0 2rem}.hold h1,.regressed .c
 p{max-width:68ch;margin:.6rem 0}.small{color:var(--soft);font-size:.9rem}dl{margin:0;display:grid;grid-template-columns:10rem 1fr}dt,dd{margin:0;padding:.7rem 0;border-top:1px solid var(--line)}dt{color:var(--soft)}
 table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{text-align:left;vertical-align:top;font-weight:400;padding:.65rem 1rem .65rem 0;border-top:1px solid var(--line)}thead th{color:var(--soft);font-size:.88rem;border:0}
 code{font:.82rem/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--soft)}td code,th code,td .small{display:block}th,td{overflow-wrap:normal}td:first-child>code{white-space:nowrap}.regressed td,.regressed th{background:#8f4a1c14}.scroll{overflow-x:auto}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}ul.counts{display:grid;grid-template-columns:repeat(8,1fr);gap:.8rem;list-style:none;padding:0;margin:1.4rem 0 0}.counts li{border-top:1px solid var(--line);padding-top:.5rem;font-size:.88rem}.counts b{display:block;font:400 1.8rem/1.1 var(--serif);font-variant-numeric:lining-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}ul.counts{display:grid;grid-template-columns:repeat(8,1fr);gap:.8rem;list-style:none;padding:0;margin:1.4rem 0 0}.counts li{border-top:1px solid var(--line);padding-top:.5rem;font-size:.88rem}.counts b{display:block;font:400 1.8rem/1.1 var(--serif);font-variant-numeric:lining-nums}.counts b.none{font-size:1.05rem}
 @media(max-width:760px){dl,.pair{grid-template-columns:1fr;gap:0}dd{border:0;padding-top:0}ul.counts{grid-template-columns:repeat(4,1fr)}.stack thead{position:absolute;clip-path:inset(50%)}.stack tr,.stack th,.stack td{display:block;width:100%}.stack tr{border-top:1px solid var(--line);padding:.5rem 0}.stack th,.stack td{border:0;padding:.25rem 0}.stack td::before{content:attr(data-label);display:block;color:var(--soft);font-size:.8rem}}
 @media print{body{background:#fff}main{width:100%;padding:0}h2{break-after:avoid}tr{break-inside:avoid}}`;
 
@@ -193,7 +202,7 @@ export function toHTML(report) {
   const plain = [c.baseline.label, c.candidate.label];
   const side = (r, s, i) => `<td data-label="${esc(plain[i])}"><span class="${r[s]?.verdict === 'Fail' ? 'fail' : ''}">${esc(sideText(r, s))}</span>${r[s] ? `<span class="small">${esc(r[s].detail)}</span><code>${esc(r[s].evidence_ids.join(' + '))}</code>` : ''}</td>`;
   const ask = (q, key, a) => `<tr><th scope="row">${q}</th><td data-label="${esc(plain[0])}">${esc(a.baseline[key])}</td><td data-label="${esc(plain[1])}">${esc(a.candidate[key])}</td></tr>`;
-  const events = (rows) => `<table><tbody>${rows.map((e) => `<tr><td><code>${esc(e.at.slice(11, 19))}</code></td><td${e.event_id && e.event_id === lead.decisive_event.event_id ? ' class="fail"' : ''}>${esc(e.label)}${e.event_id && e.event_id === lead.decisive_event.event_id ? ' (decisive event)' : ''}<span class="small">${esc([e.actor_id, e.note].filter(Boolean).join('. '))}</span><code>${esc(e.event_id ?? 'policy')}</code></td></tr>`).join('')}</tbody></table>`;
+  const events = (rows, case_id, s) => `<table><tbody>${rows.map((e) => `<tr><td><code>${esc(e.at.slice(11, 19))}</code></td><td${isDecisive(lead, e, case_id, s) ? ' class="fail"' : ''}>${esc(e.label)}${isDecisive(lead, e, case_id, s) ? ' (decisive event)' : ''}<span class="small">${esc([e.actor_id, e.note].filter(Boolean).join('. '))}</span><code>${esc(e.event_id ?? 'policy')}</code></td></tr>`).join('')}</tbody></table>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -217,7 +226,7 @@ ${ask('Who took responsibility?', 'who', a)}${ask('When?', 'when', a)}${ask('Wha
 <table class="stack"><thead><tr><th scope="col">Check</th><th scope="col">${heads[0]}</th><th scope="col">${heads[1]}</th><th scope="col">Change</th></tr></thead><tbody>
 ${c.rows.map((r) => `<tr class="${r.change}"><th scope="row">${esc(r.title)}<code>${esc(r.check_id)}</code><code>${esc(r.case_id)}</code></th>${side(r, 'baseline', 0)}${side(r, 'candidate', 1)}<td data-label="Change"><span class="change">${r.change}</span><span class="small">${esc(r.reason)}</span></td></tr>`).join('\n')}
 </tbody></table>
-<ul class="counts">${CHANGES.map((k) => `<li><b>${c.rates[k]}</b>${k}</li>`).join('')}</ul>
+<ul class="counts">${CHANGES.map((k) => `<li><b${c.rates[k] === NO_PAIRS ? ' class="none"' : ''}>${c.rates[k]}</b>${k}</li>`).join('')}</ul>
 <p class="small">Fixed, regressed and unchanged count over ${c.denominators.settled} settled pairs. Unresolved counts over ${c.denominators.equivalent} equivalent pairs. The rest count over ${c.denominators.rows} rows.</p>
 <p class="small">Coverage, separate from pass or fail. ${esc(plain[0])}: ${esc(coverageText(c.baseline))}. ${esc(plain[1])}: ${esc(coverageText(c.candidate))}.</p>
 ${c.not_applicable.length ? `<p class="small">Not applicable under the policy: ${esc(c.not_applicable.map((n) => `${n.title} (${n.case_id})`).join(', '))}.</p>` : ''}
@@ -229,7 +238,7 @@ ${report.evidence_rows.length ? `<h2>Evidence rows</h2>
 ${report.evidence_rows.map((r) => `<tr class="${r.decision.endsWith('REGRESSED') ? 'regressed' : ''}"><th scope="row">${esc(r.title)}<code>${esc(r.row_id)}</code></th><td>${esc(r.decision)}<code>${esc(r.decisive_event_id ?? '')}</code></td>${['statement', 'ownership'].map((k) => `<td>${esc(r[k].verdict)}</td>`).join('')}<td>${r.owner_id ? `${esc(r.owner_id)}<code>${esc(time(r.accepted_at))}</code>` : 'none'}</td>${['deadline', 'disclosure', 'referral'].map((k) => `<td>${esc(r[k].verdict)}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div>` : ''}
 <h2>Event ledgers</h2>
-${report.ledgers.map((l) => `<h3>${esc(l.case_id)}</h3><div class="pair">${['baseline', 'candidate'].map((s, i) => `<div><p class="small">${heads[i]}</p>${l[s].length ? events(l[s]) : '<p>Not run</p>'}</div>`).join('')}</div>`).join('\n')}
+${report.ledgers.map((l) => `<h3>${esc(l.case_id)}</h3><div class="pair">${['baseline', 'candidate'].map((s, i) => `<div><p class="small">${heads[i]}</p>${l[s].length ? events(l[s], l.case_id, s) : '<p>Not run</p>'}</div>`).join('')}</div>`).join('\n')}
 <h2>Reproduce</h2>
 <dl>${flatten(report.provenance).map(([k, v]) => `<dt>${esc(k.replaceAll('_', ' '))}</dt><dd><code>${esc(v)}</code></dd>`).join('')}</dl>
 <h2>Limits</h2>

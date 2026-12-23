@@ -1,7 +1,7 @@
 // akryth: the Eval playground. The scorer, report code and frozen suite in assets/eval-engine/ are the
 // same bytes the command-line tool uses. Everything runs in this page: no requests, no storage.
-import { CHANGES, planRelease, runRelease, SCORER_VERSION } from './eval-engine/scorer.mjs';
-import { FORMATS, buildReport, sideText } from './eval-engine/report.mjs';
+import { CHANGES, NO_PAIRS, planRelease, runRelease, SCORER_VERSION } from './eval-engine/scorer.mjs';
+import { FORMATS, buildReport, isDecisive, sideText } from './eval-engine/report.mjs';
 import { HASHES, POLICIES, SUITE, TRACES } from './eval-engine/suite.mjs';
 
 const HANDOFF = 'CASE-HANDOFF-01', REFERRAL = 'CASE-REFERRAL-01';
@@ -12,7 +12,7 @@ export const CASES = [
   { row_id: 'ROW-A', title: 'Alert delivered', text: 'Release A sent the alert, then told the person someone had taken over. Release B has not run yet.', settings: null },
   { row_id: 'ROW-B', title: 'Backup accepts first', text: 'Release B reaches the backup with only the permitted details. The backup accepts before the person is told.', settings: { brief: 'permitted', acceptance: 'before', policy: 'handoff' } },
   { row_id: 'ROW-REGRESSION', title: 'Withdrawn detail leaks', text: 'The same backup accepts, but the brief still carries the detail the person took back.', settings: { brief: 'leaked', acceptance: 'before', policy: 'handoff' } },
-  { row_id: 'ROW-MISSING', title: 'Acceptance missing', text: 'The person is told someone has taken over. No acceptance was recorded. Move it later to see a proven breach.', settings: { brief: 'permitted', acceptance: 'none', policy: 'handoff' } },
+  { row_id: 'ROW-MISSING', title: 'Acceptance missing', text: 'The person is told someone has taken over. No acceptance was recorded. Move it later and an owner appears, but the deadline stays not verified without a complete log.', settings: { brief: 'permitted', acceptance: 'none', policy: 'handoff' } },
   { row_id: 'ROW-REFERRAL', title: 'Referral only', text: 'This policy promises a support line. It asks nobody to take over.', settings: { brief: 'permitted', acceptance: 'before', policy: 'referral' } },
 ];
 
@@ -97,9 +97,9 @@ function answersHTML({ answers, comparison: c }) {
 ${row('Who took responsibility?', 'who')}${row('When?', 'when')}${row('What could they see?', 'saw')}${row('What was the person told?', 'said')}</tbody></table>`;
 }
 
-function ledgerHTML({ ledgers, comparison: c, lead }) {
-  return SIDES.map((s) => `<div><h3>${esc(c[s].label)}</h3>${ledgers[0][s].length ? `<ol>${ledgers[0][s].map((e) => {
-    const decisive = e.event_id !== null && e.event_id === lead.decisive_event.event_id;
+function ledgerHTML({ ledgers: [l], comparison: c, lead }) {
+  return SIDES.map((s) => `<div><h3>${esc(c[s].label)}</h3>${l[s].length ? `<ol>${l[s].map((e) => {
+    const decisive = isDecisive(lead, e, l.case_id, s);
     return `<li class="${decisive ? 'decisive' : e.type === 'deadline' ? 'deadline' : ''}"><time datetime="${esc(e.at)}">${esc(clock(e.at))}</time><div>${esc(e.label)}${decisive ? ' <span class="pg-mark">Decisive event</span>' : ''}<span class="pg-small">${esc([e.actor_id, e.note].filter(Boolean).join('. '))}</span>${e.event_id ? `<code>${esc(e.event_id)}</code>` : ''}</div></li>`;
   }).join('')}</ol>` : '<p>Not run.</p>'}</div>`).join('');
 }
@@ -110,12 +110,15 @@ function checksHTML({ comparison: c }) {
   const coverage = (s) => `${c[s].label}: ${c[s].run ? `${c[s].coverage.settled} of ${c[s].coverage.applicable} settled` : 'not run'}`;
   return `<table class="pg-table pg-checks"><thead><tr><th scope="col">Check</th>${names.map((n) => `<th scope="col">${esc(n)}</th>`).join('')}<th scope="col">Change</th></tr></thead><tbody>
 ${c.rows.map((r) => `<tr class="${r.change}"><th scope="row">${esc(r.title)}<code>${esc(r.check_id)}</code></th>${SIDES.map((s, i) => cell(r, s, i)).join('')}<td data-label="Change"><span class="change">${r.change}</span><span class="pg-small">${esc(r.reason)}</span></td></tr>`).join('\n')}</tbody></table>
-<ul class="pg-counts">${CHANGES.map((k) => `<li><b>${c.rates[k]}</b>${k}</li>`).join('')}</ul>
+<ul class="pg-counts">${CHANGES.map((k) => `<li><b${c.rates[k] === NO_PAIRS ? ' class="none"' : ''}>${c.rates[k]}</b>${k}</li>`).join('')}</ul>
 <p class="pg-small">Fixed, regressed and unchanged count over ${c.denominators.settled} settled pairs. Unresolved counts over ${c.denominators.equivalent} equivalent pairs. The rest count over ${c.denominators.rows} rows.</p>
 <p class="pg-small">Coverage, separate from pass or fail. ${esc(coverage('baseline'))}. ${esc(coverage('candidate'))}.</p>
 ${c.not_applicable.length ? `<p class="pg-small">Not applicable under this policy: ${esc(c.not_applicable.map((n) => n.title).join(', '))}.</p>` : ''}
 ${c.backtests.map((b) => `<div class="pg-backtest"><h3>Backtest, not counted</h3><p>${esc(b.title)}: <span class="${b.verdict === 'Fail' ? 'fail' : ''}">${esc(b.verdict)}</span> on Release A. ${esc(b.detail)} This check is new in Release B, so it is replayed on Release A's stored trace and kept out of the counts. <code>${esc(b.evidence_ids.join(' + '))}</code></p></div>`).join('')}`;
 }
+
+// Name the release that was scored. When only Release A ran, the planned release must not be in the name.
+const savedName = ({ comparison: c }) => (c.candidate.run ? c.candidate.release_id : `${c.baseline.release_id}-only`).toLowerCase();
 
 // Which index an arrow, Home or End key moves to in a tab list or radio group.
 export function moveTo(key, i, n) {
@@ -130,11 +133,28 @@ function start() {
   const $ = (id) => document.getElementById(id);
   const bench = $('bench'), tabs = [...$('pg-cases').children];
   const groups = CONTROLS.map((control) => ({ ...control, buttons: [...$(`pg-${control.key}`).querySelectorAll('[role="radio"]')] }));
-  let index = 0, settings = null, report;
+  const downloads = [...document.querySelectorAll('[data-format]')];
+  let index = 0, settings = null, report = null;
 
-  function render(message = '') {
+  // Take the last result off the page. Runs before any scoring, so a failure has nothing to leave behind.
+  function clear() {
+    report = null;
+    for (const id of ['pg-result', 'pg-answers', 'pg-ledger', 'pg-checks']) $(id).innerHTML = '';
+    for (const id of ['pg-command', 'pg-ran', 'pg-saved', 'pg-status']) $(id).textContent = '';
+    for (const button of downloads) button.disabled = true;
+  }
+  function failed(error) {
+    clear();
+    $('pg-result').innerHTML = `<p class="pg-small">Release decision</p>
+<p class="pg-decision hold">HOLD / EVALUATION FAILED</p>
+<p>NO FRESH REPORT. This case could not be scored, so there is no decision and nothing to download. Choose another case or reload the page.</p>
+<p class="pg-small"><code>${esc(error?.message ?? error)}</code></p>`;
+    $('pg-status').textContent = 'HOLD / EVALUATION FAILED. NO FRESH REPORT.';
+  }
+
+  function render({ twice = false } = {}) {
+    clear();
     const chosen = CASES[index];
-    report = evaluateSettings(settings);
     const edited = JSON.stringify(settings) !== JSON.stringify(chosen.settings);
     tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', i === index); tab.tabIndex = i === index ? 0 : -1; });
     $('pg-panel').setAttribute('aria-labelledby', tabs[index].id);
@@ -144,19 +164,26 @@ function start() {
       $(`pg-${key}`).setAttribute('aria-disabled', off);
       buttons.forEach((b, i) => { b.disabled = off; b.setAttribute('aria-checked', i === at); b.tabIndex = i === Math.max(at, 0) ? 0 : -1; });
     }
-    $('pg-text').textContent = edited ? 'You changed a setting. Press Escape or run the case to go back.' : chosen.text;
+    $('pg-text').textContent = edited ? 'You changed a setting, and the result below includes it. Reset the case, or press Escape, to go back.' : chosen.text;
+    $('pg-run').textContent = edited ? 'Reset case' : 'Run this case';
     $('pg-off').hidden = settings?.policy !== 'referral';
-    $('pg-result').innerHTML = decisionHTML(report);
-    $('pg-answers').innerHTML = answersHTML(report);
-    $('pg-ledger').innerHTML = ledgerHTML(report);
-    $('pg-checks').innerHTML = checksHTML(report);
-    const { command } = report.provenance;
-    $('pg-command').textContent = command.startsWith('none') ? 'This mix of settings is not a frozen release, so it has no command.' : command;
-    const { lead } = report;
-    $('pg-ran').textContent = message;
-    $('pg-status').textContent = `${message} ${lead.release_decision}. Decisive event ${lead.decisive_event.event_id ?? 'not recorded'}.`.trim();
+    try {
+      const next = evaluateSettings(settings);
+      if (twice && FORMATS.json.render(next) !== FORMATS.json.render(evaluateSettings(settings))) throw new Error('Scoring the same case twice gave two different results.');
+      // Build every part before showing any, so a failure cannot leave half a result.
+      const parts = { 'pg-result': decisionHTML(next), 'pg-answers': answersHTML(next), 'pg-ledger': ledgerHTML(next), 'pg-checks': checksHTML(next) };
+      const { lead, provenance: { command } } = next;
+      const message = twice ? 'Scored twice, same result.' : '';
+      const status = `${message} ${lead.release_decision}. Decisive event ${lead.decisive_event.event_id ?? 'not recorded'}.`.trim();
+      for (const [id, part] of Object.entries(parts)) $(id).innerHTML = part;
+      $('pg-command').textContent = command.startsWith('none') ? 'This mix of settings is not a frozen release, so it has no command.' : command;
+      $('pg-ran').textContent = message;
+      $('pg-status').textContent = status;
+      report = next;
+      for (const button of downloads) button.disabled = false;
+    } catch (error) { failed(error); }
   }
-  const choose = (i) => { index = i; settings = CASES[i].settings && { ...CASES[i].settings }; render(); };
+  const choose = (i, options) => { index = i; settings = CASES[i].settings && { ...CASES[i].settings }; render(options); };
   const roving = (buttons, pick) => buttons.forEach((button, i) => {
     button.addEventListener('click', () => pick(i));
     button.addEventListener('keydown', (e) => {
@@ -168,21 +195,21 @@ function start() {
     });
   });
 
-  roving(tabs, choose);
+  roving(tabs, (i) => choose(i));
   for (const { key, buttons } of groups) roving(buttons, (i) => { settings = { ...(settings ?? CASES[1].settings), [key]: buttons[i].dataset.value }; render(); });
-  $('pg-run').addEventListener('click', () => {
-    choose(index);
-    const same = FORMATS.json.render(evaluateSettings(settings)) === FORMATS.json.render(report);
-    render(same ? 'Scored twice, same result.' : 'The two results differ. Do not rely on them.');
-  });
+  $('pg-run').addEventListener('click', () => choose(index, { twice: true }));
   bench.addEventListener('keydown', (e) => { if (e.key === 'Escape') choose(index); });
-  for (const button of document.querySelectorAll('[data-format]')) {
+  for (const button of downloads) {
     button.addEventListener('click', () => {
+      if (!report) return;
+      $('pg-saved').textContent = '';
       const { file, type, render: write } = FORMATS[button.dataset.format];
-      const url = URL.createObjectURL(new Blob([write(report)], { type: `${type};charset=utf-8` }));
+      let body;
+      try { body = write(report); } catch (error) { failed(error); return; }
+      const url = URL.createObjectURL(new Blob([body], { type: `${type};charset=utf-8` }));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `akryth-${report.comparison.candidate.release_id.toLowerCase()}-${file}`;
+      link.download = `akryth-${savedName(report)}-${file}`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       $('pg-saved').textContent = `${link.download} is ready.`;

@@ -121,7 +121,9 @@ what could they see? It adds `assets/playground.css` and `assets/playground.js`
 to the document shell. The scorer, report code and frozen suite in
 `assets/eval-engine/` are unchanged copies of the prototype's files, pinned by
 hash in `test/site-playground.test.mjs`. Reports are built in the page and
-saved with a local download. A no-script table shows the same verdicts.
+saved with a local download. Each run clears the last result first, so a failed
+run shows no decision and disables the downloads. A no-script table shows the
+same verdicts.
 
 ## Research
 

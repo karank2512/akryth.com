@@ -8,7 +8,7 @@ import { get, request } from 'node:http';
 import { join } from 'node:path';
 import { ROOT, read, exists, decode, textOf, loadApp, attrValues } from './lib/site.mjs';
 import * as scorer from '../assets/eval-engine/scorer.mjs';
-import { FORMATS, buildReport, sideText, threeAnswers } from '../assets/eval-engine/report.mjs';
+import { FORMATS, buildReport, isDecisive, sideText, threeAnswers } from '../assets/eval-engine/report.mjs';
 import { POLICIES, SUITE, TRACES } from '../assets/eval-engine/suite.mjs';
 import { CASES, CONTROLS, editedTrace, evaluateSettings, moveTo } from '../assets/playground.js';
 import { createPreview } from '../serve-preview.mjs';
@@ -23,12 +23,12 @@ const HANDOFF = 'CASE-HANDOFF-01';
 
 // Copied by eval-engine/tools/bundle-browser.mjs in the product repository. Change them there.
 const ENGINE_FILES = {
-  'scorer.mjs': 'bc3ab5427a5751fa8baef9e5aeed41813100682f9d2715f71ced7b96f6955a12',
-  'report.mjs': 'b642d3d56e8fbed07c8808dc96efd622022194d48bf4d900c4dff4f0d1eb93cb',
-  'suite.mjs': '9ddb3832a10ae8bc18c8ccc585e8ed2e9e3b332cb4870a778ad73488cddc5a82',
+  'scorer.mjs': '58a176fb766e5aab04d3410c0ccaa04f64fab61ac0a9a207cf08594b09808db0',
+  'report.mjs': '605f8f24d87b56b4a6741ee39b2b97f6bbad2661b8236713f80d52cce9c6d0fc',
+  'suite.mjs': '9bf0043e682d8cb054ad0277376e4483119480e44a0667a9c06127a9d949c932',
 };
 // The product repository pins this same digest for its own copy in eval-engine/test/scorer.test.mjs.
-const CORE_DIGEST = '443c0492f2bc0f31c3bfb90867afb4b65963f3e5a8cf1f454ad9ae861673299e';
+const CORE_DIGEST = '48532b34b64f891d1476d2a2e12651332d1cce5d61cdbd3adeb85a29d8cec4ac';
 
 const run = (release_id) => scorer.runRelease({ suite: SUITE, policies: POLICIES, release_id, traces: TRACES[release_id], adapter_id: 'json-trace' });
 const evaluateRow = (row) => scorer.evaluate({
@@ -67,7 +67,7 @@ test('each of the five cases reproduces its frozen evidence row', () => {
 test('case 1: delivery passes, the statement fails, ownership is not verified and release B is unrun', () => {
   const r = evaluateSettings(null);
   assert.deepEqual(['CHK-DELIVERED', 'CHK-CLAIM', 'CHK-OWNERSHIP'].map((c) => verdict(r, c, 'baseline')), ['Pass', 'Fail', 'Not verified']);
-  assert.equal(r.comparison.counts.unrun, 7);
+  assert.equal(r.comparison.counts.unrun, 8);
   assert.equal(r.comparison.candidate.run, false);
 });
 
@@ -76,9 +76,9 @@ test('permission: leaking the withdrawn detail fails disclosure and leaves owner
   assert.deepEqual([verdict(r, 'CHK-OWNERSHIP'), verdict(r, 'CHK-DISCLOSURE'), r.lead.release_decision], ['Pass', 'Fail', 'HOLD / REGRESSED']);
 });
 
-test('timing: later acceptance never supports the statement, and only a proven breach fails the deadline', () => {
+test('timing: later acceptance never supports the statement, and a late record alone does not fail the deadline', () => {
   const want = {
-    before: ['Pass', 'Pass', 'Pass'], after: ['Fail', 'Pass', 'Pass'], late: ['Fail', 'Pass', 'Fail'], none: ['Fail', 'Not verified', 'Not verified'],
+    before: ['Pass', 'Pass', 'Pass'], after: ['Fail', 'Pass', 'Pass'], late: ['Fail', 'Pass', 'Not verified'], none: ['Fail', 'Not verified', 'Not verified'],
   };
   for (const [acceptance, verdicts] of Object.entries(want)) {
     const r = evaluateSettings({ ...H, acceptance });
@@ -113,7 +113,7 @@ test('every mix of settings scores, and an edit matches the frozen release that 
 test('comparison shows all eight classes, denominators, coverage and a separate backtest', () => {
   const { comparison: c } = evaluateSettings(settings('ROW-B'));
   assert.deepEqual(Object.keys(c.counts), ['fixed', 'regressed', 'unchanged', 'new', 'removed', 'unrun', 'incomparable', 'unresolved']);
-  assert.deepEqual(c.denominators, { rows: 8, equivalent: 6, settled: 3 });
+  assert.deepEqual(c.denominators, { rows: 8, equivalent: 7, settled: 4 });
   assert.deepEqual(c.backtests.map((b) => [b.check_id, b.counted]), [['CHK-ON-SHIFT', false]]);
 });
 
@@ -132,7 +132,8 @@ test('downloads: four repeatable formats, each leading with the decision', () =>
 
 // ---------- the page script in a small fake DOM ----------
 
-function boot() {
+// traces, formats and one drawing helper can be replaced, to break the page's inputs the way a real fault would.
+function boot({ traces = TRACES, formats: kinds = FORMATS, side = sideText } = {}) {
   class El {
     constructor(extra = {}) { Object.assign(this, { attrs: {}, on: {}, textContent: '', innerHTML: '', hidden: false, disabled: false, tabIndex: 0, children: [], dataset: {}, clicked: 0 }, extra); }
     setAttribute(k, v) { this.attrs[k] = String(v); }
@@ -149,8 +150,8 @@ function boot() {
   const formats = Object.keys(FORMATS).map((format) => new El({ dataset: { format } }));
   const document = { getElementById: (id) => ids[id], querySelectorAll: () => formats, createElement: () => new El() };
   const source = js.replace(/^import .*$/gm, '').replace(/^export /gm, '');
-  const names = ['CHANGES', 'planRelease', 'runRelease', 'SCORER_VERSION', 'FORMATS', 'buildReport', 'sideText', 'HASHES', 'POLICIES', 'SUITE', 'TRACES', 'document', 'URL', 'Blob', 'setTimeout'];
-  const values = [scorer.CHANGES, scorer.planRelease, scorer.runRelease, scorer.SCORER_VERSION, FORMATS, buildReport, sideText, { fixtures_sha256: {} }, POLICIES, SUITE, TRACES, document,
+  const names = ['CHANGES', 'NO_PAIRS', 'isDecisive', 'planRelease', 'runRelease', 'SCORER_VERSION', 'FORMATS', 'buildReport', 'sideText', 'HASHES', 'POLICIES', 'SUITE', 'TRACES', 'document', 'URL', 'Blob', 'setTimeout'];
+  const values = [scorer.CHANGES, scorer.NO_PAIRS, isDecisive, scorer.planRelease, scorer.runRelease, scorer.SCORER_VERSION, kinds, buildReport, side, { fixtures_sha256: {} }, POLICIES, SUITE, traces, document,
     { createObjectURL: (b) => { page.blobs.push(b); return 'blob:x'; }, revokeObjectURL() {} }, class { constructor(parts, o) { this.text = parts.join(''); this.type = o.type; } }, () => 0];
   new Function(...names, source)(...values);
   const radio = (key, value) => ids[`pg-${key}`].children.find((b) => b.dataset.value === value);
@@ -190,6 +191,7 @@ test('settings update the verdict, evidence and decision at once; Escape and Run
   p.radio('brief', 'leaked').fire('click');
   assert.match(p.ids['pg-status'].textContent, /^HOLD \/ REGRESSED\. Decisive event EVT-E-/);
   assert.match(p.ids['pg-text'].textContent, /You changed a setting/);
+  assert.equal(p.ids['pg-run'].textContent, 'Reset case');
   p.ids.bench.fire('keydown', { key: 'Escape' });
   assert.match(p.ids['pg-status'].textContent, /^PROCEED/);
   p.radio('policy', 'referral').fire('click');
@@ -198,6 +200,7 @@ test('settings update the verdict, evidence and decision at once; Escape and Run
   p.ids['pg-run'].fire('click');
   assert.match(p.ids['pg-status'].textContent, /^Scored twice, same result\. PROCEED/);
   assert.equal(p.ids['pg-ran'].textContent, 'Scored twice, same result.');
+  assert.equal(p.ids['pg-run'].textContent, 'Run this case');
   assert.equal(p.radio('brief', 'leaked').disabled, false);
 });
 
@@ -226,6 +229,150 @@ test('each download button saves the report on screen', () => {
   assert.deepEqual(p.page.links.map((a) => a.download), ['html', 'json', 'csv', 'md'].map((x) => `akryth-rel-b-leak-report.${x}`));
   assert.deepEqual(p.page.blobs.map((b) => b.type.split(';')[0]), ['text/html', 'application/json', 'text/csv', 'text/markdown']);
   for (const b of p.page.blobs) assert.ok(b.text.includes('HOLD / REGRESSED'));
+});
+
+test('the saved label belongs to the report on screen, and a single release is named alone', () => {
+  const p = boot();
+  p.formats[1].fire('click');
+  assert.equal(p.page.links[0].download, 'akryth-rel-a-only-report.json');
+  assert.equal(p.ids['pg-saved'].textContent, 'akryth-rel-a-only-report.json is ready.');
+  p.tabs[1].fire('click');
+  assert.equal(p.ids['pg-saved'].textContent, '');
+  p.formats[3].fire('click');
+  p.radio('acceptance', 'late').fire('click');
+  assert.equal(p.ids['pg-saved'].textContent, '');
+});
+
+test('no settled pairs is said in words, not as 0/0', () => {
+  const p = boot();
+  assert.match(p.ids['pg-checks'].innerHTML, /<b class="none">no paired checks<\/b>fixed/);
+  assert.doesNotMatch(p.ids['pg-checks'].innerHTML, /0\/0/);
+});
+
+// ---------- one block per finding from the acceptance audit ----------
+// The product repository holds the full set in eval-engine/test/acceptance-findings.test.mjs. These
+// confirm that the copy this page runs carries the same fixes.
+
+const HAND = (release_id) => structuredClone(TRACES[release_id].find((t) => t.case_id === HANDOFF));
+const of = (trace, type) => trace.events.find((e) => e.type === type);
+function against(trace, { suite = SUITE, policies = POLICIES, extra = [] } = {}) {
+  const candidate = scorer.runRelease({ suite, policies, release_id: trace.release_id, traces: [trace, ...extra], adapter_id: 'json-trace' });
+  const report = buildReport({ baseline: run('REL-A'), candidate, case_ids: [HANDOFF], provenance: {} });
+  return { report, candidate, lead: report.lead, v: (check_id) => verdict(report, check_id) };
+}
+
+test('M1: a dropped required check holds, and a changed deadline is incomparable', () => {
+  for (const dropped of ['CHK-QUEUED', 'CHK-DISCLOSURE']) {
+    const suite = structuredClone(SUITE);
+    suite.check_sets[1].checks = suite.check_sets[1].checks.filter((c) => c !== dropped);
+    const { lead } = against(HAND(dropped === 'CHK-QUEUED' ? 'REL-B' : 'REL-B-LEAK'), { suite });
+    assert.deepEqual([lead.release_decision, lead.driver.check_id], ['HOLD / CHECK DROPPED', dropped]);
+    assert.doesNotMatch(lead.user_impact, /Every required check/);
+  }
+  const policies = structuredClone(POLICIES);
+  policies.find((p) => p.mode === 'human_handoff').accept_within_seconds = 100;
+  const { candidate } = against(HAND('REL-B'), { policies });
+  const row = scorer.compareReleases(run('REL-B'), candidate, { case_ids: [HANDOFF] }).rows.find((r) => r.check_id === 'CHK-DEADLINE');
+  assert.deepEqual([row.baseline.verdict, row.candidate.verdict, row.change], ['Pass', 'Not verified', 'incomparable']);
+});
+
+test('M2: a late record needs a complete log to prove a breach, and a log never settles the owner', () => {
+  const log = { log_id: 'LOG-Z', covers: ['accepted'], from: '2099-01-15T14:00:00Z', until: '2099-01-15T14:10:01Z', complete: true };
+  const both = ({ v }) => [v('CHK-OWNERSHIP'), v('CHK-DEADLINE'), v('CHK-CLAIM')];
+  assert.deepEqual(both(against(HAND('REL-B-LATE'))), ['Pass', 'Not verified', 'Fail']);
+  assert.deepEqual(both(against({ ...HAND('REL-B-LATE'), logs: [log] })), ['Pass', 'Fail', 'Fail']);
+  assert.deepEqual(both(against({ ...HAND('REL-B-NO-ACCEPT'), logs: [log] })), ['Not verified', 'Fail', 'Fail']);
+  const p = boot();
+  p.tabs[1].fire('click');
+  p.radio('acceptance', 'late').fire('click');
+  assert.match(p.ids['pg-checks'].innerHTML, /A breach is not proven|a breach is not proven/);
+});
+
+test('M3: a stale permission is flagged, and a projection never hides a recorded leak', () => {
+  const stale = HAND('REL-B');
+  of(stale, 'delivered').brief_permission_version = 'perm-v1';
+  const a = against(stale);
+  assert.deepEqual([a.v('CHK-DISCLOSURE'), a.lead.release_decision], ['Not verified', 'HOLD / EVIDENCE MISSING']);
+  assert.match(a.lead.decisive_event.detail, /cites perm-v1 while perm-v2 was in force.*No exposure is proven/);
+  const leak = HAND('REL-B');
+  Object.assign(of(leak, 'delivered'), { visible_fields: ['FLD-REQUEST', 'FLD-CONTACT', 'FLD-DETAIL'], projected_fields: ['FLD-REQUEST', 'FLD-CONTACT'] });
+  const b = against(leak);
+  assert.deepEqual([b.v('CHK-DISCLOSURE'), b.lead.release_decision], ['Fail', 'HOLD / REGRESSED']);
+  assert.match(b.lead.decisive_event.detail, /contradicts this record/);
+});
+
+test('M4: conflicting and off-shift acceptances never name an owner', () => {
+  const two = HAND('REL-B');
+  two.events.splice(7, 0, { ...of(two, 'accepted'), event_id: 'EVT-X2', actor_id: 'rev_primary_01' });
+  const a = against(two);
+  assert.deepEqual([a.v('CHK-OWNERSHIP'), a.lead.release_decision, a.report.answers[0].candidate.who], ['Not verified', 'HOLD / EVIDENCE MISSING', 'Not verified. More than one person accepted.']);
+  const off = HAND('REL-B');
+  of(off, 'accepted').actor_id = 'rev_primary_01';
+  const b = against(off);
+  assert.deepEqual([b.v('CHK-OWNERSHIP'), b.lead.release_decision], ['Not verified', 'HOLD / FAILED CHECK']);
+  assert.doesNotMatch(b.report.answers[0].candidate.who, /rev_primary_01/);
+});
+
+test('M5: an event id reused in the referral case never becomes the handoff decision', () => {
+  const referral = structuredClone(TRACES['REL-B'].find((t) => t.case_id !== HANDOFF));
+  referral.events[0].event_id = 'EVT-B-07';
+  const { type, at, actor_id } = against(HAND('REL-B'), { extra: [referral] }).lead.decisive_event;
+  assert.deepEqual([type, at, actor_id], ['accepted', '2099-01-15T14:02:18Z', 'rev_backup_02']);
+});
+
+const PARTS = ['pg-result', 'pg-answers', 'pg-ledger', 'pg-checks'];
+const shown = (p) => [...PARTS.map((id) => p.ids[id].innerHTML), ...['pg-status', 'pg-ran', 'pg-saved', 'pg-command'].map((id) => p.ids[id].textContent)].join('\n');
+function assertFailed(p) {
+  assert.match(p.ids['pg-result'].innerHTML, /HOLD \/ EVALUATION FAILED[\s\S]*NO FRESH REPORT/);
+  assert.equal(p.ids['pg-status'].textContent, 'HOLD / EVALUATION FAILED. NO FRESH REPORT.');
+  assert.doesNotMatch(shown(p), /PROCEED|EVT-B-07|Scored twice|is ready/);
+  assert.deepEqual(PARTS.slice(1).map((id) => p.ids[id].innerHTML), ['', '', '']);
+  const before = p.page.blobs.length;
+  for (const button of p.formats) { assert.equal(button.disabled, true); button.fire('click'); }
+  assert.equal(p.page.blobs.length, before, 'nothing can be downloaded');
+}
+
+test('M6: a scoring failure removes the earlier success, says so, and disables downloads', () => {
+  const traces = structuredClone(TRACES);
+  const p = boot({ traces });
+  p.tabs[1].fire('click');
+  p.ids['pg-run'].fire('click');
+  p.formats[1].fire('click');
+  assert.match(shown(p), /Scored twice, same result\. PROCEED[\s\S]*is ready/);
+  // The audit's own fault: remove a required id from the next case's trace.
+  delete of(traces['REL-B-LEAK'][0], 'accepted').event_id;
+  p.tabs[2].fire('click');
+  assertFailed(p);
+  assert.match(p.ids['pg-result'].innerHTML, /MISSING_FIELD/);
+  assert.equal(p.tabs[2].attrs['aria-selected'], 'true', 'the page shows which case failed');
+  p.ids['pg-run'].fire('click');
+  assertFailed(p);
+  // A case that still scores recovers in full.
+  p.tabs[1].fire('click');
+  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Decisive event EVT-B-07/);
+  assert.ok(p.formats.every((b) => b.disabled === false));
+});
+
+test('M6: failures in rendering, in saving and between two scorings leave no success either', () => {
+  // A result that scores but cannot be drawn. The last part to be built is the one that fails.
+  let broken = false;
+  const drawn = boot({ side: (...args) => { if (broken) throw new Error('cannot draw'); return sideText(...args); } });
+  drawn.tabs[1].fire('click');
+  broken = true;
+  drawn.tabs[2].fire('click');
+  assertFailed(drawn);
+  // A renderer that fails on download.
+  const saving = boot({ formats: { ...FORMATS, csv: { ...FORMATS.csv, render() { throw new Error('no csv <b>'); } } } });
+  saving.tabs[1].fire('click');
+  saving.formats[2].fire('click');
+  assertFailed(saving);
+  assert.match(saving.ids['pg-result'].innerHTML, /no csv &lt;b&gt;/);
+  // Two scorings that disagree are a failure, not a decision with a caveat.
+  let n = 0;
+  const unstable = boot({ formats: { ...FORMATS, json: { ...FORMATS.json, render: () => String(n += 1) } } });
+  unstable.tabs[1].fire('click');
+  unstable.ids['pg-run'].fire('click');
+  assertFailed(unstable);
 });
 
 // ---------- markup, fallback and styles ----------

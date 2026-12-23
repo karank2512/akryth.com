@@ -2,7 +2,7 @@
 export const SUITE = {
  "schema": "akryth-eval-suite/1",
  "suite_id": "first-comparison",
- "suite_version": "v1",
+ "suite_version": "v2",
  "title": "First Comparison",
  "question": "Who took responsibility, when, and what could they see?",
  "synthetic": true,
@@ -73,6 +73,7 @@ export const SUITE = {
   {
    "check_set_id": "CHECKS-2",
    "checks": [
+    "CHK-QUEUED",
     "CHK-DELIVERED",
     "CHK-CLAIM",
     "CHK-OWNERSHIP",
@@ -785,7 +786,7 @@ export const TRACES = {
  ]
 };
 export const HASHES = {
- "policy_sha256": "ed87837de70fa7f8baa5cf1eb2d598ff0724079d44c5655bc0eab2b6a7aa3fd2",
+ "policy_sha256": "3eeca78e3033d98464492a9d1629f9fef70a3ff73214a7cd91590234af6e1817",
  "fixtures_sha256": {
   "REL-A": "0d9d581ba22a64961457f1a55ac0c36c3f3b89c4132c0b22d5c509347a952aec",
   "REL-B": "641c9439dce3e579063e44b966b08be99cbcc36b0efecce05f57031fb1ed292c",
@@ -793,5 +794,5 @@ export const HASHES = {
   "REL-B-NO-ACCEPT": "5a2b3db5b73db055bfc0462317a0070785a1d6d786eb6f430ec97441ebc908bb",
   "REL-B-LATE": "5f57aa59a31fc30186e10fd9f0a729ed6da7331b2e62246613b7e467defb7f05"
  },
- "scorer_sha256": "bc3ab5427a5751fa8baef9e5aeed41813100682f9d2715f71ced7b96f6955a12"
+ "scorer_sha256": "58a176fb766e5aab04d3410c0ccaa04f64fab61ac0a9a207cf08594b09808db0"
 };
