@@ -66,6 +66,7 @@ function route(){
  const target=()=>anchors.includes(id)&&($('#'+id)||id==='finding'&&$('#handoff'));
  if(key===shown){const t=target();if(t)t.scrollIntoView();else if(!id)window.scrollTo({top:0});return}
  shown=key;stop();app.innerHTML=pages[key]();window.scrollTo({top:0,behavior:'instant'});describe(key);
+ const end=key==='home'?relay():0;
  $$('nav a').forEach(a=>{const on=!a.hash&&a.pathname===paths[key];a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if($('.findings'))$('.findings').innerHTML=rows();
  stop=activate();
@@ -73,6 +74,7 @@ function route(){
  if(key==='sdk')$('.replay .textlink').remove();
  if($('#copy'))$('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('founders@akryth.com');b.textContent='Copied'}catch{b.textContent='founders@akryth.com'}};
  const t=target();if(t)t.scrollIntoView();
+ if(end){const rest=stop;stop=()=>{rest();end()}}
 }
 window.addEventListener('popstate',route);window.addEventListener('hashchange',route);
 document.addEventListener('click',e=>{
@@ -82,6 +84,29 @@ document.addEventListener('click',e=>{
  if(a.href===location.href){const dest=anchors.includes(a.hash.slice(1))&&$(a.hash);if(dest)dest.scrollIntoView();else window.scrollTo({top:0});return}
  history.pushState(null,'',a.href);route()
 });
+// The handoff scene is an enhancement. Reduced motion, data saving, no WebGL 2 or any failure keeps the still and its text,
+// and the engine is not requested. The longer layout is set before first paint, so nothing below the opening shifts.
+function relay(){
+ const journey=$('.journey'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+ const able=()=>{try{const gl=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext();return !!gl}catch{return false}};
+ if(calm.matches||navigator.connection?.saveData||!able())return ()=>{};
+ let done=false,wait=0,end=()=>{};
+ const arrived=()=>{clearTimeout(wait);window.removeEventListener('scroll',late)};
+ const close=()=>{done=true;arrived();end();calm.removeEventListener('change',settle)};
+ // A reader who scrolls on before a slow download finishes gets the still instead of an empty stage.
+ function late(){if(!wait&&scrollY>innerHeight*.5)wait=setTimeout(settle,1200)}
+ function settle(){
+  if(done)return;
+  const next=$('#problem'),was=next.getBoundingClientRect().top,inside=scrollY>innerHeight*.5;
+  close();journey.classList.remove('live','ready');
+  if(was<innerHeight)window.scrollBy({top:next.getBoundingClientRect().top-was,behavior:'instant'});
+  else if(inside)$('.relay').scrollIntoView({behavior:'instant'})
+ }
+ journey.classList.add('live');calm.addEventListener('change',settle);window.addEventListener('scroll',late,{passive:true});
+ const start=()=>Promise.all([import('/handoff/scene.js'),import('/handoff/three.min.js')]).then(([scene])=>done?0:scene.mount(journey,settle)).then(stop=>{if(done)stop&&stop();else{end=stop;arrived()}}).catch(settle);
+ requestAnimationFrame(()=>setTimeout(()=>{if(!done)start()}));
+ return close
+}
 // Inner routes have no scroll choreography, so they take the home header treatment directly:
 // header.compact once the page has scrolled past 48px, removed again when the route changes.
 function compact(){

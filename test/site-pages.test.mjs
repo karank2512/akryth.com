@@ -1,7 +1,7 @@
 // Every public page: metadata, structure, navigation, footer, links and leak checks. Pure ASCII.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGES, ORIGIN, read, exists, htmlFiles, listFiles, balanceError, attrValues, ids, fileForPath, withoutTemplates, withoutNoscript, templateHTML, loadApp, approvedHeader, APPROVED_FOOTER, anchorHrefs } from './lib/site.mjs';
+import { PAGES, ORIGIN, read, exists, htmlFiles, listFiles, balanceError, attrValues, ids, fileForPath, withoutTemplates, withoutNoscript, templateHTML, loadApp, approvedHeader, APPROVED_FOOTER, anchorHrefs, ENGINE } from './lib/site.mjs';
 
 const pages = PAGES.map((p) => ({ ...p, html: read(p.file) }));
 // Plain documents in the approved shell (style.css, then assets/site.css); the seven app routes are
@@ -173,7 +173,7 @@ test('pages load nothing from other origins', () => {
 });
 
 test('no forms, inputs, submission endpoints or tracking anywhere on the site', () => {
-  const files = listFiles().filter((f) => /\.(html|js|css)$/.test(f) && !f.startsWith('test/'));
+  const files = listFiles().filter((f) => /\.(html|js|css)$/.test(f) && !f.startsWith('test/') && f !== ENGINE);
   for (const f of files) {
     const s = read(f);
     assert.doesNotMatch(s, /<form\b|<input\b|<textarea\b|<select\b/i, `${f} form element`);
@@ -254,7 +254,7 @@ test('no local filesystem paths, commit trailers or other mailboxes in any text 
 
 test('no wait lists, price anchors or em dashes in any published text file', () => {
   const banned = [/wait-?list/i, /\$[0-9,]+/, /US\$/, /\u2014|&m[d]ash;/];
-  for (const f of textFiles().filter((x) => !x.startsWith('test/'))) {
+  for (const f of textFiles().filter((x) => !x.startsWith('test/') && x !== ENGINE)) {
     const s = read(f);
     for (const re of banned) assert.doesNotMatch(s, re, `${f} contains ${re}`);
   }

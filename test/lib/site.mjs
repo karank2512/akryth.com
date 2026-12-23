@@ -53,6 +53,11 @@ export const APPROVED_SHA256 = {
   'dm-sans/OFL.txt': '9af36190332437f5ecd09974de43c1f7c77a310a996cdd8ceb25628b458840e1',
 };
 
+// The vendored drawing engine: a minified subset of three.js 0.180.0. It is pinned here, and the checks that
+// read prose or look for tracking calls skip it, because shader source (texelFetch) and minified names match them.
+export const ENGINE = 'handoff/three.min.js';
+export const ENGINE_SHA256 = '40e6b3ea91d55993b51240ecc01ab9c61c2664003d4188f9312aef197a791839';
+
 // The approved header and footer, shared by all nineteen pages. Document pages mark their section in the
 // top navigation (Products by colour only; Research and Developers also with aria-current).
 const NAV = { products: ['/#products', 'Products'], research: ['/research/', 'Research'], developers: ['/developers/', 'Developers'] };

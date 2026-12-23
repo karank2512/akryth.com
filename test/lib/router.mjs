@@ -43,7 +43,9 @@ export function boot(pathname, hash = '') {
   const window = { addEventListener: on(listeners.win), scrollTo() { log.scrolled.push('top'); } };
   const cut = app.indexOf('function activate(){');
   const navigator = { clipboard: { async writeText(t) { if (log.clipboardFails) throw new Error('denied'); log.copied = t; } } };
-  const ctx = { document, window, location: loc, history, navigator };
+  // Reduced motion: the home page keeps the still, so the handoff scene is not started here (site-handoff.test.mjs covers it).
+  const matchMedia = () => ({ matches: true });
+  const ctx = { document, window, location: loc, history, navigator, matchMedia };
   const api = vm.runInNewContext(`${app.slice(0, cut)}function activate(){return()=>{}};route();({route,meta,paths})`, ctx);
   const click = (href, mods = {}) => {
     const u = new URL(href, loc.href);
