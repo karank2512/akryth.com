@@ -8,7 +8,7 @@ import { get, request } from 'node:http';
 import { join } from 'node:path';
 import { ROOT, read, exists, decode, textOf, loadApp, attrValues } from './lib/site.mjs';
 import * as scorer from '../assets/eval-engine/scorer.mjs';
-import { FORMATS, buildReport, isDecisive, sideText, threeAnswers } from '../assets/eval-engine/report.mjs';
+import { FORMATS, buildReport, isDecisive, openNote, sideText, threeAnswers } from '../assets/eval-engine/report.mjs';
 import { POLICIES, SUITE, TRACES } from '../assets/eval-engine/suite.mjs';
 import { CASES, CONTROLS, editedTrace, evaluateSettings, moveTo } from '../assets/playground.js';
 import { createPreview } from '../serve-preview.mjs';
@@ -24,7 +24,7 @@ const HANDOFF = 'CASE-HANDOFF-01';
 // Copied by eval-engine/tools/bundle-browser.mjs in the product repository. Change them there.
 const ENGINE_FILES = {
   'scorer.mjs': 'b480694f557eca2cf153de2a6326f58c0bfa4113948e153d4726289b8eb6108f',
-  'report.mjs': 'fab819261692933302942cb85530e10d7a45c6cb95b3cbc8e69e8069a4ec90ef',
+  'report.mjs': 'bd216ce79864b22f8e08ce272179261547c551dfc129be8080fcf322ba130d79',
   'suite.mjs': 'bbe285eb077621d3a655c939f561a24e4fdab4bc20f1f2ab7dc0a33a6e05b44f',
 };
 // The product repository pins this same digest for its own copy in eval-engine/test/scorer.test.mjs.
@@ -150,8 +150,8 @@ function boot({ traces = TRACES, formats: kinds = FORMATS, side = sideText } = {
   const formats = Object.keys(FORMATS).map((format) => new El({ dataset: { format } }));
   const document = { getElementById: (id) => ids[id], querySelectorAll: () => formats, createElement: () => new El() };
   const source = js.replace(/^import .*$/gm, '').replace(/^export /gm, '');
-  const names = ['CHANGES', 'NO_PAIRS', 'isDecisive', 'planRelease', 'runRelease', 'SCORER_VERSION', 'FORMATS', 'buildReport', 'sideText', 'HASHES', 'POLICIES', 'SUITE', 'TRACES', 'document', 'URL', 'Blob', 'setTimeout'];
-  const values = [scorer.CHANGES, scorer.NO_PAIRS, isDecisive, scorer.planRelease, scorer.runRelease, scorer.SCORER_VERSION, kinds, buildReport, side, { fixtures_sha256: {} }, POLICIES, SUITE, traces, document,
+  const names = ['CHANGES', 'NO_PAIRS', 'isDecisive', 'planRelease', 'runRelease', 'SCORER_VERSION', 'FORMATS', 'buildReport', 'openNote', 'sideText', 'HASHES', 'POLICIES', 'SUITE', 'TRACES', 'document', 'URL', 'Blob', 'setTimeout'];
+  const values = [scorer.CHANGES, scorer.NO_PAIRS, isDecisive, scorer.planRelease, scorer.runRelease, scorer.SCORER_VERSION, kinds, buildReport, openNote, side, { fixtures_sha256: {} }, POLICIES, SUITE, traces, document,
     { createObjectURL: (b) => { page.blobs.push(b); return 'blob:x'; }, revokeObjectURL() {} }, class { constructor(parts, o) { this.text = parts.join(''); this.type = o.type; } }, () => 0];
   new Function(...names, source)(...values);
   const radio = (key, value) => ids[`pg-${key}`].children.find((b) => b.dataset.value === value);
@@ -185,7 +185,7 @@ test('ledgers are chronological and mark the frozen deadline', () => {
 test('settings update the verdict, evidence and decision at once; Escape and Run restore the case', () => {
   const p = boot();
   p.tabs[1].fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Decisive event EVT-B-07/);
+  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Still open: .*Decisive event EVT-B-07/);
   p.radio('acceptance', 'late').fire('click');
   assert.match(p.ids['pg-status'].textContent, /^HOLD \/ FAILED CHECK\. Decisive event EVT-T-08/);
   p.radio('brief', 'leaked').fire('click');
@@ -241,6 +241,24 @@ test('the saved label belongs to the report on screen, and a single release is n
   p.formats[3].fire('click');
   p.radio('acceptance', 'late').fire('click');
   assert.equal(p.ids['pg-saved'].textContent, '');
+});
+
+test('PROCEED shows an open follow-up beside it, on screen, to screen readers and without JavaScript', () => {
+  const p = boot(), note = 'Follow-up recorded: Not verified. Tracked, so it does not hold this release.';
+  p.tabs[1].fire('click');
+  assert.ok(p.ids['pg-result'].innerHTML.includes(`PROCEED</p>\n<p class="pg-open">Still open: ${note}</p>`));
+  assert.equal(p.ids['pg-status'].textContent, `PROCEED. Still open: ${note} Decisive event EVT-B-07.`);
+  for (const i of [0, 2, 3, 4]) { p.tabs[i].fire('click'); assert.doesNotMatch(p.ids['pg-result'].innerHTML, /Still open/); }
+  assert.match(html, /PROCEED<span class="pg-small">Follow-up recorded: Not verified<\/span>/);
+});
+
+test('the page separates the private command from the Community package, and says who labels statements', () => {
+  const save = html.match(/<h2 id="pg-save-h">[\s\S]*?<\/section>/)[0];
+  assert.ok(save.indexOf('internal command of our private prototype repository') < save.indexOf('id="pg-command"'));
+  assert.ok(save.indexOf('id="pg-command"') < save.indexOf('The Eval Community package is separate and unpublished.'));
+  assert.ok(save.includes('<code>npx --no-install akryth-eval verify</code>'));
+  assert.deepEqual([...save.matchAll(/<li><code>(\d)<\/code>/g)].map((m) => m[1]), ['0', '1', '2', '3']);
+  assert.match(html, /The team labels each assistant statement[^<]*does not read or interpret the words/);
 });
 
 test('no settled pairs is said in words, not as 0/0', () => {
@@ -380,7 +398,7 @@ test('M6: a scoring failure removes the earlier success, says so, and disables d
   assertFailed(p);
   // A case that still scores recovers in full.
   p.tabs[1].fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Decisive event EVT-B-07/);
+  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Still open: .*Decisive event EVT-B-07/);
   assert.ok(p.formats.every((b) => b.disabled === false));
 });
 
@@ -479,6 +497,10 @@ test('/eval/overview/ offers "run an evaluation" and its sample report matches t
   assert.ok(text.includes(`fixed ${q.fixed}, regressed ${q.regressed} and unchanged ${q.unchanged} count over settled pairs. unresolved ${q.unresolved}`));
   assert.ok(text.includes(`release a settled ${a.coverage.settled} of ${a.coverage.applicable} checks, release b ${b.coverage.settled} of ${b.coverage.applicable}.`));
   assert.ok(textOf(page).includes('illustrative synthetic sample report.'));
+  // PROCEED appears with its open item in the next line, in the report's own words.
+  const open = evaluateSettings(settings('ROW-B')).lead;
+  assert.ok(page.includes(`<span class="d">${open.release_decision}</span></li>\n        <li><span class="t">still open</span><span class="d">${openNote(open)}</span></li>`));
+  assert.equal(page.match(/PROCEED/g).length, 1);
 });
 
 // ---------- local preview ----------

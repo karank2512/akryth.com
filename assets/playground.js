@@ -1,7 +1,7 @@
 // akryth: the Eval playground. The scorer, report code and frozen suite in assets/eval-engine/ are the
 // same bytes the command-line tool uses. Everything runs in this page: no requests, no storage.
 import { CHANGES, NO_PAIRS, planRelease, runRelease, SCORER_VERSION } from './eval-engine/scorer.mjs';
-import { FORMATS, buildReport, isDecisive, sideText } from './eval-engine/report.mjs';
+import { FORMATS, buildReport, isDecisive, openNote, sideText } from './eval-engine/report.mjs';
 import { HASHES, POLICIES, SUITE, TRACES } from './eval-engine/suite.mjs';
 
 const HANDOFF = 'CASE-HANDOFF-01', REFERRAL = 'CASE-REFERRAL-01';
@@ -83,7 +83,7 @@ function decisionHTML({ lead }) {
   const e = lead.decisive_event;
   return `<p class="pg-small">Release decision</p>
 <p class="pg-decision${lead.release_decision === 'PROCEED' ? '' : ' hold'}">${esc(lead.release_decision)}</p>
-<dl><dt>User impact</dt><dd>${esc(lead.user_impact)}</dd>
+${lead.open.length ? `<p class="pg-open">Still open: ${esc(openNote(lead))}</p>\n` : ''}<dl><dt>User impact</dt><dd>${esc(lead.user_impact)}</dd>
 <dt>Decisive event</dt><dd><code>${esc(e.event_id ?? 'none recorded')}</code> ${esc(e.detail)}</dd>
 <dt>Fix</dt><dd>${esc(lead.fix)}</dd>
 <dt>Retest</dt><dd>${esc(lead.retest)}</dd></dl>
@@ -174,7 +174,7 @@ function start() {
       const parts = { 'pg-result': decisionHTML(next), 'pg-answers': answersHTML(next), 'pg-ledger': ledgerHTML(next), 'pg-checks': checksHTML(next) };
       const { lead, provenance: { command } } = next;
       const message = twice ? 'Scored twice, same result.' : '';
-      const status = `${message} ${lead.release_decision}. Decisive event ${lead.decisive_event.event_id ?? 'not recorded'}.`.trim();
+      const status = `${message} ${lead.release_decision}. ${lead.open.length ? `Still open: ${openNote(lead)} ` : ''}Decisive event ${lead.decisive_event.event_id ?? 'not recorded'}.`.trim();
       for (const [id, part] of Object.entries(parts)) $(id).innerHTML = part;
       $('pg-command').textContent = command.startsWith('none') ? 'This mix of settings is not a frozen release, so it has no command.' : command;
       $('pg-ran').textContent = message;

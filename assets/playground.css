@@ -41,6 +41,10 @@
 .pg-area .pg-decision{margin-top:.2rem;max-width:none;font:400 clamp(2.9rem,5.6vw,5.6rem)/1 var(--serif);letter-spacing:-.045em;color:var(--paper)}
 .pg-area .pg-decision.hold{color:var(--orange)}
 .pg-area .pg-decision+p{margin:1.1rem 0 .7rem}
+.pg-area .pg-open{color:var(--paper)}
+.pg-area .pg-exits{margin:.9rem 0 0;padding:0;list-style:none}
+.pg-exits li{padding:.45rem 0;border-top:1px solid var(--line)}
+.pg-area section>.pg-next{margin-top:2.2rem}
 .pg-bench dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);margin:1.3rem 0 .9rem}
 .pg-bench dt,.pg-bench dd{margin:0;padding:.65rem 0;border-top:1px solid var(--line)}
 .pg-bench dd{color:var(--paper)}

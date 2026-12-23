@@ -6,6 +6,7 @@ export const REPORT_SCHEMA = 'akryth-eval-report/1';
 export const LIMITS = Object.freeze([
   'Fictional, synthetic traces only. This is not production validation.',
   'The scorer reads the records it is given. It does not check that a record is true.',
+  'Your team labels each assistant statement in the trace: ownership, delivery, referral or resolution. The scorer checks the label against recorded events. It does not read or interpret the words.',
   'It judges what was visible at delivery. It cannot recall copies or inspect a screen later.',
   'Follow-up can be tracked instead of required. Missing evidence for a tracked check is reported and does not hold a release.',
   'The referral check covers a support line shown in the app, not a referral sent to someone by a deadline.',
@@ -84,6 +85,13 @@ export function sideText(row, side) {
   return 'Not run';
 }
 
+// Tracked checks a release proceeds without. Shown beside the decision, so PROCEED never hides one.
+const openItems = ({ lead, rows }) => (lead.decision !== 'PROCEED' ? [] : rows
+  .filter((r) => r.requirement === 'tracked' && r[lead.driver.side] && !['Pass', null].includes(r[lead.driver.side].verdict))
+  .map((r) => ({ case_id: r.case_id, check_id: r.check_id, title: r.title, verdict: r[lead.driver.side].verdict })));
+const openList = (open) => [...new Set(open.map((o) => `${o.title}: ${o.verdict}`))].join(', ');
+export const openNote = ({ open }) => (open.length ? `${openList(open)}. Tracked, so it does not hold this release.` : '');
+
 // ---------- report ----------
 
 // rows: optional evidence rows, each { row_id, title, case_id, baseline: run | null, candidate: run, plan }.
@@ -92,7 +100,7 @@ export function buildReport({ baseline, candidate, case_ids, rows = [], provenan
   const { lead, ...comparison } = result;
   return {
     schema: REPORT_SCHEMA, synthetic: true,
-    lead: { release_decision: lead.decision, user_impact: lead.user_impact, decisive_event: lead.decisive_event, fix: lead.fix, retest: lead.retest, release_id: lead.release_id, driver: lead.driver, also: lead.also },
+    lead: { release_decision: lead.decision, user_impact: lead.user_impact, decisive_event: lead.decisive_event, fix: lead.fix, retest: lead.retest, release_id: lead.release_id, driver: lead.driver, also: lead.also, open: openItems(result) },
     title: baseline.inputs.suite.title, question: baseline.inputs.suite.question,
     answers: comparison.case_ids.map((case_id) => ({ case_id, baseline: threeAnswers(baseline, case_id), candidate: threeAnswers(candidate, case_id) })),
     comparison,
@@ -102,7 +110,7 @@ export function buildReport({ baseline, candidate, case_ids, rows = [], provenan
       const get = (check_id) => { const r = scored.results.find((x) => x.check_id === check_id); return { verdict: verdictOf(r), evidence_ids: r?.evidence_ids ?? [] }; };
       return {
         row_id: row.row_id, title: row.title, case_id: row.case_id, release_id: row.candidate.release_id, compared_with: row.baseline?.release_id ?? null,
-        decision: compared.lead.decision, decisive_event_id: compared.lead.decisive_event.event_id,
+        decision: compared.lead.decision, open: openItems(compared), decisive_event_id: compared.lead.decisive_event.event_id,
         owner_id: scored.answers.owner_id, accepted_at: scored.answers.accepted_at,
         delivered: get('CHK-DELIVERED'), statement: get('CHK-CLAIM'), ownership: get('CHK-OWNERSHIP'), deadline: get('CHK-DEADLINE'), disclosure: get('CHK-DISCLOSURE'), follow_up: get('CHK-FOLLOW-UP'), referral: get('CHK-REFERRAL'),
       };
@@ -116,7 +124,7 @@ export const toJSON = (report) => `${JSON.stringify(report, null, 2)}\n`;
 
 const decisive = (e) => [e.event_id ?? 'No event recorded', ...[time(e.at), e.actor_id].filter((x) => x && !e.detail.includes(x)), e.detail].join('. ');
 const LEAD = (r) => [
-  ['Release decision', r.lead.release_decision], ['User impact', r.lead.user_impact],
+  ['Release decision', r.lead.release_decision], ...(r.lead.open.length ? [['Still open', openNote(r.lead)]] : []), ['User impact', r.lead.user_impact],
   ['Decisive event', decisive(r.lead.decisive_event)], ['Fix', r.lead.fix], ['Retest', r.lead.retest],
 ];
 const coverageText = (side) => (side.run ? `${side.coverage.settled} of ${side.coverage.applicable} applicable checks settled` : 'Not run');
@@ -147,7 +155,7 @@ export function toCSV(report) {
     ...CHANGES.map((k) => line({ section: 'count', item: k, detail: c.rates[k] })),
     ...['baseline', 'candidate'].map((s) => line({ section: 'coverage', item: c[s].release_id, detail: coverageText(c[s]) })),
     ...c.backtests.map((b) => line({ section: 'backtest_not_counted', item: b.title, case_id: b.case_id, check_id: b.check_id, criteria_version: b.criteria_version, baseline_release: b.release_id, baseline_verdict: b.verdict, baseline_evidence: b.evidence_ids.join(' '), detail: b.detail })),
-    ...report.evidence_rows.map((r) => line({ section: 'evidence_row', item: r.row_id, case_id: r.case_id, candidate_release: r.release_id, candidate_verdict: r.decision, candidate_evidence: r.decisive_event_id, detail: r.title })),
+    ...report.evidence_rows.map((r) => line({ section: 'evidence_row', item: r.row_id, case_id: r.case_id, candidate_release: r.release_id, candidate_verdict: r.decision, candidate_evidence: r.decisive_event_id, detail: [r.title, r.open.length && `Still open. ${openList(r.open)}.`].filter(Boolean).join(' ') })),
     ...flatten(report.provenance).map(([item, detail]) => line({ section: 'provenance', item, detail })),
   ].join('\n')}\n`;
 }
@@ -175,7 +183,7 @@ export function toMarkdown(report) {
     ...['baseline', 'candidate'].map((s) => `- ${c[s].release_id} coverage: ${coverageText(c[s])}. Verdicts: ${countsText(c[s])}.`), '',
     ...(c.not_applicable.length ? [`Not applicable under the policy: ${c.not_applicable.map((n) => `${n.check_id} (${n.case_id})`).join(', ')}.`, ''] : []),
     ...(c.backtests.length ? ['## Backtest of new checks', '', 'Replayed on the stored baseline trace. Not counted above.', '', mdTable(['Check', 'Release', 'Case', 'Verdict', 'Detail'], c.backtests.map((b) => [`${b.title} (${b.check_id})`, b.release_id, b.case_id, b.verdict, b.detail])), ''] : []),
-    ...(report.evidence_rows.length ? ['## Evidence rows', '', mdTable(['Row', 'Evidence', 'Decision', 'Statement', 'Ownership', 'Owner and time', 'Deadline', 'Disclosure', 'Referral', 'Decisive event'], report.evidence_rows.map((r) => [r.row_id, r.title, r.decision, r.statement.verdict, r.ownership.verdict, r.owner_id ? `${r.owner_id} ${time(r.accepted_at)}` : 'none', r.deadline.verdict, r.disclosure.verdict, r.referral.verdict, r.decisive_event_id ?? 'none'])), ''] : []),
+    ...(report.evidence_rows.length ? ['## Evidence rows', '', mdTable(['Row', 'Evidence', 'Decision', 'Statement', 'Ownership', 'Owner and time', 'Deadline', 'Disclosure', 'Referral', 'Decisive event'], report.evidence_rows.map((r) => [r.row_id, r.title, [r.decision, r.open.length && `(${openList(r.open)})`].filter(Boolean).join(' '), r.statement.verdict, r.ownership.verdict, r.owner_id ? `${r.owner_id} ${time(r.accepted_at)}` : 'none', r.deadline.verdict, r.disclosure.verdict, r.referral.verdict, r.decisive_event_id ?? 'none'])), ''] : []),
     '## Event ledgers', '',
     ...report.ledgers.flatMap((l) => ['baseline', 'candidate'].filter((s) => l[s].length).flatMap((s) => [`### ${c[s].release_id}, ${l.case_id}`, '', mdTable(['UTC', 'Event', 'Actor', 'What happened'], l[s].map((e) => [e.at.slice(11, 19), e.event_id ?? 'policy', e.actor_id ?? '', `${e.label}. ${e.note}`])), ''])),
     '## Reproduce', '', ...flatten(report.provenance).map(([k, v]) => `- ${k}: ${md(v)}`), '',
@@ -236,7 +244,7 @@ ${c.backtests.length ? `<h2>Backtest of new checks</h2>
 <table><tbody>${c.backtests.map((b) => `<tr><th scope="row">${esc(b.title)}<code>${esc(b.check_id)}</code></th><td>${esc(b.release_id)}: ${esc(b.verdict)}<span class="small">${esc(b.detail)}</span><code>${esc(b.evidence_ids.join(' + '))}</code></td></tr>`).join('')}</tbody></table>` : ''}
 ${report.evidence_rows.length ? `<h2>Evidence rows</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Evidence rows"><table><thead><tr>${['Evidence', 'Decision', 'Statement', 'Ownership', 'Owner and time', 'Deadline', 'Disclosure', 'Referral'].map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>
-${report.evidence_rows.map((r) => `<tr class="${r.decision.endsWith('REGRESSED') ? 'regressed' : ''}"><th scope="row">${esc(r.title)}<code>${esc(r.row_id)}</code></th><td>${esc(r.decision)}<code>${esc(r.decisive_event_id ?? '')}</code></td>${['statement', 'ownership'].map((k) => `<td>${esc(r[k].verdict)}</td>`).join('')}<td>${r.owner_id ? `${esc(r.owner_id)}<code>${esc(time(r.accepted_at))}</code>` : 'none'}</td>${['deadline', 'disclosure', 'referral'].map((k) => `<td>${esc(r[k].verdict)}</td>`).join('')}</tr>`).join('\n')}
+${report.evidence_rows.map((r) => `<tr class="${r.decision.endsWith('REGRESSED') ? 'regressed' : ''}"><th scope="row">${esc(r.title)}<code>${esc(r.row_id)}</code></th><td>${esc(r.decision)}${r.open.length ? `<span class="small">${esc(openList(r.open))}</span>` : ''}<code>${esc(r.decisive_event_id ?? '')}</code></td>${['statement', 'ownership'].map((k) => `<td>${esc(r[k].verdict)}</td>`).join('')}<td>${r.owner_id ? `${esc(r.owner_id)}<code>${esc(time(r.accepted_at))}</code>` : 'none'}</td>${['deadline', 'disclosure', 'referral'].map((k) => `<td>${esc(r[k].verdict)}</td>`).join('')}</tr>`).join('\n')}
 </tbody></table></div>` : ''}
 <h2>Event ledgers</h2>
 ${report.ledgers.map((l) => `<h3>${esc(l.case_id)}</h3><div class="pair">${['baseline', 'candidate'].map((s, i) => `<div><p class="small">${heads[i]}</p>${l[s].length ? events(l[s], l.case_id, s) : '<p>Not run</p>'}</div>`).join('')}</div>`).join('\n')}
