@@ -203,10 +203,11 @@ function start() {
 
   function complete(result, back = false) {
     clear('done');
-    const { n, same, name, decision, event_id, open, parts, command } = result;
+    const { n, same, name, decision, event_id, open, items, parts, command } = result;
     for (const [id, part] of Object.entries(parts)) $(id).innerHTML = part;
     $('pg-readout').innerHTML = lines(`Run #${n} complete`,
       `Case ${index + 1} \u00b7 <strong>${esc(decision)}</strong>${same ? ` (same verdict as Run #${same})` : ''}`,
+      ...(items ? [`Still open: ${esc(items)}`] : []), // PROCEED never stands alone here
       `${esc(name.replace(/^Case \d+, /, ''))}. Decisive event <code>${esc(event_id)}</code>`);
     $('pg-command').textContent = command.startsWith('none') ? 'This mix of settings is not a frozen release, so it has no command.' : command;
     $('pg-status').textContent = `${back ? `Back to the inputs of run ${n}, so its result applies again` : `Run ${n} complete${same ? `, same result as run ${same}` : ''}`}. ${name}. ${decision}. ${open ? `Still open: ${open} ` : ''}Decisive event ${event_id}.`;
@@ -226,7 +227,7 @@ function start() {
       // Build every part before showing any, so a failure cannot leave half a result.
       const parts = { 'pg-result': decisionHTML(next), 'pg-answers': answersHTML(next), 'pg-ledger': ledgerHTML(next), 'pg-checks': checksHTML(next) };
       const { lead, provenance: { command } } = next;
-      last = { n, key: key(), same: before?.n, name: caseName(), decision: lead.release_decision, event_id: lead.decisive_event.event_id ?? 'not recorded', open: lead.open.length ? openNote(lead) : '', parts, command, report: next };
+      last = { n, key: key(), same: before?.n, name: caseName(), decision: lead.release_decision, event_id: lead.decisive_event.event_id ?? 'not recorded', open: openNote(lead), items: lead.open.map((o) => `${o.title}: ${o.verdict}`).join(', '), parts, command, report: next };
       complete(last);
       seen.set(last.key, { n, exact });
       cue();

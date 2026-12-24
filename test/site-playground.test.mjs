@@ -262,7 +262,16 @@ test('PROCEED shows an open follow-up beside it, on screen, to screen readers an
   p.open(1);
   assert.ok(p.ids['pg-result'].innerHTML.includes(`PROCEED</p>\n<p class="pg-open">Still open: ${note}</p>`));
   assert.equal(p.ids['pg-status'].textContent, `Run 1 complete. Case 2, Backup accepts first. PROCEED. Still open: ${note} Decisive event EVT-B-07.`);
-  for (const i of [0, 2, 3, 4]) { p.open(i); assert.doesNotMatch(p.ids['pg-result'].innerHTML, /Still open/); }
+  // Beside the button too, right under the decision, where a phone shows the first PROCEED.
+  const near = () => p.ids['pg-readout'].innerHTML, line = '<p>Still open: Follow-up recorded: Not verified</p>';
+  assert.ok(near().includes(`<strong>PROCEED</strong></p>${line}<p>Backup accepts first.`), near());
+  p.run();
+  assert.ok(near().includes(`<strong>PROCEED</strong> (same verdict as Run #1)</p>${line}`), 'a rerun keeps it');
+  p.radio('brief', 'leaked').fire('click');
+  assert.doesNotMatch(near(), /Still open|PROCEED/);
+  p.radio('brief', 'permitted').fire('click');
+  assert.ok(near().includes(line), 'undoing a change brings it back');
+  for (const i of [0, 2, 3, 4]) { p.open(i); assert.doesNotMatch(p.ids['pg-result'].innerHTML + near(), /Still open/); }
   assert.match(html, /PROCEED<span class="pg-small">Follow-up recorded: Not verified<\/span>/);
 });
 
