@@ -24,7 +24,7 @@ const HANDOFF = 'CASE-HANDOFF-01';
 // Copied by eval-engine/tools/bundle-browser.mjs in the product repository. Change them there.
 const ENGINE_FILES = {
   'scorer.mjs': 'b480694f557eca2cf153de2a6326f58c0bfa4113948e153d4726289b8eb6108f',
-  'report.mjs': '9b665f940e37a1c33488bca67dace47f8c8ebe8014c3439f5710d1e6868557de',
+  'report.mjs': '4507331654925fe863a5dd6e0820639ff5801d3ceb728e24ba432a2aabfee9ef',
   'suite.mjs': 'bbe285eb077621d3a655c939f561a24e4fdab4bc20f1f2ab7dc0a33a6e05b44f',
 };
 // The product repository pins this same digest for its own copy in eval-engine/test/scorer.test.mjs.
@@ -119,7 +119,8 @@ test('comparison shows all eight classes, denominators, coverage and a separate 
 
 test('downloads: the CSV says who labels statements, like the other three formats', () => {
   for (const c of CASES) for (const [name, { render }] of Object.entries(FORMATS)) assert.ok(render(evaluateSettings(c.settings)).includes('Your team labels each assistant statement in the trace'), `${c.row_id} ${name}`);
-  assert.match(FORMATS.csv.render(evaluateSettings(null)), /\nlimit,Limit 3,{12}"Your team labels[^\n]*"\n/);
+  assert.match(FORMATS.csv.render(evaluateSettings(null)), /\r\nlimit,Limit 3,{12}"Your team labels[^\r\n]*"\r\n/);
+  for (const c of CASES) assert.doesNotMatch(FORMATS.csv.render(evaluateSettings(c.settings)), /(?<!\r)\n|\r(?!\n)/, `${c.row_id}: every record ends in CRLF`);
 });
 
 test('downloads: four repeatable formats, each leading with the decision', () => {

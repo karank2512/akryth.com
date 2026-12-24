@@ -159,7 +159,7 @@ export function toCSV(report) {
     ...flatten(report.provenance).map(([item, detail]) => line({ section: 'provenance', item, detail })),
     // Last, so rows that other tools already read keep their place. One row per limit, in the same columns.
     ...report.limits.map((detail, i) => line({ section: 'limit', item: `Limit ${i + 1}`, detail })),
-  ].join('\n')}\n`;
+  ].join('\r\n')}\r\n`; // RFC 4180 record endings. A line break inside a quoted cell stays as it was.
 }
 
 // ---------- Markdown ----------
