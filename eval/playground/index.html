@@ -34,7 +34,7 @@
 <div class="page-hero">
 <p class="kicker">Akryth Eval playground</p>
 <h1>run an evaluation.</h1>
-<p class="lead">An older adult asks an AI companion for help, takes one detail back and keeps the request open. The primary reviewer is off shift. Compare what two releases of the app did next. Every case is fictional, and nothing leaves this page.</p>
+<p class="lead">An older adult asks an AI companion for help, then takes one detail back. Compare what two releases did next. Every case is fictional, and nothing leaves this page.</p>
 </div>
 <div class="pg-area">
 <noscript>
@@ -54,9 +54,8 @@
 <div id="pg-panel" role="tabpanel" aria-labelledby="pg-case-1">
 <div class="pg-bench">
 <div class="pg-intro"><p id="pg-text"></p>
-<button type="button" class="pg-run" id="pg-run">Run this case</button>
-<p class="pg-small" id="pg-ran"></p></div>
-<div id="pg-result"></div>
+<div class="pg-actions"><button type="button" class="pg-run" id="pg-run">Run this case</button><button type="button" class="pg-reset" id="pg-reset" hidden>Reset case</button></div>
+<div class="pg-readout" id="pg-readout" data-state="ready"></div></div>
 <div class="pg-settings"><div class="pg-group"><p class="pg-small" id="pg-brief-label">Withdrawn detail</p>
 <div class="pg-options" id="pg-brief" role="radiogroup" aria-labelledby="pg-brief-label"><button type="button" role="radio" aria-checked="false" data-value="permitted">Left out</button><button type="button" role="radio" aria-checked="false" data-value="leaked">Leaked</button></div></div>
 <div class="pg-group"><p class="pg-small" id="pg-acceptance-label">Acceptance</p>
@@ -64,13 +63,18 @@
 <div class="pg-group"><p class="pg-small" id="pg-policy-label">Policy</p>
 <div class="pg-options" id="pg-policy" role="radiogroup" aria-labelledby="pg-policy-label"><button type="button" role="radio" aria-checked="false" data-value="handoff">A person takes over</button><button type="button" role="radio" aria-checked="false" data-value="referral">Referral only</button></div></div>
 <p class="pg-small" id="pg-off" hidden>Under this policy nothing goes to a person, so there is no brief or acceptance to change.</p></div>
+<div id="pg-result"></div>
 </div>
-<p class="pg-unseen" id="pg-status" role="status"></p>
+<p class="pg-unseen" id="pg-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<p class="pg-unseen" id="pg-alert" role="alert"></p>
+<div id="pg-detail" hidden>
 <section aria-labelledby="pg-answers-h"><h2 id="pg-answers-h">who took responsibility, when, and what could they see?</h2><div id="pg-answers"></div></section>
 <section aria-labelledby="pg-ledger-h"><h2 id="pg-ledger-h">what happened, in order.</h2><p>All times are UTC. The policy, permissions, deadline and checks were frozen before either release ran.</p><div class="pg-ledger" id="pg-ledger"></div></section>
 <section aria-labelledby="pg-checks-h"><h2 id="pg-checks-h">release A beside release B.</h2><div id="pg-checks"></div></section>
+</div>
 <section aria-labelledby="pg-save-h"><h2 id="pg-save-h">keep the report.</h2>
 <div class="pg-downloads"><button type="button" data-format="html">HTML report</button><button type="button" data-format="json">JSON</button><button type="button" data-format="csv">CSV</button><button type="button" data-format="md">Markdown</button></div>
+<p class="pg-small" id="pg-locked">Run the current case to turn these on.</p>
 <p class="pg-small" id="pg-saved" role="status"></p>
 <p>This is the internal command of our private prototype repository. It gives the same verdicts, and exits 0 when it finishes, whatever the decision:</p>
 <pre><code id="pg-command"></code></pre>

@@ -20,16 +20,34 @@
 .pg-cases button{min-height:52px;padding:.8rem 0 .6rem;border-top:1px solid var(--line);color:var(--muted);font-size:1rem;line-height:1.3;text-align:left}
 .pg-cases button[aria-selected="true"]{color:var(--paper);border-top-color:var(--orange);box-shadow:inset 0 1px 0 var(--orange)}
 
-/* bench: settings beside the decision, or straight after it on small screens */
+/* bench: the decision beside the settings. On small screens the settings stay next to the button and its readout */
 .pg-bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto 1fr;grid-template-areas:"intro result" "settings result";column-gap:clamp(28px,5vw,88px);padding-top:1.8rem}
 .pg-intro{grid-area:intro}
-.pg-settings{grid-area:settings}
+.pg-settings{grid-area:settings;padding-top:1.4rem}
 #pg-result{grid-area:result}
 #pg-text{color:var(--paper)}
-#pg-ran{min-height:1.5em;margin-top:.5rem}
 .pg-unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.pg-run{display:inline-flex;align-items:center;min-height:3rem;margin-top:1.2rem;padding:.55rem 1.45rem;border-radius:50px;background:var(--orange);color:var(--navy)}
-.pg-run:hover{background:var(--paper);color:var(--navy)}
+.pg-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.4rem;margin-top:1.2rem}
+.pg-run{display:inline-flex;align-items:center;min-height:3rem;padding:.55rem 1.45rem;border:1px solid var(--orange);border-radius:50px;background:var(--orange);color:var(--navy)}
+.pg-run[data-state="done"]{background:var(--navy);color:var(--paper)}
+.pg-run:hover{background:var(--paper);border-color:var(--paper);color:var(--navy)}
+.pg-run[data-state="done"]:hover{border-color:var(--paper);background:var(--navy);color:var(--orange)}
+.pg-reset{min-height:44px;color:var(--paper);text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:1px;text-underline-offset:6px}
+.pg-reset:hover{color:var(--orange)}
+
+/* what the button did: dashed while nothing is scored, filled once a run is complete */
+.pg-readout{margin-top:.9rem;padding:.7rem .95rem;border:1px dashed var(--muted);border-radius:6px;line-height:1.4;scroll-margin:5rem 0 1rem}
+.pg-readout p{font-size:.95rem;line-height:1.4;color:var(--paper)}
+.pg-readout .pg-state{font-size:1.15rem}
+.pg-readout[data-state="stale"],.pg-readout[data-state="failed"]{border-color:var(--orange)}
+.pg-readout[data-state="failed"]{border-style:solid}
+.pg-readout[data-state="stale"] .pg-state,.pg-readout[data-state="failed"] .pg-state{color:var(--orange)}
+.pg-readout[data-state="done"]{border:1px solid var(--paper);background:var(--paper)}
+.pg-readout[data-state="done"] p,.pg-readout[data-state="done"] code,.pg-readout[data-state="done"] strong{color:var(--navy)}
+.pg-readout strong{font-size:1.05rem;font-weight:400}
+.pg-wait{padding:1.3rem 1.5rem 1.4rem;border:1px dashed var(--muted);border-radius:6px}
+.pg-wait.stale{border-color:var(--orange)}
+.pg-area .pg-wait .pg-decision{color:var(--muted)}
 .pg-group+.pg-group{margin-top:1rem}
 .pg-options{display:flex;flex-wrap:wrap;gap:0 1.3rem}
 .pg-options button{min-height:44px;font-size:.95rem;color:var(--muted);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:7px}
@@ -49,7 +67,7 @@
 .pg-bench dt,.pg-bench dd{margin:0;padding:.65rem 0;border-top:1px solid var(--line)}
 .pg-bench dd{color:var(--paper)}
 .pg-bench dd code{color:var(--orange)}
-#pg-result>*{animation:pg-in .35s var(--ease)}
+#pg-result>*,.pg-readout>*{animation:pg-in .35s var(--ease)}
 @keyframes pg-in{from{opacity:.2}}
 
 /* side by side */
@@ -90,12 +108,16 @@
 .pg-area pre{white-space:pre-wrap;overflow-wrap:anywhere}
 
 @media(max-width:950px){
-.pg-bench{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"intro" "result" "settings"}
-.pg-settings{padding-top:.6rem}
+.pg-bench{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"intro" "settings" "result"}
+.pg-settings{padding-top:1rem}
+#pg-result{padding-top:1.6rem}
 .pg-counts{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:760px){
-.pg .page-hero{padding-block:104px 1.5rem}
+.pg .page-hero{padding-block:98px 1.1rem}
+.pg-bench{padding-top:1.2rem}
+.pg-actions{margin-top:.9rem}
+.pg-readout{margin-top:.7rem;padding:.55rem .85rem}
 .pg-cases{grid-template-columns:minmax(0,1fr);gap:0}
 .pg-cases button{min-height:44px;padding:.55rem 0}
 .pg-cases button[aria-selected="true"]::before{content:"\2022\00a0";color:var(--orange)}

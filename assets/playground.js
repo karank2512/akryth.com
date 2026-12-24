@@ -134,56 +134,121 @@ function start() {
   const bench = $('bench'), tabs = [...$('pg-cases').children];
   const groups = CONTROLS.map((control) => ({ ...control, buttons: [...$(`pg-${control.key}`).querySelectorAll('[role="radio"]')] }));
   const downloads = [...document.querySelectorAll('[data-format]')];
-  let index = 0, settings = null, report = null;
+  const RESULT = ['pg-result', 'pg-answers', 'pg-ledger', 'pg-checks'];
+  const seen = new Map(); // inputs already scored: which run did it, and the exact report it gave
+  // runs counts every attempt. last is the latest one, or null when it failed or nothing has run.
+  let index = 0, settings = null, report = null, runs = 0, last = null;
+
+  const key = () => JSON.stringify([index, settings]);
+  const edited = () => JSON.stringify(settings) !== JSON.stringify(CASES[index].settings);
+  const caseName = () => `Case ${index + 1}, ${CASES[index].title}${edited() ? ' (edited)' : ''}`;
+  const lines = (title, ...rest) => `<p class="pg-state">${title}</p>${rest.map((line) => `<p>${line}</p>`).join('')}`;
+
+  // Keep the button and its readout in view. The page moves only when they are off screen.
+  const cue = () => $('pg-readout').scrollIntoView({ block: 'nearest' });
 
   // Take the last result off the page. Runs before any scoring, so a failure has nothing to leave behind.
-  function clear() {
+  function clear(state) {
     report = null;
-    for (const id of ['pg-result', 'pg-answers', 'pg-ledger', 'pg-checks']) $(id).innerHTML = '';
-    for (const id of ['pg-command', 'pg-ran', 'pg-saved', 'pg-status']) $(id).textContent = '';
+    for (const id of [...RESULT, 'pg-readout']) $(id).innerHTML = '';
+    for (const id of ['pg-saved', 'pg-status', 'pg-alert']) $(id).textContent = '';
+    $('pg-command').textContent = 'Run the current case to see its command.';
     for (const button of downloads) button.disabled = true;
-  }
-  function failed(error) {
-    clear();
-    $('pg-result').innerHTML = `<p class="pg-small">Release decision</p>
-<p class="pg-decision hold">HOLD / EVALUATION FAILED</p>
-<p>NO FRESH REPORT. This case could not be scored, so there is no decision and nothing to download. Choose another case or reload the page.</p>
-<p class="pg-small"><code>${esc(error?.message ?? error)}</code></p>`;
-    $('pg-status').textContent = 'HOLD / EVALUATION FAILED. NO FRESH REPORT.';
+    $('pg-detail').hidden = true;
+    $('pg-locked').hidden = false;
+    for (const id of ['pg-readout', 'pg-run']) $(id).dataset.state = state;
+    $('pg-run').textContent = 'Run this case';
   }
 
-  function render({ twice = false } = {}) {
-    clear();
-    const chosen = CASES[index];
-    const edited = JSON.stringify(settings) !== JSON.stringify(chosen.settings);
-    tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', i === index); tab.tabIndex = i === index ? 0 : -1; });
-    $('pg-panel').setAttribute('aria-labelledby', tabs[index].id);
-    for (const { key, handoffOnly, buttons } of groups) {
-      const off = Boolean(handoffOnly && settings?.policy === 'referral');
-      const at = settings && !off ? buttons.findIndex((b) => b.dataset.value === settings[key]) : -1;
-      $(`pg-${key}`).setAttribute('aria-disabled', off);
-      buttons.forEach((b, i) => { b.disabled = off; b.setAttribute('aria-checked', i === at); b.tabIndex = i === Math.max(at, 0) ? 0 : -1; });
+  // Nothing has been scored for the inputs on screen. If an earlier run was, say that it no longer applies.
+  function waiting() {
+    clear(last ? 'stale' : 'ready');
+    if (last) {
+      const moved = `Run #${last.n} was for previous settings.`, next = 'Click Run this case to score current inputs.';
+      $('pg-readout').innerHTML = lines('Inputs changed', `${moved} ${next}`);
+      $('pg-result').innerHTML = `<div class="pg-wait stale"><p class="pg-small">Release decision</p>
+<p class="pg-decision">Not scored yet</p>
+<p>Inputs changed. ${moved} ${next}</p>
+<p class="pg-small">Out of date: Run #${last.n}, ${esc(last.name)}, ${esc(last.decision)}.</p></div>`;
+      $('pg-status').textContent = `Inputs changed; prior result is stale. Run ${last.n} was for previous settings. Not scored yet: ${caseName()}. Use Run this case.`;
+    } else {
+      $('pg-readout').innerHTML = lines('Ready to run', 'Click Run this case to evaluate locally.');
+      $('pg-result').innerHTML = `<div class="pg-wait"><p class="pg-small">Release decision</p>
+<p class="pg-decision">Ready to run</p>
+<p>No verdict yet. Click Run this case to evaluate locally.</p></div>`;
+      $('pg-status').textContent = `${caseName()} is ready to run. No verdict yet.`;
     }
-    $('pg-text').textContent = edited ? 'You changed a setting, and the result below includes it. Reset the case, or press Escape, to go back.' : chosen.text;
-    $('pg-run').textContent = edited ? 'Reset case' : 'Run this case';
-    $('pg-off').hidden = settings?.policy !== 'referral';
+  }
+
+  function failed(error, what) {
+    last = null;
+    clear('failed');
+    $('pg-readout').innerHTML = lines(esc(what), 'HOLD / EVALUATION FAILED \u00b7 NO FRESH REPORT');
+    $('pg-result').innerHTML = `<p class="pg-small">Release decision</p>
+<p class="pg-decision hold">HOLD / EVALUATION FAILED</p>
+<p>NO FRESH REPORT. There is no decision and nothing to download. Run the case again, choose another case or reload the page.</p>
+<p class="pg-small"><code>${esc(error?.message ?? error)}</code></p>`;
+    $('pg-alert').textContent = `Evaluation failed; no fresh report. ${what}. ${caseName()}. HOLD / EVALUATION FAILED.`;
+    cue();
+  }
+
+  function complete(result, back = false) {
+    clear('done');
+    const { n, same, name, decision, event_id, open, parts, command } = result;
+    for (const [id, part] of Object.entries(parts)) $(id).innerHTML = part;
+    $('pg-readout').innerHTML = lines(`Run #${n} complete`,
+      `Case ${index + 1} \u00b7 <strong>${esc(decision)}</strong>${same ? ` (same verdict as Run #${same})` : ''}`,
+      `${esc(name.replace(/^Case \d+, /, ''))}. Decisive event <code>${esc(event_id)}</code>`);
+    $('pg-command').textContent = command.startsWith('none') ? 'This mix of settings is not a frozen release, so it has no command.' : command;
+    $('pg-status').textContent = `${back ? `Back to the inputs of run ${n}, so its result applies again` : `Run ${n} complete${same ? `, same result as run ${same}` : ''}`}. ${name}. ${decision}. ${open ? `Still open: ${open} ` : ''}Decisive event ${event_id}.`;
+    $('pg-run').textContent = `Run again (Run #${n + 1})`;
+    $('pg-detail').hidden = false;
+    $('pg-locked').hidden = true;
+    report = result.report;
+    for (const button of downloads) button.disabled = false;
+  }
+
+  function run() {
+    const n = runs += 1;
+    clear('ready');
     try {
-      const next = evaluateSettings(settings);
-      if (twice && FORMATS.json.render(next) !== FORMATS.json.render(evaluateSettings(settings))) throw new Error('Scoring the same case twice gave two different results.');
+      const next = evaluateSettings(settings), exact = FORMATS.json.render(next), before = seen.get(key());
+      if (before && before.exact !== exact) throw new Error(`Run #${n} and Run #${before.n} scored the same inputs and gave different results.`);
       // Build every part before showing any, so a failure cannot leave half a result.
       const parts = { 'pg-result': decisionHTML(next), 'pg-answers': answersHTML(next), 'pg-ledger': ledgerHTML(next), 'pg-checks': checksHTML(next) };
       const { lead, provenance: { command } } = next;
-      const message = twice ? 'Scored twice, same result.' : '';
-      const status = `${message} ${lead.release_decision}. ${lead.open.length ? `Still open: ${openNote(lead)} ` : ''}Decisive event ${lead.decisive_event.event_id ?? 'not recorded'}.`.trim();
-      for (const [id, part] of Object.entries(parts)) $(id).innerHTML = part;
-      $('pg-command').textContent = command.startsWith('none') ? 'This mix of settings is not a frozen release, so it has no command.' : command;
-      $('pg-ran').textContent = message;
-      $('pg-status').textContent = status;
-      report = next;
-      for (const button of downloads) button.disabled = false;
-    } catch (error) { failed(error); }
+      last = { n, key: key(), same: before?.n, name: caseName(), decision: lead.release_decision, event_id: lead.decisive_event.event_id ?? 'not recorded', open: lead.open.length ? openNote(lead) : '', parts, command, report: next };
+      complete(last);
+      seen.set(last.key, { n, exact });
+      cue();
+    } catch (error) { failed(error, `Run #${n} failed`); }
   }
-  const choose = (i, options) => { index = i; settings = CASES[i].settings && { ...CASES[i].settings }; render(options); };
+
+  // Show the chosen case and settings. Never scores: only the Run button does.
+  function sync() {
+    tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', i === index); tab.tabIndex = i === index ? 0 : -1; });
+    $('pg-panel').setAttribute('aria-labelledby', tabs[index].id);
+    for (const { key: name, handoffOnly, buttons } of groups) {
+      const off = Boolean(handoffOnly && settings?.policy === 'referral');
+      const at = settings && !off ? buttons.findIndex((b) => b.dataset.value === settings[name]) : -1;
+      $(`pg-${name}`).setAttribute('aria-disabled', off);
+      buttons.forEach((b, i) => { b.disabled = off; b.setAttribute('aria-checked', i === at); b.tabIndex = i === Math.max(at, 0) ? 0 : -1; });
+    }
+    $('pg-text').textContent = edited() ? 'You changed a setting. Run it to score your version. Reset the case, or press Escape, to go back.' : CASES[index].text;
+    $('pg-reset').hidden = !edited();
+    $('pg-off').hidden = settings?.policy !== 'referral';
+  }
+  function change(i, next) {
+    const before = key();
+    index = i;
+    settings = next && { ...next };
+    sync();
+    if (key() === before) return;
+    if (last?.key === key()) complete(last, true);
+    else waiting();
+    cue();
+  }
+  const reset = () => change(index, CASES[index].settings);
   const roving = (buttons, pick) => buttons.forEach((button, i) => {
     button.addEventListener('click', () => pick(i));
     button.addEventListener('keydown', (e) => {
@@ -195,17 +260,18 @@ function start() {
     });
   });
 
-  roving(tabs, (i) => choose(i));
-  for (const { key, buttons } of groups) roving(buttons, (i) => { settings = { ...(settings ?? CASES[1].settings), [key]: buttons[i].dataset.value }; render(); });
-  $('pg-run').addEventListener('click', () => choose(index, { twice: true }));
-  bench.addEventListener('keydown', (e) => { if (e.key === 'Escape') choose(index); });
+  roving(tabs, (i) => change(i, CASES[i].settings));
+  for (const { key: name, buttons } of groups) roving(buttons, (i) => change(index, { ...(settings ?? CASES[1].settings), [name]: buttons[i].dataset.value }));
+  $('pg-run').addEventListener('click', run);
+  $('pg-reset').addEventListener('click', () => { reset(); $('pg-run').focus(); });
+  bench.addEventListener('keydown', (e) => { if (e.key === 'Escape') reset(); });
   for (const button of downloads) {
     button.addEventListener('click', () => {
       if (!report) return;
       $('pg-saved').textContent = '';
       const { file, type, render: write } = FORMATS[button.dataset.format];
       let body;
-      try { body = write(report); } catch (error) { failed(error); return; }
+      try { body = write(report); } catch (error) { failed(error, 'The report could not be saved'); return; }
       const url = URL.createObjectURL(new Blob([body], { type: `${type};charset=utf-8` }));
       const link = document.createElement('a');
       link.href = url;
@@ -215,7 +281,8 @@ function start() {
       $('pg-saved').textContent = `${link.download} is ready.`;
     });
   }
-  choose(0);
+  sync();
+  waiting();
   bench.hidden = false;
 }
 

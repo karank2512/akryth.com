@@ -140,11 +140,12 @@ function boot({ traces = TRACES, formats: kinds = FORMATS, side = sideText } = {
     addEventListener(t, fn) { (this.on[t] ||= []).push(fn); }
     querySelectorAll() { return this.children; }
     focus() { page.focused = this; }
+    scrollIntoView(options) { page.scrolled.push([this.id, options]); }
     click() { this.clicked += 1; page.links.push(this); }
     fire(t, e = {}) { const ev = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...e }; for (const fn of this.on[t] || []) fn(ev); return ev; }
   }
-  const page = { focused: null, links: [], blobs: [] };
-  const ids = Object.fromEntries(attrValues(html, 'id').map((id) => [id, new El({ id })]));
+  const page = { focused: null, links: [], blobs: [], scrolled: [] };
+  const ids = Object.fromEntries(attrValues(html, 'id').map((id) => [id, new El({ id, dataset: {} })]));
   ids['pg-cases'].children = CASES.map((c, i) => ids[`pg-case-${i + 1}`]);
   for (const c of CONTROLS) ids[`pg-${c.key}`].children = c.options.map(([value]) => new El({ dataset: { value } }));
   const formats = Object.keys(FORMATS).map((format) => new El({ dataset: { format } }));
@@ -155,16 +156,19 @@ function boot({ traces = TRACES, formats: kinds = FORMATS, side = sideText } = {
     { createObjectURL: (b) => { page.blobs.push(b); return 'blob:x'; }, revokeObjectURL() {} }, class { constructor(parts, o) { this.text = parts.join(''); this.type = o.type; } }, () => 0];
   new Function(...names, source)(...values);
   const radio = (key, value) => ids[`pg-${key}`].children.find((b) => b.dataset.value === value);
-  return { page, ids, formats, radio, tabs: ids['pg-cases'].children, checked: (key) => ids[`pg-${key}`].children.filter((b) => b.attrs['aria-checked'] === 'true').map((b) => b.dataset.value) };
+  const run = () => ids['pg-run'].fire('click');
+  const open = (i) => { ids['pg-cases'].children[i].fire('click'); run(); };
+  return { page, ids, formats, radio, run, open, tabs: ids['pg-cases'].children, checked: (key) => ids[`pg-${key}`].children.filter((b) => b.attrs['aria-checked'] === 'true').map((b) => b.dataset.value) };
 }
 
-test('the page opens on case 1 already evaluated, and each case updates everything', () => {
+test('running a case fills in every part of the page', () => {
   const p = boot();
   assert.equal(p.ids.bench.hidden, false);
+  p.run();
   assert.match(p.ids['pg-result'].innerHTML, /HOLD \/ FAILED CHECK[\s\S]*EVT-A-05/);
   assert.match(p.ids['pg-ledger'].innerHTML, /Not run\./);
   assert.deepEqual(p.checked('brief'), []);
-  p.tabs[2].fire('click');
+  p.open(2);
   assert.match(p.ids['pg-result'].innerHTML, /HOLD \/ REGRESSED[\s\S]*EVT-L-05/);
   assert.match(p.ids['pg-answers'].innerHTML, /Withdrawn detail \(NOT PERMITTED\)/);
   assert.match(p.ids['pg-checks'].innerHTML, /<tr class="regressed">[\s\S]*Backtest, not counted/);
@@ -182,26 +186,28 @@ test('ledgers are chronological and mark the frozen deadline', () => {
   assert.ok(evaluateSettings(settings('ROW-B')).ledgers[0].candidate.some((e) => e.type === 'deadline'));
 });
 
-test('settings update the verdict, evidence and decision at once; Escape and Run restore the case', () => {
+test('changed settings are scored only by Run; Reset and Escape restore the case', () => {
   const p = boot();
-  p.tabs[1].fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Still open: .*Decisive event EVT-B-07/);
-  p.radio('acceptance', 'late').fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^HOLD \/ FAILED CHECK\. Decisive event EVT-T-08/);
-  p.radio('brief', 'leaked').fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^HOLD \/ REGRESSED\. Decisive event EVT-E-/);
+  p.open(1);
+  assert.match(p.ids['pg-status'].textContent, /PROCEED\. Still open: .*Decisive event EVT-B-07/);
+  for (const [name, value, want] of [['acceptance', 'late', /HOLD \/ FAILED CHECK\. Decisive event EVT-T-08/], ['brief', 'leaked', /HOLD \/ REGRESSED\. Decisive event EVT-E-/]]) {
+    p.radio(name, value).fire('click');
+    assertStale(p);
+    p.run();
+    assert.match(p.ids['pg-status'].textContent, want);
+  }
   assert.match(p.ids['pg-text'].textContent, /You changed a setting/);
-  assert.equal(p.ids['pg-run'].textContent, 'Reset case');
+  assert.match(p.ids['pg-readout'].innerHTML, /Backup accepts first \(edited\)/);
+  assert.equal(p.ids['pg-reset'].hidden, false);
   p.ids.bench.fire('keydown', { key: 'Escape' });
-  assert.match(p.ids['pg-status'].textContent, /^PROCEED/);
+  assertStale(p);
+  assert.deepEqual([p.checked('brief'), p.checked('acceptance'), p.ids['pg-reset'].hidden], [['permitted'], ['before'], true]);
   p.radio('policy', 'referral').fire('click');
   assert.ok(p.radio('brief', 'leaked').disabled && p.radio('acceptance', 'none').disabled);
   assert.equal(p.ids['pg-off'].hidden, false);
-  p.ids['pg-run'].fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^Scored twice, same result\. PROCEED/);
-  assert.equal(p.ids['pg-ran'].textContent, 'Scored twice, same result.');
-  assert.equal(p.ids['pg-run'].textContent, 'Run this case');
+  p.ids['pg-reset'].fire('click');
   assert.equal(p.radio('brief', 'leaked').disabled, false);
+  assert.equal(p.page.focused, p.ids['pg-run'], 'focus does not vanish with the Reset button');
 });
 
 test('keyboard: arrows, Home and End move and select in tabs and settings, with one tab stop each', () => {
@@ -224,7 +230,7 @@ test('keyboard: arrows, Home and End move and select in tabs and settings, with 
 
 test('each download button saves the report on screen', () => {
   const p = boot();
-  p.tabs[2].fire('click');
+  p.open(2);
   for (const button of p.formats) button.fire('click');
   assert.deepEqual(p.page.links.map((a) => a.download), ['html', 'json', 'csv', 'md'].map((x) => `akryth-rel-b-leak-report.${x}`));
   assert.deepEqual(p.page.blobs.map((b) => b.type.split(';')[0]), ['text/html', 'application/json', 'text/csv', 'text/markdown']);
@@ -233,22 +239,25 @@ test('each download button saves the report on screen', () => {
 
 test('the saved label belongs to the report on screen, and a single release is named alone', () => {
   const p = boot();
+  p.run();
   p.formats[1].fire('click');
   assert.equal(p.page.links[0].download, 'akryth-rel-a-only-report.json');
   assert.equal(p.ids['pg-saved'].textContent, 'akryth-rel-a-only-report.json is ready.');
   p.tabs[1].fire('click');
   assert.equal(p.ids['pg-saved'].textContent, '');
+  p.run();
   p.formats[3].fire('click');
+  assert.equal(p.ids['pg-saved'].textContent, 'akryth-rel-b-report.md is ready.');
   p.radio('acceptance', 'late').fire('click');
   assert.equal(p.ids['pg-saved'].textContent, '');
 });
 
 test('PROCEED shows an open follow-up beside it, on screen, to screen readers and without JavaScript', () => {
   const p = boot(), note = 'Follow-up recorded: Not verified. Tracked, so it does not hold this release.';
-  p.tabs[1].fire('click');
+  p.open(1);
   assert.ok(p.ids['pg-result'].innerHTML.includes(`PROCEED</p>\n<p class="pg-open">Still open: ${note}</p>`));
-  assert.equal(p.ids['pg-status'].textContent, `PROCEED. Still open: ${note} Decisive event EVT-B-07.`);
-  for (const i of [0, 2, 3, 4]) { p.tabs[i].fire('click'); assert.doesNotMatch(p.ids['pg-result'].innerHTML, /Still open/); }
+  assert.equal(p.ids['pg-status'].textContent, `Run 1 complete. Case 2, Backup accepts first. PROCEED. Still open: ${note} Decisive event EVT-B-07.`);
+  for (const i of [0, 2, 3, 4]) { p.open(i); assert.doesNotMatch(p.ids['pg-result'].innerHTML, /Still open/); }
   assert.match(html, /PROCEED<span class="pg-small">Follow-up recorded: Not verified<\/span>/);
 });
 
@@ -263,6 +272,7 @@ test('the page separates the private command from the Community package, and say
 
 test('no settled pairs is said in words, not as 0/0', () => {
   const p = boot();
+  p.run();
   assert.match(p.ids['pg-checks'].innerHTML, /<b class="none">no paired checks<\/b>fixed/);
   assert.doesNotMatch(p.ids['pg-checks'].innerHTML, /0\/0/);
 });
@@ -334,6 +344,7 @@ test('M2: a late record needs a complete log to prove a breach, and a log never 
   const p = boot();
   p.tabs[1].fire('click');
   p.radio('acceptance', 'late').fire('click');
+  p.run();
   assert.match(p.ids['pg-checks'].innerHTML, /A breach is not proven|a breach is not proven/);
 });
 
@@ -370,35 +381,57 @@ test('M5: an event id reused in the referral case never becomes the handoff deci
 });
 
 const PARTS = ['pg-result', 'pg-answers', 'pg-ledger', 'pg-checks'];
-const shown = (p) => [...PARTS.map((id) => p.ids[id].innerHTML), ...['pg-status', 'pg-ran', 'pg-saved', 'pg-command'].map((id) => p.ids[id].textContent)].join('\n');
-function assertFailed(p) {
-  assert.match(p.ids['pg-result'].innerHTML, /HOLD \/ EVALUATION FAILED[\s\S]*NO FRESH REPORT/);
-  assert.equal(p.ids['pg-status'].textContent, 'HOLD / EVALUATION FAILED. NO FRESH REPORT.');
-  assert.doesNotMatch(shown(p), /PROCEED|EVT-B-07|Scored twice|is ready/);
-  assert.deepEqual(PARTS.slice(1).map((id) => p.ids[id].innerHTML), ['', '', '']);
+const shown = (p) => [...PARTS, 'pg-readout'].map((id) => p.ids[id].innerHTML).concat(['pg-status', 'pg-alert', 'pg-saved', 'pg-command'].map((id) => p.ids[id].textContent)).join('\n');
+function assertNoDownloads(p) {
   const before = p.page.blobs.length;
   for (const button of p.formats) { assert.equal(button.disabled, true); button.fire('click'); }
   assert.equal(p.page.blobs.length, before, 'nothing can be downloaded');
+  assert.deepEqual([p.ids['pg-detail'].hidden, p.ids['pg-locked'].hidden], [true, false]);
+  assert.deepEqual(PARTS.slice(1).map((id) => p.ids[id].innerHTML), ['', '', '']);
+  assert.equal(p.ids['pg-run'].textContent, 'Run this case');
+}
+const state = (p) => [p.ids['pg-readout'].dataset.state, p.ids['pg-run'].dataset.state];
+function assertStale(p) {
+  assert.deepEqual(state(p), ['stale', 'stale']);
+  for (const id of ['pg-readout', 'pg-result']) assert.match(p.ids[id].innerHTML, /Inputs changed[\s\S]*Run #\d+ was for previous settings\. Click Run this case to score current inputs\./, id);
+  assert.match(p.ids['pg-status'].textContent, /^Inputs changed; prior result is stale\. Run \d+ was for previous settings\. Not scored yet: Case \d, /);
+  assert.doesNotMatch(p.ids['pg-result'].innerHTML, /EVT-|User impact/);
+  assertNoDownloads(p);
+}
+function assertFailed(p) {
+  assert.deepEqual(state(p), ['failed', 'failed']);
+  assert.match(p.ids['pg-result'].innerHTML, /HOLD \/ EVALUATION FAILED[\s\S]*NO FRESH REPORT/);
+  assert.match(p.ids['pg-readout'].innerHTML, /HOLD \/ EVALUATION FAILED \u00b7 NO FRESH REPORT/);
+  assert.match(p.ids['pg-alert'].textContent, /^Evaluation failed; no fresh report\. .*HOLD \/ EVALUATION FAILED\.$/);
+  assert.equal(p.ids['pg-status'].textContent, '', 'the alert is the only announcement');
+  assert.doesNotMatch(shown(p), /PROCEED|EVT-B-07|same verdict|complete|is ready/);
+  assertNoDownloads(p);
 }
 
 test('M6: a scoring failure removes the earlier success, says so, and disables downloads', () => {
   const traces = structuredClone(TRACES);
   const p = boot({ traces });
-  p.tabs[1].fire('click');
-  p.ids['pg-run'].fire('click');
+  p.open(1);
+  p.run();
   p.formats[1].fire('click');
-  assert.match(shown(p), /Scored twice, same result\. PROCEED[\s\S]*is ready/);
+  assert.match(shown(p), /same verdict as Run #1[\s\S]*Run 2 complete, same result as run 1\.[\s\S]*is ready/);
   // The audit's own fault: remove a required id from the next case's trace.
   delete of(traces['REL-B-LEAK'][0], 'accepted').event_id;
-  p.tabs[2].fire('click');
+  p.open(2);
   assertFailed(p);
+  assert.match(p.ids['pg-readout'].innerHTML, /Run #3 failed/);
   assert.match(p.ids['pg-result'].innerHTML, /MISSING_FIELD/);
   assert.equal(p.tabs[2].attrs['aria-selected'], 'true', 'the page shows which case failed');
-  p.ids['pg-run'].fire('click');
+  p.run();
   assertFailed(p);
-  // A case that still scores recovers in full.
+  assert.match(p.ids['pg-readout'].innerHTML, /Run #4 failed/);
+  // Leaving the failed case never brings the old success back, and a case that still scores recovers in full.
   p.tabs[1].fire('click');
-  assert.match(p.ids['pg-status'].textContent, /^PROCEED\. Still open: .*Decisive event EVT-B-07/);
+  assert.deepEqual(state(p), ['ready', 'ready']);
+  assert.equal(p.ids['pg-alert'].textContent, '');
+  assertNoDownloads(p);
+  p.run();
+  assert.match(p.ids['pg-status'].textContent, /^Run 5 complete, same result as run 2\. .*PROCEED\. Still open: .*Decisive event EVT-B-07/);
   assert.ok(p.formats.every((b) => b.disabled === false));
 });
 
@@ -406,22 +439,91 @@ test('M6: failures in rendering, in saving and between two scorings leave no suc
   // A result that scores but cannot be drawn. The last part to be built is the one that fails.
   let broken = false;
   const drawn = boot({ side: (...args) => { if (broken) throw new Error('cannot draw'); return sideText(...args); } });
-  drawn.tabs[1].fire('click');
+  drawn.open(1);
   broken = true;
-  drawn.tabs[2].fire('click');
+  drawn.open(2);
   assertFailed(drawn);
   // A renderer that fails on download.
   const saving = boot({ formats: { ...FORMATS, csv: { ...FORMATS.csv, render() { throw new Error('no csv <b>'); } } } });
-  saving.tabs[1].fire('click');
+  saving.open(1);
   saving.formats[2].fire('click');
   assertFailed(saving);
+  assert.match(saving.ids['pg-readout'].innerHTML, /The report could not be saved/);
   assert.match(saving.ids['pg-result'].innerHTML, /no csv &lt;b&gt;/);
-  // Two scorings that disagree are a failure, not a decision with a caveat.
+  // Two scorings of the same inputs that disagree are a failure, not a decision with a caveat.
   let n = 0;
   const unstable = boot({ formats: { ...FORMATS, json: { ...FORMATS.json, render: () => String(n += 1) } } });
-  unstable.tabs[1].fire('click');
-  unstable.ids['pg-run'].fire('click');
+  unstable.open(1);
+  assert.deepEqual(state(unstable), ['done', 'done']);
+  unstable.run();
   assertFailed(unstable);
+  assert.match(unstable.ids['pg-result'].innerHTML, /Run #2 and Run #1 scored the same inputs and gave different results/);
+});
+
+// ---------- the first person to try it thought the button did nothing ----------
+
+test('UX 1: the page opens ready to run, with no verdict, and Run changes every part of it', () => {
+  const p = boot();
+  assert.deepEqual(state(p), ['ready', 'ready']);
+  assert.match(p.ids['pg-readout'].innerHTML, /Ready to run[\s\S]*Click Run this case to evaluate locally\./);
+  assert.match(p.ids['pg-result'].innerHTML, /class="pg-wait"[\s\S]*Ready to run[\s\S]*No verdict yet\./);
+  assert.doesNotMatch(shown(p), /HOLD|PROCEED|EVT-/);
+  assertNoDownloads(p);
+  p.run();
+  assert.deepEqual(state(p), ['done', 'done']);
+  assert.doesNotMatch(shown(p), /Ready to run|No verdict yet/);
+  assert.ok(PARTS.every((id) => p.ids[id].innerHTML));
+  assert.deepEqual([p.ids['pg-detail'].hidden, p.ids['pg-locked'].hidden, p.formats.some((b) => b.disabled)], [false, true, false]);
+  assert.equal(evaluateSettings(null).comparison.candidate.run, false, 'case 1 still leaves release B unrun');
+});
+
+test('UX 2 and 3: every run is counted, named and announced beside the button, even when nothing changed', () => {
+  const p = boot(), text = () => p.ids['pg-readout'].innerHTML.replace(/<\/p>/g, ' | ').replace(/<[^>]+>/g, '');
+  p.run();
+  assert.equal(text(), 'Run #1 complete | Case 1 \u00b7 HOLD / FAILED CHECK | Alert delivered. Decisive event EVT-A-05 | ');
+  assert.equal(p.ids['pg-status'].textContent, 'Run 1 complete. Case 1, Alert delivered. HOLD / FAILED CHECK. Decisive event EVT-A-05.');
+  assert.equal(p.ids['pg-run'].textContent, 'Run again (Run #2)');
+  p.run();
+  assert.equal(text(), 'Run #2 complete | Case 1 \u00b7 HOLD / FAILED CHECK (same verdict as Run #1) | Alert delivered. Decisive event EVT-A-05 | ');
+  assert.equal(p.ids['pg-status'].textContent, 'Run 2 complete, same result as run 1. Case 1, Alert delivered. HOLD / FAILED CHECK. Decisive event EVT-A-05.');
+  assert.equal(p.ids['pg-run'].textContent, 'Run again (Run #3)');
+  p.open(1);
+  assert.match(text(), /^Run #3 complete \| Case 2 \u00b7 PROCEED \| /, 'a different case is not called a rerun');
+  assert.deepEqual(p.page.scrolled.at(-1), ['pg-readout', { block: 'nearest' }], 'the readout is brought into view only if it is off screen');
+  assert.match(html, /<p class="pg-unseen" id="pg-status" role="status" aria-live="polite" aria-atomic="true"><\/p>\n<p class="pg-unseen" id="pg-alert" role="alert"><\/p>/);
+  assert.match(html, /id="pg-run">Run this case<\/button>[^\n]*<\/div>\n<div class="pg-readout" id="pg-readout"/, 'the readout follows the button');
+});
+
+test('UX 4: changing the case or any setting marks the result stale until Run; undoing the change brings it back', () => {
+  const edits = { case: (p) => p.tabs[2], brief: (p) => p.radio('brief', 'leaked'), acceptance: (p) => p.radio('acceptance', 'none'), policy: (p) => p.radio('policy', 'referral') };
+  for (const [name, target] of Object.entries(edits)) {
+    const p = boot();
+    p.open(1);
+    const result = PARTS.map((id) => p.ids[id].innerHTML);
+    p.tabs[1].fire('click');
+    assert.deepEqual(state(p), ['done', 'done'], 'choosing the same case again changes nothing');
+    target(p).fire('click');
+    assertStale(p);
+    assert.match(p.ids['pg-result'].innerHTML, /Out of date: Run #1, Case 2, Backup accepts first, PROCEED\./, name);
+    p.tabs[1].fire('click');
+    assert.deepEqual([state(p), PARTS.map((id) => p.ids[id].innerHTML)], [['done', 'done'], result], name);
+    assert.match(p.ids['pg-status'].textContent, /^Back to the inputs of run 1, so its result applies again\. /);
+    assert.match(p.ids['pg-readout'].innerHTML, /Run #1 complete/, 'going back is not counted as a run');
+    target(p).fire('click');
+    p.run();
+    assert.match(p.ids['pg-readout'].innerHTML, /Run #2 complete/);
+    assert.ok(p.formats.every((b) => !b.disabled));
+  }
+});
+
+test('UX: nothing is delayed or faked, and the four states look different', () => {
+  assert.deepEqual(js.match(/set(Timeout|Interval)\([^\n]*/g), ['setTimeout(() => URL.revokeObjectURL(url), 1000);']);
+  assert.doesNotMatch(js, /requestAnimationFrame|requestIdleCallback|\bawait\b/);
+  assert.match(css, /\.pg-readout\{[^}]*dashed/);
+  assert.match(css, /\.pg-readout\[data-state="done"\]\{[^}]*background:var\(--paper\)/);
+  assert.match(css, /\.pg-run\[data-state="done"\]\{background:var\(--navy\)/);
+  assert.match(css, /\.pg-readout\[data-state="stale"\],\.pg-readout\[data-state="failed"\]\{border-color:var\(--orange\)\}/);
+  assert.match(css, /grid-template-areas:"intro" "settings" "result"/, 'on small screens the settings stay beside the button');
 });
 
 // ---------- markup, fallback and styles ----------
@@ -435,6 +537,7 @@ test('page structure: head order, labelled tabs, panel, radio groups and status 
     for (const [value, label] of c.options) assert.ok(html.includes(`data-value="${value}">${label}</button>`), label);
   }
   assert.equal((html.match(/role="status"/g) || []).length, 2);
+  assert.equal((html.match(/role="alert"/g) || []).length, 1);
   for (const tag of html.match(/<button\b(?! id="menu")[^>]*>/g)) assert.match(tag, /type="button"/);
 });
 
@@ -463,7 +566,8 @@ test('styles are scoped, use approved tokens only, and cannot force a wide page'
   for (const m of css.matchAll(/grid-template-columns:([^;}]+)/g)) assert.match(m[1], /^(minmax\(0,\dfr\)( minmax\(0,\dfr\))*|repeat\(\d,minmax\(0,1fr\)\))$/);
   for (const token of new Set(css.match(/var\((--\w+)\)/g))) assert.ok(read('assets/site.css').includes(`${token.slice(4, -1)}:`) || token === 'var(--serif)', token);
   assert.match(read('style.css'), /@media\(prefers-reduced-motion:reduce\)\{[^}]*\}\*,\*:after\{transition:none!important;animation:none!important\}\}/);
-  assert.doesNotMatch(js, /\.animate\(|scrollIntoView|scrollTo/, 'the only motion is one CSS fade, which reduced motion removes');
+  assert.doesNotMatch(js, /\.animate\(|scrollTo\(|behavior/, 'motion is one CSS fade and the site scroll setting, and reduced motion removes both');
+  assert.equal(js.match(/scrollIntoView/g).length, 1);
 });
 
 // ---------- entry points and previews ----------
