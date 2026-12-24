@@ -142,6 +142,14 @@ function start() {
   const key = () => JSON.stringify([index, settings]);
   const edited = () => JSON.stringify(settings) !== JSON.stringify(CASES[index].settings);
   const caseName = () => `Case ${index + 1}, ${CASES[index].title}${edited() ? ' (edited)' : ''}`;
+  // What the paragraph above the button says. It follows the state, so a scored edit is never told to run.
+  const BACK = 'Reset the case, or press Escape, to go back.';
+  function prompt(state) {
+    if (!edited()) return CASES[index].text;
+    if (state === 'done') return `This result is for your version, with the settings you changed. ${BACK}`;
+    if (state === 'failed') return `Your version has no result. Run it again, or change a setting. ${BACK}`;
+    return `You changed a setting. Run it to score your version${CASES[index].settings ? '' : ' of Release B'}. ${BACK}`;
+  }
   const lines = (title, ...rest) => `<p class="pg-state">${title}</p>${rest.map((line) => `<p>${line}</p>`).join('')}`;
 
   // Keep the button and its readout in view. The page moves only when they are off screen.
@@ -158,6 +166,7 @@ function start() {
     $('pg-locked').hidden = false;
     for (const id of ['pg-readout', 'pg-run']) $(id).dataset.state = state;
     $('pg-run').textContent = 'Run this case';
+    $('pg-text').textContent = prompt(state);
   }
 
   // Nothing has been scored for the inputs on screen. If an earlier run was, say that it no longer applies.
@@ -234,7 +243,6 @@ function start() {
       $(`pg-${name}`).setAttribute('aria-disabled', off);
       buttons.forEach((b, i) => { b.disabled = off; b.setAttribute('aria-checked', i === at); b.tabIndex = i === Math.max(at, 0) ? 0 : -1; });
     }
-    $('pg-text').textContent = edited() ? 'You changed a setting. Run it to score your version. Reset the case, or press Escape, to go back.' : CASES[index].text;
     $('pg-reset').hidden = !edited();
     $('pg-off').hidden = settings?.policy !== 'referral';
   }

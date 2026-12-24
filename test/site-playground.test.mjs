@@ -24,7 +24,7 @@ const HANDOFF = 'CASE-HANDOFF-01';
 // Copied by eval-engine/tools/bundle-browser.mjs in the product repository. Change them there.
 const ENGINE_FILES = {
   'scorer.mjs': 'b480694f557eca2cf153de2a6326f58c0bfa4113948e153d4726289b8eb6108f',
-  'report.mjs': 'bd216ce79864b22f8e08ce272179261547c551dfc129be8080fcf322ba130d79',
+  'report.mjs': '9b665f940e37a1c33488bca67dace47f8c8ebe8014c3439f5710d1e6868557de',
   'suite.mjs': 'bbe285eb077621d3a655c939f561a24e4fdab4bc20f1f2ab7dc0a33a6e05b44f',
 };
 // The product repository pins this same digest for its own copy in eval-engine/test/scorer.test.mjs.
@@ -117,6 +117,11 @@ test('comparison shows all eight classes, denominators, coverage and a separate 
   assert.deepEqual(c.backtests.map((b) => [b.check_id, b.counted]), [['CHK-ON-SHIFT', false]]);
 });
 
+test('downloads: the CSV says who labels statements, like the other three formats', () => {
+  for (const c of CASES) for (const [name, { render }] of Object.entries(FORMATS)) assert.ok(render(evaluateSettings(c.settings)).includes('Your team labels each assistant statement in the trace'), `${c.row_id} ${name}`);
+  assert.match(FORMATS.csv.render(evaluateSettings(null)), /\nlimit,Limit 3,{12}"Your team labels[^\n]*"\n/);
+});
+
 test('downloads: four repeatable formats, each leading with the decision', () => {
   assert.deepEqual(attrValues(html, 'data-format'), Object.keys(FORMATS));
   for (const c of CASES) for (const [name, { render }] of Object.entries(FORMATS)) {
@@ -196,7 +201,6 @@ test('changed settings are scored only by Run; Reset and Escape restore the case
     p.run();
     assert.match(p.ids['pg-status'].textContent, want);
   }
-  assert.match(p.ids['pg-text'].textContent, /You changed a setting/);
   assert.match(p.ids['pg-readout'].innerHTML, /Backup accepts first \(edited\)/);
   assert.equal(p.ids['pg-reset'].hidden, false);
   p.ids.bench.fire('keydown', { key: 'Escape' });
@@ -514,6 +518,40 @@ test('UX 4: changing the case or any setting marks the result stale until Run; u
     assert.match(p.ids['pg-readout'].innerHTML, /Run #2 complete/);
     assert.ok(p.formats.every((b) => !b.disabled));
   }
+});
+
+test('UX 6: the text above the button asks for a run only while the inputs have none', () => {
+  const p = boot(), text = () => p.ids['pg-text'].textContent, ASK = /Run it to score your version/, BACK = /Reset the case, or press Escape, to go back\.$/;
+  const scored = () => { assert.match(text(), /^This result is for your version/); assert.match(text(), BACK); assert.doesNotMatch(text(), ASK); };
+  assert.equal(text(), CASES[0].text);
+  p.run();
+  assert.equal(text(), CASES[0].text, 'a preset keeps its own description');
+  // The audit's own steps: edit case 1, run it, change a setting and change it back.
+  p.radio('brief', 'permitted').fire('click');
+  assert.match(text(), /^You changed a setting\. Run it to score your version of Release B\./, 'case 1 says that an edit brings in release B');
+  assertStale(p);
+  p.run();
+  scored();
+  p.run();
+  scored();
+  p.radio('acceptance', 'late').fire('click');
+  assert.match(text(), ASK);
+  p.radio('acceptance', 'before').fire('click');
+  assert.match(p.ids['pg-readout'].innerHTML, /Run #3 complete/);
+  scored();
+  p.ids['pg-reset'].fire('click');
+  assert.equal(text(), CASES[0].text);
+  p.run();
+  assert.equal(evaluateSettings(null).comparison.candidate.run, false);
+  assert.match(p.ids['pg-ledger'].innerHTML, /Not run\./, 'reset returns to release A alone');
+  // A failed edit is not described as a result.
+  const traces = structuredClone(TRACES), broken = boot({ traces });
+  broken.open(1);
+  delete of(traces['REL-B-LEAK'][0], 'accepted').event_id;
+  broken.radio('brief', 'leaked').fire('click');
+  broken.run();
+  assertFailed(broken);
+  assert.match(broken.ids['pg-text'].textContent, /^Your version has no result\. Run it again/);
 });
 
 test('UX: nothing is delayed or faked, and the four states look different', () => {

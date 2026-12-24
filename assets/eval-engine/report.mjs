@@ -157,6 +157,8 @@ export function toCSV(report) {
     ...c.backtests.map((b) => line({ section: 'backtest_not_counted', item: b.title, case_id: b.case_id, check_id: b.check_id, criteria_version: b.criteria_version, baseline_release: b.release_id, baseline_verdict: b.verdict, baseline_evidence: b.evidence_ids.join(' '), detail: b.detail })),
     ...report.evidence_rows.map((r) => line({ section: 'evidence_row', item: r.row_id, case_id: r.case_id, candidate_release: r.release_id, candidate_verdict: r.decision, candidate_evidence: r.decisive_event_id, detail: [r.title, r.open.length && `Still open. ${openList(r.open)}.`].filter(Boolean).join(' ') })),
     ...flatten(report.provenance).map(([item, detail]) => line({ section: 'provenance', item, detail })),
+    // Last, so rows that other tools already read keep their place. One row per limit, in the same columns.
+    ...report.limits.map((detail, i) => line({ section: 'limit', item: `Limit ${i + 1}`, detail })),
   ].join('\n')}\n`;
 }
 
