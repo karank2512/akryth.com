@@ -29,8 +29,9 @@ test('the nine approved verbatim files are byte-identical to the approved handof
 // citation, legal sentence or link.
 // The six research articles are pinned at their December 2026 editorial update (see
 // site-research.test.mjs for the copy, order, denominators and scope each one must carry, and for
-// the compact narrow-screen counterpart under each figure); the overviews, privacy and terms are
-// unchanged.
+// the compact narrow-screen counterpart under each figure). The Eval overview is pinned at the First
+// Comparison sample report (site-playground.test.mjs checks its verdicts against the scorer). The
+// other overviews, privacy and terms are unchanged.
 const MAIN_SHA256 = {
   '/research/h01-revocation-exposure/': '799aeb8064e8f6788173d1a0cb4a5b4ff00e60f22a7a6e4c44f58ed7ae0df3dd',
   '/research/controlled-minimization/': 'bb0e40915b32b369fc1e1d9970b9d259ab1feb92ab1b2e9db6eeb609a1ae1860',
@@ -39,7 +40,7 @@ const MAIN_SHA256 = {
   '/research/aegis-nemotron-tradeoffs/': 'ab0e166d957ccbf28fe563d577af9bf02135a1d83164bfd04adfef124cf93be4',
   '/research/action-verification/': '70a595d93e80d3391f4ca82ad01f0b5693bb03e22ae125ccd6ae12c2c723ad41',
   '/developers/overview/': '574127484dfc6e026b189ebb3217b01d50ae30fac61412aaa309086c6a441b89',
-  '/eval/overview/': 'b47680558d0fbfd082820d920c02cb20a6eb89ba7d14e0482d2a614e119b3d8c',
+  '/eval/overview/': '65801aa86b10a41768c7b15b91e6f812ff3365da9de1e51bcc477c80ef622795',
   '/sdk/overview/': '003ac60381d0a8ca99ae94afede4cbdd93d001b922066941f905c96a3a8e9e77',
   '/recogniser/overview/': 'f9e789a2177e0f4ec05782d5402aaf6df6ce78fc3565f72102cf7d0b8700b35a',
   '/privacy/': '77c68cb471a2a6651c6d8304c8838c3ab11c27d1c98deaf46dae13418885f448',

@@ -59,22 +59,22 @@ test('every page is well formed, has one h1, unique ids and resolvable aria refe
   }
 });
 
-test('all nineteen pages carry the exact approved header, with the document pages marking their section', () => {
+test('all twenty pages carry the exact approved header, with the document pages marking their section', () => {
   for (const { path, html, app, active } of pages) {
     const top = app ? `<body>\n${approvedHeader()}<main id="app">` : `<body class="doc">\n<a class="skip" href="#main">Skip to content</a>\n${approvedHeader(active)}<main id="main">`;
     assert.ok(html.includes(top), `${path} header`);
     assert.equal((html.match(/<header>/g) || []).length, 1, `${path} one site header`);
   }
-  const want = { '/eval/overview/': 'products', '/sdk/overview/': 'products', '/recogniser/overview/': 'products', '/developers/overview/': 'developers', '/privacy/': undefined, '/terms/': undefined };
+  const want = { '/eval/overview/': 'products', '/eval/playground/': 'products', '/sdk/overview/': 'products', '/recogniser/overview/': 'products', '/developers/overview/': 'developers', '/privacy/': undefined, '/terms/': undefined };
   for (const { path, active } of docs) assert.equal(active, path.startsWith('/research/') ? 'research' : want[path], path);
   assert.ok(approvedHeader('research').includes('<a href="/research/" class="active" aria-current="true">Research</a>'));
   assert.ok(approvedHeader('developers').includes('<a href="/developers/" class="active" aria-current="true">Developers</a>'));
   assert.ok(approvedHeader('products').includes('<a href="/#products" class="active">Products</a>'));
 });
 
-test('all nineteen pages carry the exact approved footer, which links to Developers, not back to an overview', () => {
-  for (const { path, html, app } of pages) {
-    const tail = app ? `\n${APPROVED_FOOTER}<script src="/motion.js"></script><script src="/app.js"></script></body></html>\n` : `</main>\n${APPROVED_FOOTER}<script src="/assets/site.js" defer></script>\n</body>\n</html>\n`;
+test('all twenty pages carry the exact approved footer, which links to Developers, not back to an overview', () => {
+  for (const { path, html, app, tool } of pages) {
+    const tail = app ? `\n${APPROVED_FOOTER}<script src="/motion.js"></script><script src="/app.js"></script></body></html>\n` : `</main>\n${APPROVED_FOOTER}<script src="/assets/site.js" defer></script>\n${tool ? '<script type="module" src="/assets/playground.js"></script>\n' : ''}</body>\n</html>\n`;
     assert.ok(html.endsWith(tail), `${path} footer`);
     assert.equal((html.match(/<footer\b/g) || []).length, 1, `${path} one footer`);
   }
@@ -197,14 +197,17 @@ test('every request access call to action points at /request-access/', () => {
 });
 
 // Document pages: eval, sdk and recogniser overviews carry two each, developers one, each article one.
-const CTA_COUNT = 13;
+// The eval overview also has the one call to action that opens the playground.
+const CTA_COUNT = 14;
+const RUN_CTA = 'run an evaluation &rarr;';
 const CTA_LABELS = new Set(['share feedback or enquire &rarr;', 'suggest a workflow to study &rarr;', 'enquire about the prototype &rarr;', 'share feedback on the prototype &rarr;']);
 
-test('every call to action is a research or feedback invitation that points at /request-access/', () => {
+test('every call to action is a research or feedback invitation to /request-access/, or opens the playground', () => {
   let count = 0;
   for (const { path, html } of pages) {
     for (const m of html.matchAll(/<a class="cta" href="([^"]+)">([^<]+)<\/a>/g)) {
       count += 1;
+      if (m[2] === RUN_CTA) { assert.deepEqual([path, m[1]], ['/eval/overview/', '/eval/playground/']); continue; }
       assert.equal(m[1], '/request-access/', `${path} cta href`);
       assert.ok(CTA_LABELS.has(m[2]), `${path} cta label ${m[2]}`);
     }
