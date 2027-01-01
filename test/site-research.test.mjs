@@ -149,9 +149,9 @@ const STUDIES = {
   },
   'build-vs-integrate': {
     n: 4, title: '53 lines of application code with the Akryth SDK | Akryth',
-    desc: 'In a matched comparison, the SDK used 53 application lines against 367 in-house. The implementations agreed on all 65 exposure checks.',
+    desc: 'In a matched comparison, the SDK used 53 application lines vs. 367 without the SDK. The implementations agreed on all 65 exposure checks.',
     h1: 'from 367 lines of application code <em>to 53.</em>',
-    lead: 'We built the same disclosure workflow two ways. The matched in-house version took 367 lines of application code. Integrating the Akryth SDK took 53. Both produced the same result on all 65 checks of what a reviewer could see.',
+    lead: 'We built the same disclosure workflow two ways. The matched version without the SDK took 367 lines of application code. Integrating the Akryth SDK took 53. Both produced the same result on all 65 checks of what a reviewer could see.',
     h2: ['86% less application code with the SDK.', 'did the two versions behave the same way?', 'what a team can take from this.'],
     next: ['action-verification', 'How can a team verify that an action happened? &rarr;'],
     keep: ['r-h', 'i-h', 'd-h', 'l-h', 's-h', 'ref-h', 'c4-t', 'c4-d'],
@@ -364,13 +364,13 @@ test('publication 4: paired application-code bars, the runtime caption under the
   const t = get('build-vs-integrate');
   const fig = h.match(/<figure class="fig">([\s\S]*?)<\/figure>/)[1];
   assert.equal((fig.match(/<rect /g) || []).length, 2, 'paired bars');
-  for (const s of ['Matched in-house build', '367 lines', 'With the Akryth SDK', '53 lines', 'lines of application code']) assert.ok(fig.includes(s), s);
-  assert.match(fig, /<\/svg>\n        <div class="fig-m">[\s\S]*?\n        <\/div>\n        <figcaption>figure 1\. The SDK moves shared logic into a reusable runtime\. Its 2,660 lines bring the full SDK implementation to 2,713 lines, compared with 367 for the matched in-house build\.<\/figcaption>/);
+  for (const s of ['Without the SDK', '367 lines', 'With the Akryth SDK', '53 lines', 'lines of application code']) assert.ok(fig.includes(s), s);
+  assert.match(fig, /<\/svg>\n        <div class="fig-m">[\s\S]*?\n        <\/div>\n        <figcaption>figure 1\. The SDK moves shared logic into a reusable runtime\. Its 2,660 lines bring the full SDK implementation to 2,713 lines, compared with 367 without the SDK\.<\/figcaption>/);
   assert.ok(h.includes('<h2 id="r-h">86% less application code with the SDK.</h2>'), 'the heading keeps application');
   assert.match(h, /failure assertions passed<\/th><td class="num">1\/9<\/td><td class="num">9\/9<\/td><td class="num">9\/9<\/td>/);
   assert.match(h, /total counted code surface<\/th><td class="num">294<\/td><td class="num">367<\/td><td class="num">2,713 \(53 \+ 2,660\)<\/td>/);
-  for (const s of ['294', '15', '24', '88/103', '103/103', '102/103', '65/65', '85.56%', 'DIY standard is the basic in-house baseline', 'DIY plus is the matched in-house build',
-    'They agreed on all 65 exposure checks, including one issue both shared. Both passed all nine failure-handling checks. Across the wider set of 103 behaviour checks, the in-house version passed 103 and the SDK passed 102. In one case the SDK withheld a brief the reviewer was allowed to see.',
+  for (const s of ['294', '15', '24', '88/103', '103/103', '102/103', '65/65', '85.56%', 'DIY standard is the basic baseline without the SDK', 'DIY plus is the matched build without the SDK',
+    'They agreed on all 65 exposure checks, including one issue both shared. Both passed all nine failure-handling checks. Across the wider set of 103 behaviour checks, the version without the SDK passed 103 and the SDK passed 102. In one case the SDK withheld a brief the reviewer was allowed to see.',
     '0 wins, 14 ties and 2 losses', 'a difference counted as a tie if it was at most the larger of two units and 10% of the larger value rounded up, max(2 units, ceil(10%))', 'no maintenance advantage', 'wrongly withheld',
     'implemented by the same single author', 'not engineering time, cost', 'the integration is the largest of the three',
     'One developer built both versions and compared them on 16 fictional cases. The smaller integration did not translate into a measurable maintenance advantage in the follow-up exercise.']) assert.ok(t.includes(s), s);
