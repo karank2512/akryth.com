@@ -30,8 +30,8 @@ const ROWS = [
     'Using earlier failures to design tests uncovered 8 new mismatches, compared with 5 for conventional QA and 4 for independent evaluation alone. The extra findings were concentrated in coercion and neglect.',
     ['New, repeatable mismatches', [['Independent evaluation', '4'], ['Conventional QA', '5'], ['Evaluation with the failure library', '8']]], 'Finding more mismatches with the same test budget'],
   ['build-vs-integrate', '86%', 'less application code with the Akryth SDK',
-    'The SDK integration took 53 lines of application code, compared with 367 for a matched in-house implementation. The two agreed on all 65 exposure checks. The SDK supplies the shared runtime separately.',
-    ['Lines of application code', [['Matched in-house build', '367'], ['With the SDK', '53']]], '53 lines of application code with the Akryth SDK'],
+    'The SDK integration took 53 lines of application code, compared with 367 without the SDK. The two agreed on all 65 exposure checks. The SDK supplies the shared runtime separately.',
+    ['Lines of application code', [['Without the SDK', '367'], ['With the SDK', '53']]], '53 lines of application code with the Akryth SDK'],
   ['action-verification', '40/40', 'completed actions correctly confirmed with full evidence',
     'In 170 fictional cases, the verifier confirmed every supported completion and issued zero unsupported confirmations. As we removed evidence, it increasingly left the outcome open.',
     null, 'Checking an AI assistant\u2019s claim against the evidence'],
@@ -80,7 +80,7 @@ test('research landing: six expandable rows in the agreed order, with numbers, p
   for (const d of ['<span>Conventional brief</span><i style="width:54%"></i><span>27/50</span>', '<span>Akryth selection</span><i style="width:4%"></i><span>2/50</span>',
     '<span>Before the fix</span><i style="width:100%"></i><span>2/2</span>', '<span>After the fix</span><i style="width:0%"></i><span>0/2</span>',
     '<span>Evaluation with the failure library</span><i style="width:100%"></i><span>8</span>']) assert.ok(rows.includes(d), d);
-  assert.match(rows, /<span>Matched in-house build<\/span><i style="width:100%"><\/i><span>367<\/span>/);
+  assert.match(rows, /<span>Without the SDK<\/span><i style="width:100%"><\/i><span>367<\/span>/);
   assert.match(rows, /<span>With the SDK<\/span><i style="width:14\.44\d*%"><\/i><span>53<\/span>/);
 });
 
@@ -113,7 +113,7 @@ test('shared previews: home keeps its three selected studies, SDK and Recogniser
   assert.ok(A.pages.sdk().includes(`<div class="caption">Application-side code in a controlled comparison</div>${card('build-vs-integrate')}</section>`));
   assert.ok(A.pages.recogniser().includes(`<div class="caption">Aegis and Nemotron</div>${card('aegis-nemotron-tradeoffs')}</section>`));
   assert.doesNotMatch(read('app.js'), /split\('<\/details>'\)/, 'no positional lookups into the study list');
-  assert.ok(read('sdk/index.html').includes('<a class="devrow" href="/research/build-vs-integrate/"><h3>53 lines of application code with the Akryth SDK</h3><p>In a matched comparison, the SDK used 53 application lines against 367 in-house. The implementations agreed on all 65 exposure checks.</p></a>'));
+  assert.ok(read('sdk/index.html').includes('<a class="devrow" href="/research/build-vs-integrate/"><h3>53 lines of application code with the Akryth SDK</h3><p>In a matched comparison, the SDK used 53 application lines vs. 367 without the SDK. The implementations agreed on all 65 exposure checks.</p></a>'));
   assert.ok(read('recogniser/index.html').includes('<a class="devrow" href="/research/aegis-nemotron-tradeoffs/"><h3>What Akryth added to Llama Guard</h3><p>On 27,458 Nemotron prompts, adding Akryth to Llama Guard flagged 39 more unsafe prompts and 20 more safe ones.</p></a>'));
 });
 
