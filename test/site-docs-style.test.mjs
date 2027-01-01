@@ -36,7 +36,7 @@ const MAIN_SHA256 = {
   '/research/h01-revocation-exposure/': '799aeb8064e8f6788173d1a0cb4a5b4ff00e60f22a7a6e4c44f58ed7ae0df3dd',
   '/research/controlled-minimization/': 'bb0e40915b32b369fc1e1d9970b9d259ab1feb92ab1b2e9db6eeb609a1ae1860',
   '/research/equal-budget-discovery/': '3225207482ca791df96c33c58fdc32fa72400cbf7d019c1c56df9a4217ca2ea5',
-  '/research/build-vs-integrate/': '4cb682c8ed6337dc296d1ad8016614abd497c7b32570ff16c02f95b15a1f82eb',
+  '/research/build-vs-integrate/': '331c09ba06d0e2cd44449cf466e013e06883d8ecf88bea436aab5cc62325abdf',
   '/research/aegis-nemotron-tradeoffs/': 'ab0e166d957ccbf28fe563d577af9bf02135a1d83164bfd04adfef124cf93be4',
   '/research/action-verification/': '70a595d93e80d3391f4ca82ad01f0b5693bb03e22ae125ccd6ae12c2c723ad41',
   '/developers/overview/': '574127484dfc6e026b189ebb3217b01d50ae30fac61412aaa309086c6a441b89',
